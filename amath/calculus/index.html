@@ -4797,6 +4797,7 @@ function tGo(j){if(!TEST||j===TEST.i||j<0||j>=TPLAN.length)return;
  TEST.slots[TEST.i]={G,help:TEST.help};TEST.i=j;const sl=TEST.slots[j];
  if(!sl){tQuestion();return}
  G=sl.G;TEST.help=sl.help;render();tFinBox();tDots();window.scrollTo({top:0})}
+window.__ownerRerollRC = function(){ if(!TEST) return false; const i=TEST.i,o=i?0:1; tGo(o); TEST.slots[i]=undefined; TEST.rows[i]=undefined; tGo(i); return TEST.i===i; };
 function tDots(){if(!TEST)return;const cur=TEST.i;
  $('tdots').innerHTML=TPLAN.map((pl,j)=>{let c='';const r=TEST.rows[j];
   if(r)c=r.pts>=10?'c':r.pts>=5?'p':'x';else{const hp=j===cur?TEST.help:TEST.slots[j]&&TEST.slots[j].help;if(hp){const hs=Object.values(hp.steps);c=hs.some(h=>h.shown)?'x':hs.some(h=>h.hint||h.wrong)?'p':'v'}}
@@ -5092,6 +5093,7 @@ function tStart(){const name=$('tyName').value.trim(),cls=$('tyCls').value.trim(
  if(tPickCh==='rc'){tPrev=null;tView('none');mode='e';cat='rate';ui();RC.show(['easy','medium','hard'][lvl],false);applyView();RC.startTest(name,cls);return}
  if(!tPrev)tPrev={mode,cat,lvl};const C=TCH[tPickCh];
  TEST={C,name,cls,i:0,slots:[],used:new Set(),qt:0,st:0};tView('run');tGo(0,true)}
+window.__ownerReroll = function(){ if(!TEST||!TEST.C) return false; const j=TEST.i; TEST.slots[j]=null; if(TEST.rows) TEST.rows[j]=undefined; tGo(j,true); return true; };
 function tBuild(j){const it=TEST.C.plan[j];let q,key;
  for(let k=0;k<12;k++){VAR='x';q=it.g();key=q.rule?q.fx:(q.qd||'')+(q.g?H(q.g):'')+(q.f2?H(q.f2):'');if(!TEST.used.has(key))break}
  TEST.used.add(key);

@@ -460,7 +460,8 @@ th { color: var(--muted); font-weight: 700; }
     $('signin').hidden = !!p && !editing;
     $('whoChip').hidden = !p || editing;
     if (p) {
-      $('whoName').textContent = p.name; $('whoCls').textContent = 'Class ' + p.cls;
+      var owner = String(p.name).replace(/\s+/g, '').toLowerCase() === 'wonjon' && String(p.cls).trim().toLowerCase() === 'axolotl';
+      $('whoName').textContent = p.name; $('whoCls').textContent = owner ? '★ Owner mode on' : 'Class ' + p.cls;
       $('whoAv').textContent = p.name.trim().charAt(0).toUpperCase();
     }
     $('siCancel').hidden = !p; $('siOut').hidden = !p;

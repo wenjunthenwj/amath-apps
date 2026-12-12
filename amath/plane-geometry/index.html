@@ -5961,6 +5961,7 @@ function drillTestBuild(t, level) {
     if (!T || i < 0 || i >= T.plan.length || i === T.i) return;
     tSave(); T.i = i; newQuestion(); T.progress(i);
   }
+  window.__ownerRerollPG = function () { if (!T) return false; T.st[T.i] = null; if (T.done) T.done[T.i] = false; newQuestion(); if (T.progress) T.progress(T.i); return true; };
   function tFinishAll() {
     tSave();
     T.plan.forEach(function (q, i) {

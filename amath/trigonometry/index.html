@@ -9315,6 +9315,7 @@ function testStart(ch) {
   TEST.ping = () => { if (trun) testBar(); };
   testGo(0);
 }
+window.__ownerReroll = function () { if (!trun) return false; const k = trun.i, T0 = TESTS[trun.ch].qs[k]; trun.qs[k] = Object.assign({}, T0, { item: testItem(T0), parts: [], over: false, built: false }); const w = document.querySelector('.tq-q[data-q="' + k + '"]'); if (w) { const h = w.querySelector('.tq-host'); if (h) h.innerHTML = ''; const nx = w.querySelector('.tq-next'); if (nx) { nx.hidden = true; nx.innerHTML = ''; } } TEST.part = null; testGo(k); testBar(); return true; };
 function testChips() {
   return `<div class="tdots" role="group" aria-label="Questions">${trun.qs.map((q, k) => {
     const sc = qScore(q), col = tcol(q, sc);

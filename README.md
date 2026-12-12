@@ -39,3 +39,10 @@ Make a folder such as `emath/<topic>/index.html`, add the same script tag, and a
 ## Progress
 
 Progress is stored per device in `localStorage` (key `mathhub.v1`). Nothing is uploaded. Use **Back up progress** and **Restore from backup** on the hub to move between devices.
+
+## Owner mode
+
+Sign in on the hub with name **WONJON** and class **axolotl** to get an Owner toolbar in every app (`owner.js`):
+reveal the next step, solve the whole question (so every part and step can be revisited in any order),
+swap a Test yourself question for a new example, and a Question types overview of every tab and level.
+This is a convenience switch, not security: the check runs in the browser.

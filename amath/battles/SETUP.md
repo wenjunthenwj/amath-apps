@@ -1,6 +1,6 @@
 # A Math Battles · Slatebrook City
 
-A classroom game. Students walk around a pixel-art stone town, challenge each other, and race through the **same A Math question inside your own apps**. Whoever finishes every step first wins 1 point. You host on the projector. It is a plain website (GitHub Pages) plus a free Firebase database. There is no server code.
+A classroom game. Students walk around a pixel-art stone town, challenge each other, and race through the **same A Math question inside your own apps**. Whoever finishes every step first wins 1 point. You host on the projector. It is a plain website (Netlify) plus a free Firebase database. There is no server code.
 
 ## One-time setup (about 15 minutes)
 
@@ -13,12 +13,13 @@ A classroom game. Students walk around a pixel-art stone town, challenge each ot
 5. **Project settings (gear) → General → Your apps → Web (</>)**. Register an app (no hosting needed). Copy the `firebaseConfig` block.
 6. Open `index.html` in a text editor. Near the top find `const firebaseConfig = {...}` and replace it with yours. Make sure it includes the `databaseURL` line (copy it from the Realtime Database page if it is missing). Save.
 
-### 2. It is online with GitHub Pages
-This folder lives in the `math-apps` repository, so it is served at
-https://wenjunthenwj.github.io/math-apps/amath/battles/
+### 2. Put it online with Netlify
+1. Go to https://app.netlify.com → **Add new site → Deploy manually**.
+2. Drag the **whole folder** (`index.html`, `database.rules.json`, `SETUP.md` and the **`apps/` folder**) onto the page. Without `apps/` the battles cannot open your apps.
+3. **Site configuration → Change site name** → e.g. `amath-battles` (gives `amath-battles.netlify.app`).
+4. Back in Firebase: **Authentication → Settings → Authorised domains → Add domain** → `amath-battles.netlify.app`.
 
-1. In Firebase: **Authentication → Settings → Authorised domains → Add domain** → `wenjunthenwj.github.io`.
-2. To update the game later, change the files in this folder on GitHub (or push a commit). The site updates within a minute or two.
+To update later, drag the folder onto **Deploys** again.
 
 ## Running a lesson
 1. On the projector open the site and click **Host a new game**. A 6-character code appears.

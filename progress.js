@@ -100,7 +100,27 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
 
+  // Owner mode: name WONJON (spaces ignored) with class axolotl
+  function isOwner(p) { return !!p && String(p.name).replace(/\s+/g, '').toLowerCase() === 'wonjon' && String(p.cls).trim().toLowerCase() === 'axolotl'; }
+  if (!off && isOwner(profile())) {
+    var os = document.createElement('script'); os.src = '../../owner.js'; os.defer = true;
+    (document.head || document.documentElement).appendChild(os);
+  }
+
+  // "Back to hub" button in every app
+  function homeButton() {
+    if (off || document.getElementById('hubHome')) return;
+    var st = document.createElement('style');
+    st.textContent = '#hubHome{position:fixed;left:12px;bottom:12px;z-index:2147482999;display:inline-flex;align-items:center;gap:6px;background:#fff;color:#1b2440;border:1.5px solid #dde3ef;border-radius:999px;padding:7px 13px 7px 10px;font:700 13px/1.2 "Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(20,30,60,.16)}#hubHome:hover{background:#eef2fb;border-color:#2f5bd3}#hubHome svg{width:16px;height:16px}@media (max-width:600px){#hubHome{padding:8px;left:8px;bottom:8px}#hubHome span{display:none}}@media print{#hubHome{display:none}}';
+    document.head.appendChild(st);
+    var a = document.createElement('a'); a.id = 'hubHome'; a.href = '../../'; a.title = 'Back to the A Math Revision Hub';
+    a.innerHTML = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 10 3l7 6.5"/><path d="M5 8.5V17h10V8.5"/></svg><span>A Math hub</span>';
+    document.body.appendChild(a);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', homeButton); else homeButton();
+
   window.HubProgress = {
+    isOwner: function () { return isOwner(profile()); },
     profile: profile,
     id: ID,
     /* Called by an app when a Test yourself is submitted.
