@@ -7,7 +7,9 @@
  *
  * Every time a signed-in student finishes a Test yourself, the hub sends
  *   { name, cls, col: "11A", stars: 1-3, pct, app, part, when }
- * This script looks through every tab whose name ends in " data", finds the
+ * The class tells the level: its first digit is the Secondary level, so 4E1 goes
+ * to the tabs starting "S4" and 1C2 to the tabs starting "S1".
+ * This script looks through those tabs whose name ends in " data", finds the
  * header row containing that column (e.g. 11A) and the student's row by name,
  * and writes the stars only if they beat what is already there (best score kept).
  * If the name or the column is not found, nothing is changed.
@@ -49,7 +51,13 @@ function recordStars_(b) {
   try {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var result = { ok: true, written: false, reason: 'name or column not found' };
-    var sheets = ss.getSheets();
+    var level = (String(b.cls || '').match(/\d/) || [''])[0];
+    var sheets = ss.getSheets().filter(function (sh) {
+      var nm = sh.getName();
+      if (!/ data$/i.test(nm)) return false;
+      return !level || new RegExp('^S' + level + '(\\D|$)', 'i').test(nm.trim());
+    });
+    if (!sheets.length) result.reason = 'no Sec ' + level + ' data tab';
     for (var i = 0; i < sheets.length; i++) {
       var sh = sheets[i];
       if (!/ data$/i.test(sh.getName())) continue;

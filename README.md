@@ -46,7 +46,7 @@ The hub shows each topic's best stars.
 
 If the student signed in on the hub, a new best is also sent to the Star Tracker spreadsheet through the
 Google Apps Script in `stars-sync.gs`. The script writes the stars in the student's row under the column
-`<chapter>A` (for example `11A` for Chapter 11) on any tab whose name ends in ` data`, only if it beats what
+`<chapter>A` (for example `11A` for Chapter 11) on the ` data` tabs for the student's level (the first digit of the class: 4E1 goes to the `S4` tabs, 1C2 to `S1`), only if it beats what
 is there. Names that are not in the sheet, and chapters with no column, are skipped. Every attempt is listed
 on a `Stars log` tab.
 
