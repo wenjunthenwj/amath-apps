@@ -310,8 +310,8 @@
 #ownerPanel .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}\
 #ownerPanel .qc{border:1px solid #dde3ef;border-radius:12px;padding:10px 12px;background:#f9fbff;display:flex;flex-direction:column;gap:6px}\
 #ownerPanel .qc .tg{font-size:.75rem;font-weight:800;color:#2f5bd3}\
-#ownerPanel .qc .qb{font-size:.92rem;max-height:220px;overflow:auto}\
-#ownerPanel .qc .qb svg{max-width:100%;height:auto}\
+#ownerPanel .qc .qb{font-size:.92rem;max-height:260px;overflow:auto;line-height:1.6}\
+#ownerPanel .qc .qb .qfig svg,#ownerPanel .qc .qb > svg{max-width:100%;height:auto}\
 #ownerPanel .qc .ft{display:flex;justify-content:space-between;align-items:center;font-size:.75rem;color:#5b6684}\
 #ownerPanel .note{color:#5b6684;font-size:.9rem;margin:4px 0}\
 #ownerToast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483002;background:#1b2440;color:#fff;padding:8px 16px;border-radius:999px;font:700 13px "Atkinson Hyperlegible",system-ui,sans-serif}\
