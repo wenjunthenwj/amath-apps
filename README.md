@@ -37,7 +37,21 @@ Make a folder such as `emath/<topic>/index.html`, add the same script tag, and a
 
 ## Progress
 
-Progress is stored per device in `localStorage` (key `mathhub.v1`). Nothing is uploaded. Use **Back up progress** and **Restore from backup** on the hub to move between devices.
+Progress is stored per device in `localStorage` (key `mathhub.v1`). Only Test yourself stars are sent (see below). Use **Back up progress** and **Restore from backup** on the hub to move between devices.
+
+## Stars and the Star Tracker
+
+After every Test yourself the app shows a star rating: 3 stars above 90%, 2 stars above 50%, 1 star above 20%.
+The hub shows each topic's best stars.
+
+If the student signed in on the hub, a new best is also sent to the Star Tracker spreadsheet through the
+Google Apps Script in `stars-sync.gs`. The script writes the stars in the student's row under the column
+`<chapter>A` (for example `11A` for Chapter 11) on any tab whose name ends in ` data`, only if it beats what
+is there. Names that are not in the sheet, and chapters with no column, are skipped. Every attempt is listed
+on a `Stars log` tab.
+
+Setup: open the sheet, Extensions > Apps Script, paste `stars-sync.gs`, Deploy > New deployment > Web app,
+Execute as Me, Who has access Anyone. Put the `/exec` URL in `STARS_URL` near the top of the stars section in `progress.js`.
 
 ## Owner mode
 
