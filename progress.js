@@ -126,7 +126,7 @@
      When the student is signed in on the hub, the result is also sent to the
      teacher's Star Tracker sheet (Google Apps Script web app at STARS_URL),
      which keeps each student's best stars in column "<chapter>A", e.g. 11A. */
-  var STARS_URL = '';
+  var STARS_URL = 'https://script.google.com/macros/s/AKfycbx_knMmVfLbVoeQFuoUsRaoLhwaG8rj0ZJHBrT12Z-XZqGeoE8IX7pJ0mG0UgxH2iQ/exec';
   var OUTBOX = 'mathhub.starsOutbox';
   function starsFor(p) { return p > 90 ? 3 : p > 50 ? 2 : p > 20 ? 1 : 0; }
   var CH = { quadratic: 1, discriminant: 2, surds: 3, polynomials: 4, 'partial-fractions': 4, binomial: 5, logarithms: 6, 'coordinate-geometry': 7, 'linear-law': 8, trigonometry: 9, calculus: 11, 'plane-geometry': 17 };
