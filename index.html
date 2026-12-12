@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Math Revision Hub</title>
+<meta name="description" content="Interactive Sec 3 and 4 Additional Mathematics apps, with your progress across every topic.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+:root {
+  --paper: #f2f7f6; --card: #ffffff; --ink: #11302c; --muted: #52716c; --line: #d2e3df;
+  --accent: #0d7468; --accent-ink: #ffffff; --accent-soft: #d8f1ec; --mark: #ffd166; --mark-soft: #fff2cc;
+  --ok: #3a7d1c; --ok-soft: #e4f3d9; --bad: #c2362e; --bad-soft: #fde7e5; --mid: #b7791f; --mid-soft: #fdf0d5;
+  --none: #e3ece9; --hover: #eef5f3;
+  --shadow: 0 1px 2px rgba(24,33,61,.06), 0 6px 18px rgba(24,33,61,.06);
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --math: "STIX Two Text", "Cambria Math", "Cambria", "Times New Roman", serif;
+  --r: 12px; color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #0c1a19; --card: #132624; --ink: #e2f2ef; --muted: #93b3ae; --line: #284340;
+  --accent: #5fd4c3; --accent-ink: #0c1a19; --accent-soft: #1d403c; --mark: #7a6514; --mark-soft: #3b3416;
+  --ok: #9bdc6e; --ok-soft: #22361a; --bad: #ff8a80; --bad-soft: #43201f; --mid: #f0c060; --mid-soft: #3b3115;
+  --none: #1d3331; --hover: #1a302d;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25); color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #0c1a19; --card: #132624; --ink: #e2f2ef; --muted: #93b3ae; --line: #284340;
+  --accent: #5fd4c3; --accent-ink: #0c1a19; --accent-soft: #1d403c; --mark: #7a6514; --mark-soft: #3b3416;
+  --ok: #9bdc6e; --ok-soft: #22361a; --bad: #ff8a80; --bad-soft: #43201f; --mid: #f0c060; --mid-soft: #3b3115;
+  --none: #1d3331; --hover: #1a302d;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25); color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5; -webkit-text-size-adjust: 100%; }
+button, input, select { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; }
+a { color: var(--accent); }
+
+.top { position: sticky; top: 0; z-index: 20; background: var(--card); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top, 0px); }
+.top-in { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; padding: 10px 16px; max-width: 1180px; margin: 0 auto; }
+.brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+.brand b { font-family: var(--display); font-size: 1.3rem; font-weight: 800; letter-spacing: -.01em; display: block; line-height: 1.1; }
+.brand span { font-size: .78rem; color: var(--muted); }
+.logo { width: 36px; height: 36px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; flex: none; font-family: var(--math); font-size: 1.1rem; font-style: italic; }
+.btn { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 7px 14px; font-weight: 700; font-size: .88rem; cursor: pointer; min-height: 36px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink); }
+.btn:hover { background: var(--hover); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.small { padding: 4px 10px; min-height: 30px; font-size: .82rem; }
+.seg { display: flex; gap: 4px; background: var(--paper); padding: 4px; border-radius: 999px; border: 1px solid var(--line); max-width: 100%; overflow-x: auto; }
+.seg button { border: 0; background: none; padding: 6px 13px; border-radius: 999px; font-weight: 700; font-size: .86rem; cursor: pointer; white-space: nowrap; color: var(--muted); min-height: 34px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.tabs { background: var(--card); border-bottom: 1px solid var(--line); }
+.tabs-in { max-width: 1180px; margin: 0 auto; padding: 8px 16px; display: flex; gap: 10px 14px; flex-wrap: wrap; align-items: center; }
+.tabs-in label { font-size: .82rem; color: var(--muted); font-weight: 700; }
+select { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: .86rem; min-height: 34px; }
+
+main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 60px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
+
+/* overview */
+.over { display: grid; grid-template-columns: 220px 1fr; gap: 18px; padding: 18px; align-items: center; }
+.ring { position: relative; width: 190px; height: 190px; margin: 0 auto; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .lbl { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+.ring .lbl b { font-family: var(--display); font-size: 2.4rem; font-weight: 800; line-height: 1; display: block; }
+.ring .lbl span { font-size: .8rem; color: var(--muted); }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.stat { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.stat b { font-family: var(--display); font-size: 1.5rem; font-weight: 800; display: block; line-height: 1.15; }
+.stat span { font-size: .8rem; color: var(--muted); }
+.mapwrap { margin-top: 14px; }
+.mapwrap h3 { font-size: .95rem; margin-bottom: 6px; }
+.map { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 5px; }
+.cell { border: 0; border-radius: 8px; padding: 6px 2px; cursor: pointer; font-weight: 800; font-family: var(--display); font-size: .85rem; background: var(--none); color: var(--ink); min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+.cell small { font-family: var(--body); font-weight: 400; font-size: .66rem; color: inherit; opacity: .85; }
+.cell:hover { outline: 2px solid var(--accent); }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: .78rem; color: var(--muted); margin-top: 8px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+.s-none { background: var(--none); }
+.s-low { background: var(--bad-soft); color: var(--bad); }
+.s-mid { background: var(--mid-soft); color: var(--mid); }
+.s-high { background: var(--ok-soft); color: var(--ok); }
+.s-seen { background: var(--accent-soft); color: var(--accent); }
+
+.next { margin-top: 16px; padding: 14px 16px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; border-left: 5px solid var(--mark); }
+.next .txt { flex: 1 1 260px; }
+.next h2 { font-size: 1.05rem; }
+.next p { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
+
+/* topics */
+.sec-h { display: flex; align-items: baseline; gap: 10px; margin: 26px 0 10px; }
+.sec-h h2 { font-size: 1.25rem; }
+.sec-h span { color: var(--muted); font-size: .88rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+.topic { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 130px; transition: box-shadow .3s; }
+.topic.flash { box-shadow: 0 0 0 3px var(--accent); }
+.t-head { display: flex; gap: 10px; align-items: flex-start; }
+.chip { flex: none; font-family: var(--display); font-weight: 800; font-size: .78rem; background: var(--accent-soft); color: var(--accent); border-radius: 8px; padding: 4px 8px; line-height: 1.2; text-align: center; min-width: 48px; }
+.t-head h3 { font-size: 1.06rem; line-height: 1.25; }
+.t-head p { margin: 2px 0 0; font-size: .82rem; color: var(--muted); }
+.bar { height: 10px; background: var(--none); border-radius: 999px; overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 999px; transition: width .6s; }
+.t-row { display: flex; justify-content: space-between; gap: 8px; font-size: .84rem; color: var(--muted); flex-wrap: wrap; }
+.t-row b { color: var(--ink); }
+.spark { width: 100%; height: 44px; display: block; }
+.conf { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.conf > span { font-size: .8rem; color: var(--muted); margin-right: 2px; }
+.conf button { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 3px 10px; font-size: .78rem; font-weight: 700; cursor: pointer; min-height: 30px; color: var(--muted); }
+.conf button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+.t-foot { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: auto; }
+.t-foot .btn.primary { margin-left: auto; }
+details { font-size: .85rem; }
+details summary { cursor: pointer; color: var(--accent); font-weight: 700; }
+table { border-collapse: collapse; width: 100%; margin-top: 6px; }
+td, th { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); font-size: .82rem; }
+th { color: var(--muted); font-weight: 700; }
+.empty { color: var(--muted); font-size: .84rem; margin: 0; }
+.extra .chip { background: var(--mark-soft); color: var(--ink); }
+
+.foot { margin-top: 30px; padding: 16px; font-size: .88rem; color: var(--muted); }
+.foot h2 { font-size: 1rem; color: var(--ink); margin-bottom: 4px; }
+.foot .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 9px 16px; border-radius: 999px; font-weight: 700; font-size: .9rem; z-index: 50; }
+
+@media (max-width: 760px) {
+  .over { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .map { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .grid { grid-template-columns: 1fr; }
+  .ring { width: 160px; height: 160px; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">f(x)</div>
+      <div><b>A Math Revision Hub</b><span>Sec 3 &amp; 4 Additional Mathematics · interactive apps for every topic</span></div>
+    </div>
+    <button class="btn" id="bTheme" type="button" aria-label="Switch light or dark theme">◐ Theme</button>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Filter and sort topics">
+  <div class="tabs-in">
+    <div class="seg" role="group" aria-label="Show">
+      <button type="button" data-f="all" aria-pressed="true">All topics</button>
+      <button type="button" data-f="none" aria-pressed="false">Not started</button>
+      <button type="button" data-f="low" aria-pressed="false">Needs work</button>
+      <button type="button" data-f="mid" aria-pressed="false">Getting there</button>
+      <button type="button" data-f="high" aria-pressed="false">Strong</button>
+    </div>
+    <label for="sort">Sort</label>
+    <select id="sort">
+      <option value="ch">Chapter order</option>
+      <option value="weak">Weakest first</option>
+      <option value="recent">Recently used</option>
+    </select>
+  </div>
+</nav>
+
+<main>
+  <section class="card over" aria-label="My progress">
+    <div class="ring" id="ring">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="52" fill="none" stroke="var(--none)" stroke-width="12"/>
+        <circle id="ringArc" cx="60" cy="60" r="52" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 999"/>
+      </svg>
+      <div class="lbl"><div><b id="ringPct">0%</b><span>overall mastery</span></div></div>
+    </div>
+    <div>
+      <div class="stats">
+        <div class="stat"><b id="stTopics">0 / 13</b><span>topics started</span></div>
+        <div class="stat"><b id="stTests">0</b><span>tests taken</span></div>
+        <div class="stat"><b id="stChecks">0</b><span>answers checked</span></div>
+        <div class="stat"><b id="stTime">0 min</b><span>time spent</span></div>
+      </div>
+      <div class="mapwrap">
+        <h3>Topic map <span style="font-weight:400;color:var(--muted);font-size:.82rem">(tap a topic to jump to it)</span></h3>
+        <div class="map" id="map"></div>
+        <div class="legend">
+          <span><i class="s-none"></i>Not started</span>
+          <span><i class="s-seen"></i>Practised, no test yet</span>
+          <span><i class="s-low"></i>Best test below 50%</span>
+          <span><i class="s-mid"></i>50% to 79%</span>
+          <span><i class="s-high"></i>80% and above</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card next" id="next" aria-live="polite"></section>
+
+  <div id="topics"></div>
+
+  <div class="sec-h"><h2>Class game</h2></div>
+  <div class="grid">
+    <article class="card topic extra">
+      <div class="t-head"><div class="chip">Game</div><div><h3>A Math Battles</h3><p>Walk around a pixel town and duel classmates on questions from these apps. Your teacher hosts a game code.</p></div></div>
+      <div class="t-foot"><a class="btn primary" href="amath/battles/">Open</a></div>
+    </article>
+  </div>
+
+  <section class="card foot" aria-label="About your progress">
+    <h2>Where is my progress saved?</h2>
+    <p>On this device, in this browser only. Nothing is uploaded. It updates whenever you use an app: visits, time, answers checked and every Test yourself score (each question is worth 10 marks). To move to another device, back up here and restore there.</p>
+    <div class="row">
+      <button class="btn" id="bExport" type="button">⬇ Back up progress</button>
+      <label class="btn" for="fImport" style="cursor:pointer">⬆ Restore from backup</label>
+      <input type="file" id="fImport" accept="application/json,.json" hidden>
+      <button class="btn" id="bReset" type="button">Reset all progress</button>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'mathhub.v1';
+  var TOPICS = [
+    { id: 'amath/quadratic', ch: '1', sec: 3, title: 'Quadratic Functions', app: 'Quadratic Functions Lab', blurb: 'Completing the square, max/min, graphs and real-world problems.' },
+    { id: 'amath/discriminant', ch: '2', sec: 3, title: 'Discriminant', app: 'Discriminant Lab', blurb: 'Nature of roots, line and curve, always positive or negative.' },
+    { id: 'amath/surds', ch: '3', sec: 3, title: 'Surds', app: 'Surds Manipulator', blurb: 'Simplifying, rationalising and solving surd equations.' },
+    { id: 'amath/polynomials', ch: '4', sec: 3, title: 'Polynomials, Factor and Remainder Theorem', app: 'Polynomial Quest', blurb: 'Long division, factor and remainder theorems, cubic equations.' },
+    { id: 'amath/partial-fractions', ch: '4', sec: 3, title: 'Partial Fractions', app: 'Partial Fractions Lab', blurb: 'Linear, repeated and quadratic factors, improper fractions.' },
+    { id: 'amath/binomial', ch: '5', sec: 3, title: 'Binomial Theorem', app: 'Binomial Theorem Sniper', blurb: 'General term, specific terms, unknown powers and approximations.' },
+    { id: 'amath/logarithms', ch: '6', sec: 3, title: 'Exponentials and Logarithms', app: 'Logarithms Lab', blurb: 'Laws of logs, solving equations, graphs and word problems.' },
+    { id: 'amath/coordinate-geometry', ch: '7', sec: 3, title: 'Coordinate Geometry (Lines and Circles)', app: 'Coordinate Geometry Explorer', blurb: 'Gradients, perpendicular bisectors, areas and equations of circles.' },
+    { id: 'amath/linear-law', ch: '8', sec: 3, title: 'Linear Law', app: 'Linear Law Lab', blurb: 'Turning curves into straight lines and reading off constants.' },
+    { id: 'amath/trigonometry', ch: '9–10', sec: 4, title: 'Trigonometric Graphs, Identities and Equations', app: 'Trigo Master', blurb: 'Graphs, identities, solving equations and R-formulae.' },
+    { id: 'amath/calculus', ch: '11–16', sec: 4, title: 'Differentiation and Integration', app: 'Calculus Step by Step', blurb: 'Rules, tangents, stationary points, rates, integration, area and kinematics.' },
+    { id: 'amath/rates-of-change', ch: '13', sec: 4, title: 'Connected Rates of Change', app: 'Connected Rates Lab', blurb: 'Chain rule with real shapes that change over time.' },
+    { id: 'amath/plane-geometry', ch: '17', sec: 4, title: 'Proofs in Plane Geometry', app: 'Circle Theorems and Proofs', blurb: 'Circle theorems, then step-by-step geometric proofs.' }
+  ];
+  var CONF = ['Not yet', 'Shaky', 'OK', 'Exam ready'];
+  var $ = function (id) { return document.getElementById(id); };
+  var filter = 'all', sort = 'ch';
+
+  function load() {
+    try { var d = JSON.parse(localStorage.getItem(KEY)); if (d && d.apps) { d.self = d.self || {}; return d; } } catch (e) {}
+    return { v: 1, apps: {}, self: {} };
+  }
+  function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function pct(t) { return Math.round(100 * t.s / t.m); }
+
+  function info(d, T) {
+    var a = d.apps[T.id] || null, tests = a ? a.tests || [] : [];
+    // best per part, then average across parts tried (one-test apps: just the best)
+    var parts = {};
+    tests.forEach(function (t) { var p = t.p || ''; parts[p] = Math.max(parts[p] || 0, pct(t)); });
+    var keys = Object.keys(parts), best = keys.length ? Math.round(keys.reduce(function (s, k) { return s + parts[k]; }, 0) / keys.length) : null;
+    var state = !a ? 'none' : best === null ? 'seen' : best < 50 ? 'low' : best < 80 ? 'mid' : 'high';
+    return { a: a, tests: tests, best: best, parts: parts, state: state, last: a ? a.last : 0, conf: d.self[T.id] };
+  }
+  function ago(t) {
+    if (!t) return 'never';
+    var s = (Date.now() - t) / 1000;
+    if (s < 90) return 'just now';
+    if (s < 3600) return Math.round(s / 60) + ' min ago';
+    if (s < 86400) return Math.round(s / 3600) + ' h ago';
+    var dd = Math.round(s / 86400); return dd === 1 ? 'yesterday' : dd + ' days ago';
+  }
+  function mins(ms) {
+    var m = Math.round(ms / 60000);
+    return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min';
+  }
+  function colour(state) { return { low: 'var(--bad)', mid: 'var(--mid)', high: 'var(--ok)', seen: 'var(--accent)', none: 'var(--none)' }[state]; }
+
+  function spark(tests) {
+    if (!tests.length) return '<p class="empty">No Test yourself scores yet. Your scores will be graphed here.</p>';
+    var pts = tests.slice(-12), W = 300, H = 44, n = pts.length;
+    var xy = pts.map(function (t, i) { return [n === 1 ? W / 2 : 8 + i * (W - 16) / (n - 1), H - 6 - (H - 12) * pct(t) / 100]; });
+    var line = xy.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+    return '<svg class="spark" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Test scores over time">' +
+      '<line x1="0" x2="' + W + '" y1="' + (H - 6 - (H - 12) * .8) + '" y2="' + (H - 6 - (H - 12) * .8) + '" stroke="var(--ok)" stroke-dasharray="3 4" stroke-width="1"/>' +
+      (n > 1 ? '<polyline points="' + line + '" fill="none" stroke="var(--accent)" stroke-width="2.2" vector-effect="non-scaling-stroke"/>' : '') +
+      xy.map(function (p, i) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.6" fill="var(--accent)"><title>' + pct(pts[i]) + '% · ' + new Date(pts[i].t).toLocaleDateString() + '</title></circle>'; }).join('') +
+      '</svg>';
+  }
+
+  function card(T, I) {
+    var a = I.a, last = I.tests[I.tests.length - 1];
+    var bestTxt = I.best === null ? '—' : I.best + '%';
+    var rows = I.tests.slice().reverse().slice(0, 8).map(function (t) {
+      return '<tr><td>' + new Date(t.t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + '</td><td>' + esc(t.p || 'Test yourself') + '</td><td>' + t.s + ' / ' + t.m + '</td><td>' + pct(t) + '%</td></tr>';
+    }).join('');
+    return '<article class="card topic" id="t-' + T.id.replace('/', '-') + '">' +
+      '<div class="t-head"><div class="chip">Ch ' + T.ch + '</div><div><h3>' + esc(T.title) + '</h3><p>' + esc(T.app) + ' · ' + esc(T.blurb) + '</p></div></div>' +
+      '<div><div class="t-row"><span>Best Test yourself: <b>' + bestTxt + '</b></span><span>' + (last ? 'Last: <b>' + last.s + ' / ' + last.m + '</b>' : 'No test yet') + '</span></div>' +
+      '<div class="bar" aria-hidden="true"><i style="width:' + (I.best || (a ? 4 : 0)) + '%;background:' + colour(I.state) + '"></i></div></div>' +
+      spark(I.tests) +
+      '<div class="t-row"><span>Last used: <b>' + ago(I.last) + '</b></span><span>' + (a ? '<b>' + mins(a.ms || 0) + '</b> · <b>' + (a.checks || 0) + '</b> checks' : 'Not opened yet') + '</span></div>' +
+      '<div class="conf" role="group" aria-label="How confident do you feel?"><span>I feel:</span>' +
+      CONF.map(function (c, i) { return '<button type="button" data-conf="' + i + '" data-id="' + T.id + '" aria-pressed="' + (I.conf === i) + '">' + c + '</button>'; }).join('') + '</div>' +
+      '<div class="t-foot">' + (I.tests.length ? '<details><summary>Test history (' + I.tests.length + ')</summary><table><tr><th>Date</th><th>Test</th><th>Marks</th><th>%</th></tr>' + rows + '</table></details>' : '') +
+      '<a class="btn primary" href="' + T.id + '/">Open app</a></div>' +
+      '</article>';
+  }
+
+  function suggest(d) {
+    var list = TOPICS.map(function (T) { return { T: T, I: info(d, T) }; });
+    var pick = null, why = '';
+    var low = list.filter(function (x) { return x.I.best !== null && x.I.best < 80; }).sort(function (p, q) { return p.I.best - q.I.best; })[0];
+    var shaky = list.filter(function (x) { return x.I.conf === 0 || x.I.conf === 1; })[0];
+    var seen = list.filter(function (x) { return x.I.state === 'seen'; })[0];
+    var fresh = list.filter(function (x) { return x.I.state === 'none'; })[0];
+    var stale = list.filter(function (x) { return x.I.a && Date.now() - x.I.last > 14 * 864e5; }).sort(function (p, q) { return p.I.last - q.I.last; })[0];
+    if (low) { pick = low; why = 'Your best Test yourself here is ' + low.I.best + '%. Practise the Medium and Hard levels, then try the test again.'; }
+    else if (shaky) { pick = shaky; why = 'You marked this topic as “' + CONF[shaky.I.conf] + '”. A short practice round will build confidence.'; }
+    else if (seen) { pick = seen; why = 'You have practised this but not taken the Test yourself yet. See how you do.'; }
+    else if (stale) { pick = stale; why = 'You last used this ' + ago(stale.I.last) + '. A quick test keeps it fresh.'; }
+    else if (fresh) { pick = fresh; why = 'You have not started this topic yet.'; }
+    var box = $('next');
+    if (!pick) { box.innerHTML = '<div class="txt"><h2>Every topic is strong. Well done!</h2><p>Keep it fresh with a Hard-level test in any topic.</p></div>'; return; }
+    box.innerHTML = '<div class="txt"><h2>Suggested next: Chapter ' + pick.T.ch + ' · ' + esc(pick.T.title) + '</h2><p>' + esc(why) + '</p></div>' +
+      '<a class="btn primary" href="' + pick.T.id + '/">Open ' + esc(pick.T.app) + '</a>';
+  }
+
+  function render() {
+    var d = load();
+    var all = TOPICS.map(function (T) { return { T: T, I: info(d, T) }; });
+    // overview
+    var started = all.filter(function (x) { return x.I.a; }).length;
+    var mastery = Math.round(all.reduce(function (s, x) { return s + (x.I.best || 0); }, 0) / all.length);
+    var tests = 0, checks = 0, ms = 0;
+    all.forEach(function (x) { if (x.I.a) { tests += x.I.tests.length; checks += x.I.a.checks || 0; ms += x.I.a.ms || 0; } });
+    $('stTopics').textContent = started + ' / ' + TOPICS.length;
+    $('stTests').textContent = tests; $('stChecks').textContent = checks; $('stTime').textContent = mins(ms);
+    $('ringPct').textContent = mastery + '%';
+    var C = 2 * Math.PI * 52;
+    $('ringArc').setAttribute('stroke-dasharray', (C * mastery / 100).toFixed(1) + ' ' + C.toFixed(1));
+    $('ring').setAttribute('aria-label', 'Overall mastery ' + mastery + ' percent');
+    // map
+    $('map').innerHTML = all.map(function (x) {
+      return '<button type="button" class="cell s-' + x.I.state + '" data-go="' + x.T.id + '" title="Chapter ' + x.T.ch + ': ' + esc(x.T.title) + (x.I.best !== null ? ' · best ' + x.I.best + '%' : '') + '">' + x.T.ch + '<small>' + (x.I.best !== null ? x.I.best + '%' : x.I.state === 'seen' ? 'tried' : '') + '</small></button>';
+    }).join('');
+    suggest(d);
+    // topics
+    var shown = all.filter(function (x) { return filter === 'all' || x.I.state === filter || (filter === 'none' && x.I.state === 'none'); });
+    if (sort === 'weak') shown.sort(function (p, q) { return (p.I.best === null ? -1 : p.I.best) - (q.I.best === null ? -1 : q.I.best); });
+    if (sort === 'recent') shown.sort(function (p, q) { return q.I.last - p.I.last; });
+    var html = '';
+    if (sort === 'ch') {
+      [3, 4].forEach(function (s) {
+        var g = shown.filter(function (x) { return x.T.sec === s; });
+        if (!g.length) return;
+        html += '<div class="sec-h"><h2>' + (s === 3 ? 'Sec 3' : 'Sec 4') + '</h2><span>' + (s === 3 ? 'Chapters 1 to 8' : 'Chapters 9 to 17') + '</span></div><div class="grid">' + g.map(function (x) { return card(x.T, x.I); }).join('') + '</div>';
+      });
+    } else if (shown.length) {
+      html = '<div class="sec-h"><h2>' + (sort === 'weak' ? 'Weakest first' : 'Recently used') + '</h2></div><div class="grid">' + shown.map(function (x) { return card(x.T, x.I); }).join('') + '</div>';
+    }
+    if (!shown.length) html = '<div class="sec-h"><h2>No topics here yet</h2><span>Try another filter.</span></div>';
+    $('topics').innerHTML = html;
+  }
+
+  function toast(msg) { var t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(function () { t.hidden = true; }, 2600); }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.f) {
+      filter = b.dataset.f;
+      document.querySelectorAll('[data-f]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+      render();
+    } else if (b.dataset.conf) {
+      var d = load(), i = +b.dataset.conf;
+      if (d.self[b.dataset.id] === i) delete d.self[b.dataset.id]; else d.self[b.dataset.id] = i;
+      save(d); render();
+    } else if (b.dataset.go) {
+      if (filter !== 'all') { filter = 'all'; document.querySelectorAll('[data-f]').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.f === 'all'); }); render(); }
+      var el = $('t-' + b.dataset.go.replace('/', '-'));
+      if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.add('flash'); setTimeout(function () { el.classList.remove('flash'); }, 1400); }
+    }
+  });
+  $('sort').addEventListener('change', function () { sort = this.value; render(); });
+
+  // theme (shared key with nothing else; apps follow the system theme)
+  var th = localStorage.getItem('mathhub.theme');
+  if (th) document.documentElement.dataset.theme = th;
+  $('bTheme').addEventListener('click', function () {
+    var dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    var next = dark ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; localStorage.setItem('mathhub.theme', next);
+  });
+
+  // backup / restore / reset
+  $('bExport').addEventListener('click', function () {
+    var blob = new Blob([JSON.stringify(load(), null, 1)], { type: 'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'amath-progress-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('Backup downloaded');
+  });
+  $('fImport').addEventListener('change', function () {
+    var f = this.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var inc = JSON.parse(r.result); if (!inc || !inc.apps) throw 0;
+        var d = load();
+        Object.keys(inc.apps).forEach(function (k) {
+          var a = d.apps[k], b = inc.apps[k];
+          if (!a) { d.apps[k] = b; return; }
+          var seen = {}; a.tests = a.tests.concat(b.tests || []).filter(function (t) { var key = t.t + '|' + t.p + '|' + t.s; if (seen[key]) return false; seen[key] = 1; return true; }).sort(function (x, y) { return x.t - y.t; }).slice(-50);
+          a.visits = Math.max(a.visits || 0, b.visits || 0); a.ms = Math.max(a.ms || 0, b.ms || 0); a.checks = Math.max(a.checks || 0, b.checks || 0);
+          a.newq = Math.max(a.newq || 0, b.newq || 0); a.last = Math.max(a.last || 0, b.last || 0); a.first = Math.min(a.first || Infinity, b.first || Infinity);
+        });
+        Object.keys(inc.self || {}).forEach(function (k) { if (d.self[k] === undefined) d.self[k] = inc.self[k]; });
+        save(d); render(); toast('Progress restored');
+      } catch (e) { toast('That file is not a progress backup'); }
+    };
+    r.readAsText(f); this.value = '';
+  });
+  var resetArm = 0;
+  $('bReset').addEventListener('click', function () {
+    var b = this;
+    if (!resetArm) { resetArm = 1; b.textContent = 'Click again to erase everything'; setTimeout(function () { resetArm = 0; b.textContent = 'Reset all progress'; }, 4000); return; }
+    resetArm = 0; localStorage.removeItem(KEY); b.textContent = 'Reset all progress'; render(); toast('Progress reset');
+  });
+
+  // refresh when coming back from an app tab
+  addEventListener('pageshow', render);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') render(); });
+  addEventListener('storage', function (e) { if (e.key === KEY) render(); });
+  render();
+})();
+</script>
+</body>
+</html>

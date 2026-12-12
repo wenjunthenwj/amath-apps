@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../../progress.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Partial Fractions Lab</title>
+<meta name="description" content="Practise partial fractions step by step: distinct linear factors, repeated linear factors and irreducible quadratic factors. Write the form, multiply by the LCM, then substitute values of x. O-Level Additional Mathematics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=STIX+Two+Text:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+:root {
+  --paper: #f8fbfa; --card: #ffffff; --ink: #11302c; --muted: #52716c; --line: #d2e3df;
+  --accent: #0d7468; --accent-ink: #ffffff; --accent-soft: #d8f1ec; --mark: #ffd166; --mark-soft: #fff2cc;
+  --ok: #3a7d1c; --ok-soft: #e4f3d9; --bad: #c2362e; --bad-soft: #fde7e5; --note: #c2452b; --note-soft: #fde5de; --hover: #eef1fb;
+  --ca: #0d7468; --cb: #d9573b; --cc: #8a4fb8;
+  --shadow: 0 1px 2px rgba(24,33,61,.06), 0 6px 18px rgba(24,33,61,.06);
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --math: "STIX Two Text", "Cambria Math", "Cambria", "Times New Roman", serif;
+  --r: 12px; color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5; -webkit-text-size-adjust: 100%; }
+button, input { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; }
+
+/* top bar */
+.top { position: sticky; top: 0; z-index: 20; background: var(--card); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top, 0px); }
+.top-in { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; padding: 10px max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left)); max-width: 1280px; margin: 0 auto; }
+.brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+.brand b { font-family: var(--display); font-size: 1.3rem; font-weight: 800; letter-spacing: -.01em; display: block; line-height: 1.1; }
+.brand span { font-size: .78rem; color: var(--muted); }
+.logo { width: 36px; height: 36px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; flex: none; font-family: var(--math); font-size: 1.05rem; font-style: italic; }
+.seg { display: flex; gap: 4px; background: var(--paper); padding: 4px; border-radius: 999px; border: 1px solid var(--line); max-width: 100%; overflow-x: auto; }
+.seg button { border: 0; background: none; padding: 7px 14px; border-radius: 999px; font-weight: 700; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--muted); min-height: 36px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+
+/* formula sheet */
+.fsheet { max-width: 1280px; margin: 0 auto; padding: 12px max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
+.fcard { padding: 10px 16px 12px; border-left: 4px solid var(--accent); }
+.fhead { display: flex; align-items: center; gap: 10px; }
+.fhead .tag { font-size: .72rem; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-right: auto; }
+.fbody { overflow-x: auto; padding: 4px 0 2px; }
+.fline { font-family: var(--math); font-size: 1.12rem; line-height: 2.3; }
+.fline .nw { white-space: nowrap; }
+.fline.small { font-size: 1.02rem; }
+.fgt { margin-top: 6px; padding: 6px 12px; border-radius: 10px; background: var(--mark-soft); display: inline-flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.fgt .lbl { font-family: var(--body); font-size: .8rem; font-weight: 700; color: var(--muted); }
+.fcard.min .fbody { display: none; }
+
+/* layout */
+.app { max-width: 1280px; margin: 0 auto; padding: 12px max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left)); }
+.bar { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; margin-bottom: 12px; }
+.lvl button { min-width: 74px; }
+.newq { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.bar { justify-content: flex-end; }
+.solved { font-size: .85rem; color: var(--muted); font-weight: 700; white-space: nowrap; }
+@media (max-width: 560px) { .newq { margin-left: 0; width: 100%; justify-content: space-between; } }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; align-items: start; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
+.qcard { padding: 14px 16px; margin-bottom: 12px; }
+.qcard .tag { font-size: .72rem; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.qcard .qtext { margin: 4px 0 0; font-size: 1.05rem; }
+.qpart { display: flex; gap: 10px; margin-top: 8px; padding: 6px 10px; border-radius: 10px; border: 1.5px solid transparent; }
+.qpart .pl { font-weight: 700; min-width: 26px; }
+.qpart.on { border-color: var(--accent); background: var(--accent-soft); }
+.qpart.done { opacity: .75; }
+.qpart.done .pl::after { content: " ✓"; color: var(--ok); }
+.board { padding: 14px 16px; }
+.board h4 .m, .log h4 .m { text-transform: none; letter-spacing: 0; font-size: 1.25rem; color: var(--ink); }
+.board h4, .log h4 { margin: 0 0 8px; font-size: .72rem; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-family: var(--body); }
+.widget { margin-bottom: 14px; }
+.widget:empty { display: none; }
+
+/* buttons */
+.btn { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: .9rem; cursor: pointer; min-height: 40px; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.small { padding: 4px 12px; font-size: .82rem; min-height: 34px; }
+.btn:disabled { opacity: .45; cursor: default; }
+
+/* side panel */
+.side { display: flex; flex-direction: column; gap: 12px; }
+.steps { display: flex; gap: 4px; flex-wrap: wrap; }
+.spill { font-size: .76rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); color: var(--muted); }
+.spill.now { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.spill.ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.scard { padding: 14px 16px; }
+.scard h3 { font-size: 1.08rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.scard h3 .n { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-size: .85rem; flex: none; }
+.scard .ins { margin: 6px 0 10px; }
+.acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+.acts .primary { margin-left: auto; }
+.fb { margin: 10px 0 0; padding: 9px 12px; border-radius: 10px; font-size: .93rem; }
+.fb:empty { display: none; }
+.fb.bad { background: var(--bad-soft); color: var(--ink); border-left: 4px solid var(--bad); }
+.fb.ok { background: var(--ok-soft); border-left: 4px solid var(--ok); }
+.fb.hint { background: var(--mark-soft); border-left: 4px solid var(--mark); }
+.choices { display: grid; gap: 8px; }
+.choice { text-align: left; border: 1.5px solid var(--line); background: var(--card); border-radius: 10px; padding: 10px 12px; cursor: pointer; min-height: 46px; line-height: 1.7; }
+.choice:hover { border-color: var(--accent); }
+.choice.bad { border-color: var(--bad); background: var(--bad-soft); }
+.choice.ok { border-color: var(--ok); background: var(--ok-soft); }
+.donebox .dtitle { font-family: var(--display); font-size: 1.25rem; font-weight: 800; color: var(--ok); }
+
+/* typed answers + keypad */
+.fields { display: grid; gap: 10px; }
+.fld label { display: block; font-weight: 700; margin-bottom: 4px; }
+.fld .lab { font-family: var(--math); font-size: 1.1rem; }
+.fld input { width: 100%; min-height: 46px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--paper); font-family: var(--math); font-size: 1.2rem; padding: 6px 12px; }
+.fld input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); background: var(--card); }
+.fld input.ok { border-color: var(--ok); background: var(--ok-soft); }
+.fld input.bad { border-color: var(--bad); background: var(--bad-soft); }
+.prev { min-height: 1.6em; margin-top: 3px; font-size: .95rem; color: var(--muted); }
+.prev .m { color: var(--ink); }
+.pad { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 10px; }
+.pad button { min-height: 42px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); font-family: var(--math); font-size: 1.15rem; cursor: pointer; padding: 0; }
+.pad button:active { background: var(--accent-soft); }
+.pad .fn { font-family: var(--body); font-size: .82rem; font-weight: 700; }
+.pad .w2 { grid-column: span 2; }
+.tip { font-size: .82rem; color: var(--muted); margin-top: 6px; }
+
+/* working */
+.log ol { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 6px; }
+.log li { font-size: 1rem; line-height: 2.1; overflow-x: auto; }
+.log li .pl { font-weight: 700; color: var(--muted); margin-right: 6px; font-size: .9rem; }
+.log li.sep { border-top: 1px dashed var(--line); margin-top: 4px; padding-top: 4px; }
+.log .empty { color: var(--muted); font-size: .9rem; margin: 0; }
+.log li.shown { color: var(--note); }
+
+/* maths */
+.m { font-family: var(--math); font-size: 1.12em; white-space: nowrap; }
+.m i, .fline i, .row i, .chip i, .pr i { font-style: italic; }
+.fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 .1em; font-size: .9em; line-height: 1.12; }
+.fr > span:first-child { border-bottom: 1.3px solid currentColor; padding: 0 .15em; }
+.fr > span:last-child { padding: 0 .15em; }
+.bc { display: inline-flex; align-items: center; vertical-align: middle; margin: 0 .05em; }
+.bc .p { font-size: 1.85em; line-height: 1; font-weight: 400; transform: scaleX(.75); display: inline-block; margin-top: -.1em; }
+.bc .s { display: inline-flex; flex-direction: column; text-align: center; line-height: 1.08; font-size: .82em; }
+sup { font-size: .7em; vertical-align: 0; position: relative; top: -.6em; line-height: 0; }
+.bp { font-size: 1.45em; line-height: 1; vertical-align: -.08em; font-weight: 400; }
+.ka { color: var(--ca); font-weight: 500; }
+.kb { color: var(--cb); font-weight: 500; }
+.kc { color: var(--cc); font-weight: 500; }
+.hl { background: var(--mark); border-radius: 4px; box-shadow: 0 0 0 2px var(--mark); }
+
+@media (max-width: 900px) {
+  .grid2 { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
+  .colL, .side { display: contents; }
+  .qcard { order: 1; margin-bottom: 0; } #board { order: 2; } #stepsTop { order: 3; } .scard { order: 4; } #stepsBot { order: 5; } #logcard { order: 6; }
+}
+.log { padding: 12px 16px; }
+@media (min-width: 901px) { .colL { display: grid; gap: 12px; align-content: start; } }
+.colL .qcard { margin-bottom: 0; }
+.widget { margin-bottom: 0; }
+#board:has(.widget:empty) { display: none; }
+.seg .sl { display: none; }
+@media (max-width: 560px) { #tabs .ll { display: none; } #tabs .sl { display: inline; } }
+@media (max-width: 560px) {
+  .brand span { display: none; }
+  .top { position: static; }
+  .top-in { gap: 8px; }
+  .seg button { padding: 6px 11px; font-size: .85rem; }
+  .qcard .qtext { font-size: 1rem; }
+  .fline { font-size: 1rem; }
+  .row { grid-template-columns: 44px minmax(0, 1fr); padding: 6px 8px; }
+}
+
+/* ===== partial fractions extras ===== */
+.ftable { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 4px 0 6px; }
+.ftable .fc { border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; background: var(--paper); }
+.ftable .fc b { display: block; font-size: .8rem; color: var(--muted); }
+.ftable .fc .fline { line-height: 2.4; overflow-x: auto; white-space: nowrap; }
+.method { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: .9rem; margin-top: 4px; }
+.method span { background: var(--accent-soft); border-radius: 999px; padding: 2px 10px; font-weight: 700; }
+@media (max-width: 760px) { .ftable { grid-template-columns: 1fr; } }
+.qbig { font-size: 1.3em; }
+/* nav: the three type cards */
+.ftable .fc { font: inherit; color: inherit; text-align: left; cursor: pointer; border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; background: var(--card); transition: border-color .15s, background .15s; min-width: 0; }
+.ftable .fc:hover { border-color: var(--accent); }
+.ftable .fc.active { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.ftable .fc b { font-size: .95rem; }
+.ftable .fc.active b { color: var(--accent); }
+.fcard { border-left: 0; }
+@media (max-width: 760px) { .ftable { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(270px, 82%); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; } .ftable .fc { scroll-snap-align: start; } }
+.tbtn { background: var(--cb); color: #fff; border-color: var(--cb); }
+/* test mode */
+.tpanel { max-width: 860px; margin: 16px auto; padding: 18px 22px; }
+.tpanel h3 { font-size: 1.5rem; margin-bottom: 6px; }
+.tlist { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.tlist li { display: flex; align-items: center; gap: 8px; }
+.tlast { font-weight: 700; }
+.tbarwrap { max-width: 1280px; margin: 0 auto; padding: 12px max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
+.tbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; padding: 10px 14px; border-left: 4px solid var(--cb); }
+.tbar .tq { font-weight: 700; margin-right: 4px; }
+.thint { background: var(--mark-soft); border-color: var(--mark); }
+.tshow { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+.tdots { display: inline-flex; gap: 6px; flex-wrap: wrap; margin: 0 auto 0 6px; }
+.tdot { width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; font-size: .78rem; font-weight: 700; border: 1.5px solid var(--line); background: var(--card); cursor: pointer; vertical-align: middle; }
+.tlist .tdot, .tpanel p .tdot, td .tdot { width: 16px; height: 16px; cursor: default; }
+.tdot.c { background: var(--ok); border-color: var(--ok); color: #fff; }
+.tdot.p { background: var(--mark); border-color: #d9a400; color: #4a3500; }
+.tdot.x { background: var(--bad); border-color: var(--bad); color: #fff; }
+.tdot.now { box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--accent); }
+.tquit.armed { background: var(--bad); color: #fff; border-color: var(--bad); }
+.tfin.p .dtitle { color: #a07800; } .tfin.x .dtitle { color: var(--bad); }
+.tscore { font-size: 2.6rem; font-weight: 700; color: var(--accent); } .tscore span { font-size: 1.1rem; color: var(--muted); font-weight: 400; }
+.ttable { overflow-x: auto; margin: 10px 0; }
+.ttable table { border-collapse: collapse; width: 100%; }
+.ttable th, .ttable td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.ttable th { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.ttable td .m { font-size: 1.05rem; line-height: 2.4; }
+body.testing #scard #hint, body.testing .bar, body.testing .newq { display: none !important; }
+.tbadge:empty { display: none; }
+.ficon { width: 58px; height: 40px; flex: none; overflow: visible; }
+.ficon .pa, .ficon .pb { transition: transform .35s ease; }
+.brand:hover .ficon .pa { transform: translate(2px, -3px); } .brand:hover .ficon .pb { transform: translate(3px, 3px); }
+.title { font-family: var(--display); font-size: 2.1rem; font-weight: 700; letter-spacing: .01em; line-height: 1.05; color: var(--ink); }
+.title em { color: var(--accent); font-style: italic; }
+@media (max-width: 560px) { .title { font-size: 1.3rem; } .ficon { width: 38px; height: 27px; } .brand { gap: 7px; } .top-in { flex-wrap: nowrap; } .tbtn { padding: 6px 12px; font-size: .85rem; white-space: nowrap; } }
+.fbody .ftable { margin-top: 10px; }
+@media (max-width: 900px) { .tpanel { margin: 12px; padding: 16px; } }
+@media (max-width: 560px) { .ttable th:nth-child(5), .ttable td:nth-child(5), .ttable th:nth-child(2), .ttable td:nth-child(2) { display: none; } .ttable th, .ttable td { padding: 6px 5px; } .method { font-size: .82rem; } }
+.qcard .qtext { line-height: 2.6; }
+.src { display: inline-block; font-size: .75rem; font-weight: 700; color: var(--note); background: var(--note-soft); border-radius: 999px; padding: 1px 9px; margin-left: 6px; letter-spacing: 0; text-transform: none; }
+.eqline { font-family: var(--math); font-size: 1.12rem; line-height: 2.5; overflow-x: auto; white-space: nowrap; padding: 2px 4px; }
+.eqline.mut { color: var(--muted); font-size: 1.02rem; }
+.eqbox { border: 1.5px solid var(--line); border-radius: 10px; padding: 6px 10px; background: var(--paper); margin: 6px 0; }
+.xbtns { display: flex; flex-wrap: wrap; gap: 6px; }
+.xbtn { font-family: var(--math); font-size: 1.08rem; min-height: 42px; min-width: 64px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); cursor: pointer; padding: 2px 12px; line-height: 1.4; }
+.xbtn:hover { border-color: var(--accent); }
+.xbtn.root { border-color: var(--cb); }
+.xbtn.used { opacity: .55; }
+.xlbl { font-size: .78rem; font-weight: 700; color: var(--muted); margin: 8px 0 4px; letter-spacing: .05em; text-transform: uppercase; }
+.vals { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.val { font-family: var(--math); font-size: 1.12rem; padding: 4px 12px; border-radius: 10px; border: 1.5px dashed var(--line); color: var(--muted); }
+.val.got { border-style: solid; border-color: var(--ok); background: var(--ok-soft); color: var(--ink); }
+.bigform { font-family: var(--math); font-size: 1.4rem; line-height: 2.8; overflow-x: auto; white-space: nowrap; }
+.uk { color: #7a1fb8; font-weight: 700; font-style: normal; background: #f1e3fc; border-radius: 4px; padding: 0 .12em; box-shadow: 0 0 0 1px #dcc0f3; }
+.uk + i { margin-left: .14em; }
+.uk.got { color: var(--ok); background: var(--ok-soft); box-shadow: 0 0 0 1px #b9dca2; }
+.ansrow { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.ansrow .lab { font-family: var(--math); font-size: 1.25rem; white-space: nowrap; }
+.ansrow input { flex: 1 1 auto; min-width: 0; min-height: 46px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--paper); font-family: var(--math); font-size: 1.2rem; padding: 6px 12px; }
+.ansrow input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); background: var(--card); }
+.ansrow input.ok { border-color: var(--ok); background: var(--ok-soft); }
+.ansrow input.bad { border-color: var(--bad); background: var(--bad-soft); }
+.choice .m { font-size: 1.15em; }
+.choice .sub { display: block; font-size: .85rem; color: var(--muted); }
+.donebox { padding: 4px 0; }
+.donebox .final { font-family: var(--math); font-size: 1.3rem; line-height: 2.8; overflow-x: auto; white-space: nowrap; padding: 4px 10px; border-radius: 10px; background: var(--ok-soft); margin: 8px 0; }
+.scard .eqline, .scard .eqline .m, .donebox .final, .donebox .final .m, .choice .m { white-space: normal; }
+@media (max-width: 560px) { .eqline .m, .bigform .m, .donebox .final .m { white-space: normal; } .bigform { font-size: 1.15rem; } .eqline { font-size: 1.02rem; white-space: normal; } }
+.lline { white-space: normal; line-height: 3; }
+.lbox { font-family: var(--math); font-size: 1rem; width: 7.2em; min-height: 36px; border: 1.8px dashed var(--accent); border-radius: 8px; background: var(--card); color: var(--ink); padding: 2px 6px; vertical-align: middle; margin: 0 2px; }
+.lbox:focus { outline: none; border-style: solid; box-shadow: 0 0 0 3px var(--accent-soft); }
+.lbox.ok { border-style: solid; border-color: var(--ok); background: var(--ok-soft); }
+.lbox.bad { border-style: solid; border-color: var(--bad); background: var(--bad-soft); }
+.nw { white-space: nowrap; }
+.tray { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 10px; margin: 6px 0 10px; border-radius: 12px; border: 1px dashed var(--line); background: var(--paper); }
+.tray .bl { font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; color: var(--muted); width: 100%; }
+.dchip { font-size: 1.15rem; min-height: 46px; min-width: 56px; padding: 4px 14px; border-radius: 12px; border: 2px solid var(--accent); background: var(--card); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 0 var(--line); }
+.dchip.root { border-color: var(--cb); }
+.dchip.used { opacity: .5; }
+.dchip.sel { background: var(--mark-soft); box-shadow: 0 0 0 4px var(--mark); }
+.dghost { position: fixed; z-index: 300; pointer-events: none; transform: translate(-50%, -60%); font-size: 1.2rem; border: 2px solid var(--accent); border-radius: 12px; padding: 4px 14px; background: var(--card); box-shadow: 0 8px 22px rgba(0,0,0,.2); }
+.dz.hot, .picking .dz:hover { background: var(--mark-soft) !important; border-color: var(--mark) !important; }
+.picking .dz { outline: 2px dashed var(--mark); outline-offset: 2px; }
+.dzh { font-family: var(--body); font-size: .8rem; color: var(--muted); }
+.lrows { display: grid; gap: 10px; }
+.lrow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 12px; }
+.lrow .lterm { font-size: 1.2rem; }
+.larr { font-size: .8rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.lz { flex: 1 1 140px; min-height: 52px; border: 2px dashed var(--accent); border-radius: 10px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 4px 8px; cursor: pointer; }
+.lz.ok { border-style: solid; border-color: var(--ok); background: var(--ok-soft); }
+.lz.bad { border-style: solid; border-color: var(--bad); background: var(--bad-soft); }
+.placed { font-size: 1.15rem; padding: 2px 6px 2px 10px; border-radius: 9px; background: var(--accent-soft); border: 1.5px solid var(--accent); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.placed .rm { font-family: var(--body); font-size: .8rem; color: var(--muted); }
+.ebox { display: inline-block; width: 1.6em; height: 1em; border: 1.5px dashed var(--muted); border-radius: 4px; vertical-align: middle; }
+.eqdz { border: 2px dashed var(--accent); cursor: pointer; }
+.gone { text-decoration: line-through; text-decoration-color: var(--bad); text-decoration-thickness: 2px; color: #9aaba8; }
+.gone .uk { color: #b7a3c6; background: transparent; box-shadow: none; }
+.zf { color: var(--bad); font-weight: 700; background: var(--bad-soft); border-radius: 4px; padding: 0 2px; }
+.az { display: inline-flex; align-items: center; justify-content: center; min-width: 1.9em; min-height: 1.5em; margin: 2px; border-radius: 7px; }
+.az.dz { border: 2px dashed #a35bd6; background: #f6edfd; cursor: pointer; }
+.az.filled { color: var(--ok); font-weight: 700; background: var(--ok-soft); padding: 0 4px; }
+.asmline { line-height: 3.4; white-space: normal; }
+.asmline .fr { font-size: 1.05em; }
+.shake { animation: shake .35s; }
+@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.lpane { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.lpane h4 { text-transform: none !important; letter-spacing: 0 !important; font-size: .95rem !important; color: var(--ink) !important; display: flex; gap: 8px; align-items: center; }
+.lpane .lrow .lterm { font-size: 1.35rem; }
+.lcmeq { font-size: 1.25rem; line-height: 3.2; padding: 4px 6px; overflow-x: auto; }
+.lcmeq .m { white-space: normal; }
+.lcmeq.ok { background: var(--ok-soft); border-radius: 10px; font-size: 1.1rem; line-height: 2.6; padding: 4px 10px; }
+.lcmeq .times { margin: 0 .2em; }
+.eqs { margin-right: .3em; }
+.fz { display: inline-flex; vertical-align: middle; border: 2px dashed var(--accent); border-radius: 10px; padding: 2px 6px; min-width: 3.4em; justify-content: center; cursor: pointer; background: var(--card); }
+.fz.ok { border-style: solid; border-color: var(--ok); background: var(--ok-soft); }
+.fz.bad { border-style: solid; border-color: var(--bad); background: var(--bad-soft); }
+.fz .fr { font-size: .95em; }
+.fz .placed { font-size: 1em; padding: 0 4px; border: 0; background: transparent; }
+.bz { display: inline-flex; vertical-align: middle; align-items: center; border: 2px dashed var(--accent); border-radius: 10px; padding: 2px 6px; min-width: 3.6em; min-height: 1.9em; justify-content: center; cursor: pointer; background: var(--card); gap: 1px; }
+.bz.ok { border-style: solid; border-color: var(--ok); background: var(--ok-soft); }
+.bz.bad { border-style: solid; border-color: var(--bad); background: var(--bad-soft); }
+.bz .placed { font-size: 1em; padding: 0 3px; border: 0; background: transparent; }
+.bl2 { font-family: var(--body); font-size: .72rem; color: var(--muted); font-style: normal; }
+.build { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.build h4 { margin: 0 0 4px; }
+.same { color: var(--ok); font-weight: 700; background: var(--ok-soft); border-radius: 4px; padding: 0 2px; }
+.typechip { display: inline-block; font-size: .78rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin-top: 6px; }
+/* ===== Long division pop-up (LongDivision module) ===== */
+.ld-ov { position: fixed; inset: 0; z-index: 200; background: rgba(10, 20, 20, .55); display: flex; align-items: flex-start; justify-content: center; padding: max(16px, env(safe-area-inset-top)) 12px 16px; overflow-y: auto; }
+.ld-win { background: var(--card, #fff); color: var(--ink, #111); border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,.3); width: min(980px, 100%); padding: 14px 18px 18px; font-family: var(--body, system-ui, sans-serif); }
+.ld-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.ld-head h3 { font-family: var(--display, inherit); font-size: 1.2rem; margin: 0 auto 0 0; }
+.ld-x { border: 1px solid var(--line, #ccc); background: var(--card, #fff); border-radius: 999px; width: 38px; height: 38px; font-size: 1.1rem; cursor: pointer; color: inherit; }
+.ld-sum { font-family: var(--math, serif); font-size: 1.15rem; color: var(--muted, #555); margin-bottom: 8px; overflow-x: auto; white-space: nowrap; }
+.ld-body { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 14px; align-items: start; }
+@media (max-width: 820px) { .ld-body { grid-template-columns: 1fr; } }
+.ld-paper { overflow-x: auto; padding: 8px 4px 12px; border: 1px solid var(--line, #ddd); border-radius: 12px; background: var(--paper, #f7f7f7); }
+.ld-grid { display: grid; column-gap: 2px; row-gap: 4px; font-family: var(--math, serif); font-size: 1.2rem; align-items: center; width: max-content; margin: 0; }
+.ld-paper { display: flex; justify-content: safe center; }
+.ld-grid { flex: none; }
+.ld-c { min-width: 4.4em; min-height: 2.3em; display: flex; align-items: center; justify-content: center; padding: 0 4px; white-space: nowrap; }
+.ld-c.dd { border-top: 2px solid var(--ink, #111); }
+.ld-c.dd.first { border-left: 2px solid var(--ink, #111); border-top-left-radius: 14px 22px; }
+.ld-c.ul { border-bottom: 1.6px solid var(--ink, #111); }
+.ld-c.zero { color: var(--muted, #888); opacity: .7; }
+.ld-c.bd { color: var(--muted, #888); }
+.ld-c.qt { color: var(--accent, #0d7468); font-weight: 600; }
+.ld-c.gut { min-width: 1.4em; color: var(--bad, #c00); font-size: 1.3rem; }
+.ld-dvs { justify-content: flex-end; padding-right: 8px; }
+.ld-in { width: 4.6em; min-height: 36px; font-family: var(--math, serif); font-size: 1.05rem; text-align: center; border: 1.8px dashed var(--accent, #0d7468); border-radius: 8px; background: var(--card, #fff); color: var(--ink, #111); padding: 2px 4px; }
+.ld-in:focus { outline: none; border-style: solid; box-shadow: 0 0 0 3px var(--accent-soft, #d8f1ec); }
+.ld-in.ok { border-style: solid; border-color: var(--ok, #3a7d1c); background: var(--ok-soft, #e4f3d9); }
+.ld-in.bad { border-style: solid; border-color: var(--bad, #c00); background: var(--bad-soft, #fde7e5); }
+.ld-chip { border: 2px solid var(--cb, #d9573b); border-radius: 10px; padding: 0 8px; background: var(--card, #fff); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; min-height: 2em; display: inline-flex; align-items: center; }
+.ld-chip.sel { box-shadow: 0 0 0 4px var(--mark, #ffd166); }
+.ld-ghost { position: fixed; z-index: 400; pointer-events: none; transform: translate(-50%, -60%); font-family: var(--math, serif); font-size: 1.2rem; border: 2px solid var(--cb, #d9573b); border-radius: 10px; padding: 2px 10px; background: var(--card, #fff); box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.ld-panel { border: 1.5px solid var(--accent, #0d7468); border-radius: 12px; padding: 12px 14px; background: var(--card, #fff); }
+.ld-panel h4 { margin: 0 0 4px; font-size: 1rem; display: flex; gap: 8px; align-items: center; }
+.ld-panel h4 .n { background: var(--accent, #0d7468); color: var(--accent-ink, #fff); border-radius: 999px; padding: 1px 9px; font-size: .78rem; }
+.ld-panel p { margin: 4px 0 8px; font-size: .93rem; }
+.ld-divrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: var(--math, serif); font-size: 1.25rem; margin: 8px 0; }
+.ld-slot { min-width: 3.4em; min-height: 2.2em; border: 1.8px dashed var(--accent, #0d7468); border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px; cursor: pointer; background: var(--card, #fff); }
+.ld-slot.full { border-style: solid; background: var(--accent-soft, #d8f1ec); }
+.ld-slot.hot { background: var(--mark-soft, #fff2cc); border-color: var(--mark, #ffd166); }
+.ld-slot.shake { animation: ldshake .35s; border-color: var(--bad, #c00); }
+@keyframes ldshake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.ld-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.ld-acts .ld-go { margin-left: auto; }
+.ld-btn { border: 1px solid var(--line, #ccc); background: var(--card, #fff); color: inherit; border-radius: 999px; padding: 7px 14px; font-weight: 700; font-size: .88rem; cursor: pointer; min-height: 38px; font-family: inherit; }
+.ld-btn.pri { background: var(--accent, #0d7468); color: var(--accent-ink, #fff); border-color: var(--accent, #0d7468); }
+.ld-fb { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; font-size: .9rem; }
+.ld-fb:empty { display: none; }
+.ld-fb.bad { background: var(--bad-soft, #fde7e5); border-left: 4px solid var(--bad, #c00); }
+.ld-fb.hint { background: var(--mark-soft, #fff2cc); border-left: 4px solid var(--mark, #ffd166); }
+.ld-fb.ok { background: var(--ok-soft, #e4f3d9); border-left: 4px solid var(--ok, #3a7d1c); }
+.ld-res { font-family: var(--math, serif); font-size: 1.15rem; line-height: 2.4; }
+.ld-fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .85em; line-height: 1.1; margin: 0 .08em; }
+.ld-fr > span:first-child { border-bottom: 1.2px solid currentColor; padding: 0 .1em; }
+.ld-tip { font-size: .8rem; color: var(--muted, #666); }
+@media (max-width: 560px) { .ld-c { min-width: 3.3em; } .ld-grid { font-size: 1.05rem; } .ld-in { width: 3.9em; font-size: .95rem; } .ld-win { padding: 12px; } }
+.ld-tgt { display: inline-flex; align-items: center; border: 2px dashed var(--accent, #0d7468); border-radius: 10px; padding: 0 7px; min-height: 2em; cursor: pointer; margin: 0 1px; }
+.ld-tgt.hot { background: var(--mark-soft, #fff2cc); border-color: var(--mark, #ffd166); border-style: solid; }
+.ld-tgt.used { border-style: solid; border-color: var(--ok, #3a7d1c); background: var(--ok-soft, #e4f3d9); }
+.ld-tgt.shake { animation: ldshake .35s; border-color: var(--bad, #c00); }
+.ld-dvs .ld-t { display: inline-flex; align-items: center; gap: .35em; }
+.ld-ph { display: inline-block; width: 3.4em; height: 1.6em; border: 1.5px dashed var(--line, #bbb); border-radius: 7px; vertical-align: middle; }
+.ld-note { font-family: var(--math, serif); font-size: 1.15rem; padding: 6px 10px; border-radius: 10px; background: var(--accent-soft, #d8f1ec); margin: 6px 0; }
+.ld-c.pop .ld-t { animation: ldpop .4s ease; display: inline-block; }
+@keyframes ldpop { 0% { transform: scale(.6); opacity: .2; } 100% { transform: scale(1); opacity: 1; } }
+.ld-c.qt .ld-chip { border-color: var(--accent, #0d7468); color: var(--accent, #0d7468); }
+.ld-win sup, .ld-ghost sup { font-size: .68em; vertical-align: 0; position: relative; top: -.6em; line-height: 0; }
+/* MathInput boxes */
+.mi-wrap { position: relative; display: inline-flex; vertical-align: middle; max-width: 100%; }
+.mi-wrap.grow { flex: 1 1 auto; min-width: 0; }
+.mi-wrap.grow > input { width: 100%; }
+.mi-view { position: absolute; inset: 0; display: none; align-items: center; justify-content: flex-start; padding: 0 12px; pointer-events: none; font-family: var(--math, serif); font-size: 1.1rem; white-space: nowrap; overflow: hidden; color: var(--ink, #111); }
+.mi-view.c { justify-content: center; padding: 0 4px; }
+.mi-wrap.shown .mi-view { display: flex; }
+.mi-wrap.shown > input { color: transparent; }
+.mi-view i { font-style: italic; }
+.mi-live { display: none; position: absolute; left: 6px; top: calc(100% + 4px); z-index: 30; padding: 4px 10px; border-radius: 8px; background: var(--card, #fff); border: 1px solid var(--accent, #0f766e); box-shadow: 0 4px 12px rgba(0,0,0,.12); font-family: var(--math, serif); font-size: 1.1rem; white-space: nowrap; pointer-events: none; color: var(--ink, #222); }
+.mi-live .mi-fr { font-size: .9em; }
+.mi-wrap.livefr .mi-live { display: inline-flex; align-items: center; }
+.mi-live sup { font-size: .68em; vertical-align: 0; position: relative; top: -.55em; line-height: 0; }
+.mi-view sup { font-size: .68em; vertical-align: 0; position: relative; top: -.55em; line-height: 0; }
+.mi-fr { display: inline-flex; flex-direction: column; text-align: center; font-size: .78em; line-height: 1.05; margin: 0 .08em; vertical-align: middle; }
+.mi-fr > span:first-child { border-bottom: 1.2px solid currentColor; }
+.bar.inbar { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.tag .lvnote { text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--muted); }
+.tag .dchipq { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: .72rem; letter-spacing: .02em; text-transform: none; background: var(--paper); border: 1px solid var(--line); }
+.tag .dchipq.Easy { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.tag .dchipq.Hard { background: var(--note-soft); border-color: var(--bad); color: var(--bad); }
+button.spill { cursor: pointer; font-family: inherit; }
+button.spill.ok:hover, button.spill.viewing { background: var(--ok); color: #fff; }
+.rtag { font-size: .75rem; font-weight: 700; color: var(--ok); background: var(--ok-soft); border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: middle; }
+.rlog { margin: 6px 0 10px; padding-left: 1.3em; line-height: 2.2; }
+.rlog li { margin: 2px 0; }
+.chk { margin: 12px 0 4px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 12px; background: var(--paper); }
+.chkh { font-size: .92rem; }
+.chkx { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.xpick { font-family: var(--math); font-size: .95rem; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); cursor: pointer; }
+.xpick.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.chkout .eqline { font-size: 1.05rem; line-height: 2.6; white-space: normal; }
+.chkres { font-weight: 700; margin-top: 2px; }
+.chkres.ok { color: var(--ok); } .chkres.bad { color: var(--bad); }
+.tray .bl i { text-transform: none; }
+.seg .ll { display: inline; }
+@media (max-width: 560px) { .inbar .seg { width: 100%; } .inbar .seg button { flex: 1 1 auto; padding: 6px 8px; } .inbar .seg .ll { display: none; } .inbar .seg .sl { display: inline; } }
+kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85em; padding: 0 4px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); }
+/* steps as stacked rows (same look as the Quadratic Functions Lab) */
+@media (min-width: 901px) { .side { display: flex; flex-direction: column; gap: 8px; align-content: start; } }
+.srows { display: flex; flex-direction: column; gap: 8px; }
+.srows:empty { display: none; }
+.srow { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 11px 16px; font: 700 1.02rem var(--display); color: var(--ink); box-shadow: var(--shadow); min-height: 52px; }
+.srow .sn { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex: none; font: 700 .85rem var(--body); border: 1.5px solid var(--line); color: var(--muted); }
+.srow .stt { flex: 1; min-width: 0; }
+.srow.todo { color: var(--muted); box-shadow: none; background: transparent; }
+.srow.ok { cursor: pointer; }
+.srow.ok .sn { background: var(--ok); border-color: var(--ok); color: #fff; }
+.srow.ok:hover { border-color: var(--ok); }
+.srow .sact { font: 700 .82rem var(--body); color: var(--ok); white-space: nowrap; }
+.srowwrap.open .srow { border-color: var(--ok); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.sbody { border: 1px solid var(--ok); border-top: 0; border-radius: 0 0 var(--r) var(--r); background: var(--ok-soft); padding: 8px 16px 10px; font-size: .98rem; overflow-x: auto; }
+.sbody .rlog { margin: 0; padding-left: 18px; line-height: 2.2; }
+.sbody .eqline { line-height: 2.4; }
+.lvs { font-weight: 400; opacity: .85; }
+.mfoot { text-align: center; color: var(--muted); font-size: .88rem; padding: 4px 0 24px; }
+.tbar { display: block; }
+.tbar .trow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
+.tbar .trow + .trow { margin-top: 8px; }
+.tbar .tsp { flex: 1; }
+.tbar .tdots { margin: 0 4px; }
+.tsub { background: var(--accent-soft); border-color: var(--accent); }
+.tsub.armed { background: var(--accent); color: #fff; }
+.tdot.live { opacity: .75; }
+.tplan { margin: 6px 0 8px; padding-left: 22px; line-height: 1.7; }
+.tform { display: flex; gap: 12px; flex-wrap: wrap; margin: 10px 0; }
+.tform label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: .92rem; flex: 1 1 200px; }
+.tform input { font: inherit; font-weight: 400; min-height: 42px; border: 1.5px solid var(--line); border-radius: 10px; padding: 6px 12px; background: var(--paper); }
+.tform input:focus { outline: none; border-color: var(--accent); }
+.tfin.c .dtitle { color: var(--ok); }
+.revise { margin: 12px 0; padding: 10px 14px; border-radius: 10px; background: var(--mark-soft); border: 1px solid var(--mark); }
+.revise ul { margin: 6px 0 0; padding-left: 20px; line-height: 1.7; }
+#tbtn[hidden] { display: none; }
+@media (max-width: 560px) { .tbar { padding: 10px; } .tbar .trow { gap: 6px; } .tbar .tdots { gap: 3px; margin: 0; } .tbar .tdot { width: 23px; height: 23px; } .tbar [data-ty="prev"], .tbar [data-ty="next"] { padding: 4px 9px; } }
+/* header buttons, type tabs and cheat sheet */
+.topR { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+.cbtn { display: inline-flex; align-items: center; gap: 6px; background: var(--card); border-color: var(--accent); color: var(--accent); }
+.cbtn[hidden] { display: none; }
+.tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--line); overflow-x: auto; }
+.tabs button { border: 0; background: transparent; padding: 10px 12px 9px; font: 700 1rem var(--body); cursor: pointer; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -2px; min-height: 44px; white-space: nowrap; }
+.tabs button:hover { color: var(--ink); }
+.tabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
+.tabs .sl { display: none; }
+@media (max-width: 560px) { .tabs .ll { display: none; } .tabs .sl { display: inline; } .tabs button { flex: 1 1 auto; padding: 10px 6px 9px; } }
+.cs-ov { position: fixed; inset: 0; z-index: 250; background: rgba(10, 30, 28, .45); display: flex; align-items: flex-start; justify-content: center; padding: max(16px, env(safe-area-inset-top)) 12px 16px; overflow-y: auto; }
+.cs-ov[hidden] { display: none; }
+.cs-win { width: min(900px, 100%); padding: 16px 20px 20px; }
+.cs-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.cs-head h3 { margin-right: auto; font-size: 1.3rem; }
+.cs-x { border: 1px solid var(--line); background: var(--card); border-radius: 999px; width: 38px; height: 38px; font-size: 1rem; cursor: pointer; color: inherit; }
+.cs-win h4 { margin: 14px 0 6px; font-size: .78rem; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-family: var(--body); }
+.cs-steps { margin: 0; padding-left: 22px; line-height: 1.6; } .cs-steps li { margin: 3px 0; }
+.cs-tips { margin: 0; padding-left: 20px; line-height: 2.3; }
+.cs-win .ftable .fc { cursor: default; border: 1px solid var(--line); background: var(--paper); }
+@media (max-width: 760px) { .cs-win .ftable { grid-template-columns: 1fr; grid-auto-flow: row; } }
+.cs-win .ftable { grid-template-columns: 1fr; grid-auto-flow: row; }
+.cs-win .ftable .fc .fline { font-size: 1.15rem; }
+.tabs + .inbar { border-top: 0; padding-top: 4px; }
+@media (max-width: 560px) {
+  .top-in { flex-wrap: wrap; row-gap: 6px; }
+  .brand { width: 100%; }
+  .topR { width: 100%; justify-content: flex-end; }
+  .topR .btn { padding: 6px 12px; font-size: .85rem; min-height: 36px; }
+  .inbar .seg .lvs { display: none; }
+  .cs-win { padding: 12px 14px 16px; }
+  .cs-win .ftable .fc .fline { font-size: 1rem; }
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="brand">
+    <svg class="ficon" viewBox="0 0 64 44" aria-hidden="true">
+      <g class="whole"><rect x="4" y="6" width="12" height="10" rx="3" fill="var(--accent)"/><rect x="2" y="20" width="16" height="3.4" rx="1.7" fill="var(--ink)"/><rect x="4" y="27" width="12" height="10" rx="3" fill="var(--accent)"/></g>
+      <path d="M22 22 h8 m-3 -3.5 l3.5 3.5 l-3.5 3.5" stroke="var(--muted)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <g class="pa"><rect x="38" y="2" width="9" height="7.5" rx="2.4" fill="var(--cb)"/><rect x="36.5" y="12" width="12" height="2.8" rx="1.4" fill="var(--ink)"/><rect x="38" y="17.3" width="9" height="7.5" rx="2.4" fill="var(--cb)"/></g>
+      <g class="pb"><rect x="52" y="19" width="9" height="7.5" rx="2.4" fill="var(--cc)"/><rect x="50.5" y="29" width="12" height="2.8" rx="1.4" fill="var(--ink)"/><rect x="52" y="34.3" width="9" height="7.5" rx="2.4" fill="var(--cc)"/></g>
+    </svg>
+    <h1 class="title">Partial Fractions <em>Lab</em></h1>
+  </div>
+  <span class="tbadge" id="tbadge"></span>
+  <div class="topR">
+    <button class="btn cbtn" id="cbtn" type="button"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4 3h9l3 3v11H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 8h6M7 11h6M7 14h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Cheat sheet</button>
+    <button class="btn tbtn" id="tbtn" type="button">Test yourself</button>
+  </div>
+</div></header>
+
+<div class="fsheet" id="nav"><section class="card fcard" id="fcard">
+  <div class="tabs" role="tablist" aria-label="Type" id="tabs">
+    <button data-tab="distinct" role="tab"><span class="ll">Distinct linear factors</span><span class="sl">Distinct</span></button>
+    <button data-tab="repeated" role="tab"><span class="ll">Repeated linear factor</span><span class="sl">Repeated</span></button>
+    <button data-tab="quad" role="tab"><span class="ll">Irreducible quadratic factor</span><span class="sl">Quadratic</span></button>
+  </div>
+  <div class="bar inbar">
+    <div class="seg lvl" role="group" aria-label="Difficulty" id="levels"></div>
+    <div class="newq"><span class="solved" id="solved"></span><button class="btn primary" id="next">New question ↻</button></div>
+  </div>
+</section></div>
+
+<div class="cs-ov" id="cheat" hidden><div class="cs-win card" role="dialog" aria-modal="true" aria-labelledby="cs-h">
+  <div class="cs-head"><h3 id="cs-h">Cheat sheet · Partial fractions</h3><button class="cs-x" id="csx" type="button" aria-label="Close">✕</button></div>
+  <div id="csbody"></div>
+</div></div>
+<section class="card tpanel" id="tpick" hidden></section>
+<section class="card tpanel" id="tresult" hidden></section>
+<div class="tbarwrap" id="tbarwrap" hidden><div class="card tbar" id="tbar"></div></div>
+
+<main class="app">
+  <div class="grid2">
+    <div class="colL">
+      <section class="card qcard" id="qcard"></section>
+      <section class="card board" id="board"><div class="widget" id="widget"></div><div id="pane"></div></section>
+      <section class="card log" id="logcard"><h4>Working</h4><div id="log"></div></section>
+    </div>
+    <aside class="side">
+      <div class="srows" id="stepsTop"></div>
+      <section class="card scard" id="scard"></section>
+      <div class="srows" id="stepsBot"></div>
+    </aside>
+  </div>
+</main>
+<footer class="mfoot">Made By WONJON</footer>
+<script>
+"use strict";
+/* =====================================================================
+   LongDivision: a scaffolded polynomial long-division pop-up.
+   Usage: LongDivision.open({ num: [c0, c1, ...], den: [c0, c1, ...],
+                              onDone: (quotient, remainder, text) => {} });
+   Coefficients are listed from the constant term up; each is a number
+   or a fraction {n, d}. Needs ld.css; uses the page's CSS variables.
+   Round: (1) drag the first term of the line onto the first term of the
+   divisor, (2) drag the quotient term onto each divisor term to expand,
+   (3) type the subtraction row.
+   ===================================================================== */
+const LongDivision = (() => {
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
+  const Q = (n, d = 1) => { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); return { n: n / g, d: d / g }; };
+  const toQ = v => typeof v === "number" ? Q(v) : Q(v.n, v.d);
+  const sub = (a, b) => Q(a.n * b.d - b.n * a.d, a.d * b.d);
+  const mul = (a, b) => Q(a.n * b.n, a.d * b.d);
+  const div = (a, b) => Q(a.n * b.d, a.d * b.n);
+  const eq = (a, b) => a.n === b.n && a.d === b.d;
+  const Z = Q(0);
+  const degOf = p => { for (let i = p.length - 1; i >= 0; i--) if (p[i] && p[i].n !== 0) return i; return -1; };
+  const MINUS = "−";
+
+  /* ---- display ---- */
+  const frH = q => q.d === 1 ? String(Math.abs(q.n)) : `<span class="ld-fr"><span>${Math.abs(q.n)}</span><span>${q.d}</span></span>`;
+  const xH = k => k === 0 ? "" : k === 1 ? "<i>x</i>" : `<i>x</i><sup>${k}</sup>`;
+  function termH(c, k, lead) {
+    const neg = c.n < 0, a = Q(Math.abs(c.n), c.d);
+    const body = (k > 0 && a.n === 1 && a.d === 1 ? "" : frH(a)) + xH(k);
+    if (lead) return (neg ? MINUS : "") + body;
+    return (neg ? MINUS + " " : "+ ") + body;
+  }
+  function polyH(p) {
+    const d = degOf(p); if (d < 0) return "0";
+    let s = "", first = true;
+    for (let k = d; k >= 0; k--) { if (!p[k] || p[k].n === 0) continue; s += (first ? "" : " ") + termH(p[k], k, first); first = false; }
+    return s;
+  }
+  function polyTxt(p) {
+    const d = degOf(p); if (d < 0) return "0";
+    let s = "";
+    for (let k = d; k >= 0; k--) {
+      const c = p[k]; if (!c || c.n === 0) continue;
+      const a = Math.abs(c.n) + (c.d !== 1 ? "/" + c.d : "");
+      const body = (k > 0 && a === "1" ? "" : a) + (k === 0 ? "" : k === 1 ? "x" : "x^" + k);
+      s += s ? (c.n < 0 ? " - " : " + ") + body : (c.n < 0 ? "-" : "") + body;
+    }
+    return s;
+  }
+  const monoTxt = (c, k) => { const p = Array(k + 1).fill(Z); p[k] = c; return polyTxt(p); };
+
+  /* ---- typed terms: "−4x^2", "3/2x", "-4" (the coefficient alone is fine), blank = 0 ---- */
+  function parseNum(s) {
+    let m = s.match(/^(\d+)\/(\d+)$/); if (m) return +m[2] ? Q(+m[1], +m[2]) : null;
+    m = s.match(/^(\d*)\.(\d+)$/); if (m) { const d = 10 ** m[2].length; return Q(+(m[1] || 0) * d + +m[2], d); }
+    if (/^\d+$/.test(s)) return Q(+s);
+    return null;
+  }
+  function parseTerm(str, k) {
+    let s = MathInput.norm(str || "").replace(/\s+/g, "").replace(/[−–]/g, "-").replace(/²/g, "^2").replace(/³/g, "^3").replace(/X/g, "x").replace(/^\+/, "");
+    if (!s) return { c: Z, k };
+    let sign = 1; if (s[0] === "-") { sign = -1; s = s.slice(1); }
+    const m = s.match(/^(\d+(?:\.\d+)?(?:\/\d+)?)?(x(?:\^(\d+))?)?$/);
+    if (!m || (!m[1] && !m[2])) return null;
+    const c = m[1] ? parseNum(m[1]) : Q(1); if (!c) return null;
+    return { c: Q(sign * c.n, c.d), k: m[2] ? (m[3] ? +m[3] : 1) : k };
+  }
+
+  /* ---- the pop-up ---- */
+  function open(opts) {
+    const num = opts.num.map(toQ), den = opts.den.map(toQ);
+    const D = degOf(num), dd = degOf(den);
+    if (dd < 0) throw new Error("divide by zero polynomial");
+    const denKs = []; for (let k = dd; k >= 0; k--) if (den[k].n !== 0) denKs.push(k);
+    const st = {
+      rows: [],                 // finished rounds: {q:{c,k}, prod, rem}
+      cur: num.slice(),         // the line being divided now
+      quot: Array(Math.max(D - dd + 1, 1)).fill(Z),
+      phase: D >= dd ? "divide" : "done",
+      qterm: null, prod: null, done: new Set(), sel: null, note: "",
+    };
+    const ov = document.createElement("div");
+    ov.className = "ld-ov";
+    ov.innerHTML = `<div class="ld-win" role="dialog" aria-modal="true" aria-label="Long division">
+      <div class="ld-head"><h3>Long division</h3><button class="ld-x" aria-label="Close">✕</button></div>
+      <div class="ld-sum">(${polyH(num)}) ÷ (${polyH(den)})</div>
+      <div class="ld-body"><div class="ld-paper"><div class="ld-grid"></div></div><div class="ld-panel"></div></div></div>`;
+    document.body.appendChild(ov);
+    const prevOverflow = document.body.style.overflow; document.body.style.overflow = "hidden";
+    const esc = e => { if (e.key === "Escape") close(); };
+    const close = () => { ov.remove(); document.body.style.overflow = prevOverflow; document.removeEventListener("keydown", esc); };
+    document.addEventListener("keydown", esc);
+    ov.querySelector(".ld-x").onclick = close;
+    const grid = ov.querySelector(".ld-grid"), panel = ov.querySelector(".ld-panel");
+    grid.style.gridTemplateColumns = `auto auto repeat(${D + 1}, auto)`;
+    const col = k => 3 + (D - k);
+    const leadOf = p => { const k = degOf(p); return { c: p[k], k }; };
+
+    const cell = (r, c, html, cls = "") => `<div class="ld-c ${cls}" style="grid-row:${r};grid-column:${c}"><span class="ld-t">${html}</span></div>`;
+    const chip = (inner, src, k) => `<span class="ld-chip" data-src="${src}" data-k="${k}">${inner}</span>`;
+    function divisorH() {
+      const tgt = st.phase === "divide" || st.phase === "multiply";
+      return denKs.map((k, i) => {
+        const t = termH(den[k], k, i === 0);
+        if (!tgt) return `<span class="ld-dt">${t}</span>`;
+        const used = st.phase === "multiply" && st.done.has(k);
+        return `<span class="ld-tgt${used ? " used" : ""}" data-k="${k}">${t}</span>`;
+      }).join(" ");
+    }
+
+    function draw() {
+      let h = "", r = 1;
+      // quotient row (each quotient term above the column with the same power)
+      const qd = degOf(st.quot);
+      for (let k = Math.min(D, st.quot.length - 1); k >= 0; k--) {
+        const qi = st.quot[k]; if (!qi || qi.n === 0) continue;
+        let inner = termH(qi, k, k === qd);
+        if (st.phase === "multiply" && st.qterm && k === st.qterm.k) inner = chip(termH(qi, k, true), "q", k);
+        h += cell(r, col(k), inner, "qt");
+      }
+      h += cell(r, 1, "");
+      r++;
+      // divisor and dividend
+      h += cell(r, 1, divisorH(), "ld-dvs");
+      const dragFirst = st.phase === "divide" && st.rows.length === 0;
+      for (let k = D; k >= 0; k--) {
+        const c = num[k], z = c.n === 0, first = k === D;
+        let inner = z ? `0${xH(k)}` : termH(c, k, first);
+        if (dragFirst && !z) inner = chip(inner, "cur", k);
+        h += cell(r, col(k), inner, "dd" + (first ? " first" : "") + (z ? " zero" : ""));
+      }
+      r++;
+      // rounds
+      const active = st.phase === "multiply" || st.phase === "subtract";
+      const rounds = st.rows.map(x => Object.assign({ fin: true }, x));
+      if (active) rounds.push({ q: st.qterm, prod: st.prod, fin: false });
+      rounds.forEach((row, i) => {
+        const p = row.q.k + dd;
+        h += cell(r, 2, MINUS, "gut");
+        for (let k = p; k >= row.q.k; k--) {
+          const v = row.prod[k];
+          if (!row.fin && st.phase === "multiply" && !st.done.has(k - row.q.k)) { h += cell(r, col(k), `<span class="ld-ph"></span>`, "ul"); continue; }
+          const val = v || Z;
+          h += cell(r, col(k), val.n === 0 ? `0${xH(k)}` : termH(val, k, k === p), "ul" + (val.n === 0 ? " zero" : "") + (!row.fin && st.flash === k ? " pop" : ""));
+        }
+        r++;
+        if (!row.fin && st.phase === "multiply") return;
+        const dragThis = row.fin && i === rounds.length - 1 && st.phase === "divide";
+        for (let k = p - 1; k >= 0; k--) {
+          const down = k < row.q.k;
+          if (!row.fin && !down) { h += cell(r, col(k), `<input class="ld-in" data-k="${k}" autocomplete="off" spellcheck="false" inputmode="text">`); continue; }
+          const v = (row.fin ? row.rem : st.cur)[k] || Z;
+          let inner = v.n === 0 ? `0${xH(k)}` : termH(v, k, k === p - 1);
+          if (dragThis && v.n !== 0) inner = chip(inner, "cur", k);
+          h += cell(r, col(k), inner, (down ? "bd" : "") + (v.n === 0 ? " zero" : ""));
+        }
+        r++;
+      });
+      grid.innerHTML = h;
+      st.flash = null;
+      grid.querySelectorAll(".ld-chip").forEach(makeDrag);
+      grid.querySelectorAll(".ld-tgt").forEach(t => t.onclick = () => { if (st.sel) dropOn(+t.dataset.k, st.sel); });
+      grid.querySelectorAll(".ld-in").forEach(i => i.onkeydown = e => { if (e.key === "Enter") act("check"); });
+      drawPanel();
+      const f = grid.querySelector(".ld-in"); if (f) setTimeout(() => f.focus(), 20);
+    }
+
+    /* ---- drag a chip onto a divisor term (or tap the chip, then tap the term) ---- */
+    function makeDrag(el) {
+      el.addEventListener("pointerdown", e => {
+        e.preventDefault();
+        const sx = e.clientX, sy = e.clientY; let ghost = null;
+        const t = { src: el.dataset.src, k: +el.dataset.k, html: el.innerHTML };
+        const hot = u => { grid.querySelectorAll(".ld-tgt").forEach(x => x.classList.remove("hot")); const g = u && u.closest(".ld-tgt"); if (g) g.classList.add("hot"); return g; };
+        const move = ev => {
+          if (!ghost && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 6) { ghost = document.createElement("div"); ghost.className = "ld-ghost"; ghost.innerHTML = t.html; document.body.appendChild(ghost); }
+          if (ghost) { ghost.style.left = ev.clientX + "px"; ghost.style.top = ev.clientY + "px"; hot(document.elementFromPoint(ev.clientX, ev.clientY)); }
+        };
+        const up = ev => {
+          window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up);
+          if (ghost) {
+            ghost.remove();
+            const g = hot(document.elementFromPoint(ev.clientX, ev.clientY)); hot(null);
+            if (g) dropOn(+g.dataset.k, t);
+          } else {
+            grid.querySelectorAll(".ld-chip").forEach(c => c.classList.remove("sel"));
+            st.sel = t; el.classList.add("sel");
+            fb(`Now tap a term of the divisor.`, "hint");
+          }
+        };
+        window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
+      });
+    }
+    function shake(k) { const g = grid.querySelector(`.ld-tgt[data-k="${k}"]`); if (g) { g.classList.remove("shake"); void g.offsetWidth; g.classList.add("shake"); } }
+    function dropOn(k, t) {
+      st.sel = null;
+      if (st.phase === "divide") {
+        const a = leadOf(st.cur), b = leadOf(den);
+        if (t.src !== "cur") return;
+        if (t.k !== a.k) { shake(k); return fb("Start with the <b>first term</b> (highest power) of the line you're dividing.", "bad"); }
+        if (k !== b.k) { shake(k); return fb("Divide by the <b>first term</b> of the divisor.", "bad"); }
+        const q = { c: div(a.c, b.c), k: a.k - b.k };
+        st.qterm = q; st.quot[q.k] = q.c; st.prod = Array(D + 1).fill(Z); st.done = new Set();
+        st.note = `${termH(a.c, a.k, true)} ÷ ${termH(b.c, b.k, true)} = <b>${termH(q.c, q.k, true)}</b>`;
+        st.phase = "multiply"; draw(); return;
+      }
+      if (st.phase === "multiply") {
+        if (t.src !== "q") return;
+        if (st.done.has(k)) return fb(`You've already multiplied by ${termH(den[k], k, true)}.`, "hint");
+        const v = mul(st.qterm.c, den[k]), pk = k + st.qterm.k;
+        st.prod[pk] = v; st.done.add(k); st.flash = pk;
+        st.note = `${termH(st.qterm.c, st.qterm.k, true)} × ${termH(den[k], k, true)} = <b>${termH(v, pk, true)}</b>`;
+        if (denKs.every(x => st.done.has(x))) { for (let j = 0; j <= dd; j++) st.done.add(j); st.phase = "subtract"; }
+        draw(); return;
+      }
+    }
+
+    /* ---- the instruction panel ---- */
+    function fb(html, kind) { const e = panel.querySelector(".ld-fb"); if (e) { e.className = "ld-fb " + (kind || ""); e.innerHTML = html; } }
+    const acts = (check) => `<div class="ld-acts"><button class="ld-btn" data-a="hint">Hint</button><button class="ld-btn" data-a="show">Show me</button>${check ? `<button class="ld-btn pri ld-go" data-a="check">Check</button>` : ""}</div><p class="ld-fb"></p>`;
+    function drawPanel() {
+      const n = st.rows.length + 1, note = st.note ? `<div class="ld-note">${st.note}</div>` : "";
+      if (st.phase === "divide") {
+        panel.innerHTML = `<h4><span class="n">Round ${n}</span>1 · Divide</h4>
+          <p>Drag the <b>first term</b> of the line you're working on onto the <b>first term of the divisor</b> (the dashed terms on the left). The answer goes on top.</p>${note}${acts(false)}`;
+      } else if (st.phase === "multiply") {
+        panel.innerHTML = `<h4><span class="n">Round ${n}</span>2 · Expand</h4>
+          <p>Drag <b>${termH(st.qterm.c, st.qterm.k, true)}</b> from the top onto <b>each term of the divisor</b>. Each product drops into the row underneath.</p>${note}${acts(false)}`;
+      } else if (st.phase === "subtract") {
+        panel.innerHTML = `<h4><span class="n">Round ${n}</span>3 · Subtract</h4>
+          <p>Type the line above <b>minus</b> the line below, column by column. The first column cancels; the grey terms are brought down.</p>${acts(true)}`;
+      } else {
+        const rem = st.cur.slice(0, Math.max(dd, 1));
+        panel.innerHTML = `<h4>Done ✓</h4>
+          <p>The last line has a lower power than the divisor, so it is the remainder.</p>
+          <div class="ld-res">Quotient = <b>${polyH(st.quot)}</b><br>Remainder = <b>${polyH(rem)}</b></div>
+          <div class="ld-acts"><button class="ld-btn" data-a="close">Close</button>${opts.onDone ? `<button class="ld-btn pri ld-go" data-a="use">Use this answer</button>` : ""}</div>`;
+      }
+      panel.querySelectorAll("[data-a]").forEach(b => b.onclick = () => act(b.dataset.a));
+    }
+
+    function act(a) {
+      if (a === "close") return close();
+      if (a === "use") { const rem = st.cur.slice(0, Math.max(dd, 1)); close(); opts.onDone(st.quot.slice(), rem, { quotientText: polyTxt(st.quot), remainderText: polyTxt(rem) }); return; }
+      if (st.phase === "divide") {
+        const A = leadOf(st.cur), B = leadOf(den);
+        if (a === "hint") return fb(`Drag ${termH(A.c, A.k, true)} onto ${termH(B.c, B.k, true)}.`, "hint");
+        if (a === "show") return dropOn(B.k, { src: "cur", k: A.k });
+      }
+      if (st.phase === "multiply") {
+        const left = denKs.filter(k => !st.done.has(k));
+        if (a === "hint") return fb(`Still to multiply: ${left.map(k => termH(den[k], k, true)).join(", ")}.`, "hint");
+        if (a === "show") { left.forEach(k => dropOn(k, { src: "q", k: st.qterm.k })); return; }
+      }
+      if (st.phase === "subtract") {
+        const next = st.cur.map((c, k) => sub(c, st.prod[k] || Z));
+        const ins = [...grid.querySelectorAll(".ld-in")];
+        if (a === "show") { ins.forEach(i => { const k = +i.dataset.k; i.value = next[k].n === 0 ? "0" : monoTxt(next[k], k); }); return fb("Here it is. Press Check to carry on.", "hint"); }
+        if (a === "hint") { const k = +ins[0].dataset.k; return fb(`Top minus bottom in each column, e.g. (${termH(st.cur[k], k, true)}) − (${termH(st.prod[k], k, true)}).`, "hint"); }
+        let ok = true;
+        ins.forEach(i => { const k = +i.dataset.k, t = parseTerm(i.value, k); const good = t && (t.c.n === 0 ? next[k].n === 0 : t.k === k && eq(t.c, next[k])); i.classList.toggle("ok", !!good); i.classList.toggle("bad", !good); if (!good) ok = false; });
+        if (!ok) return fb("The red boxes aren't right yet. Subtracting a negative is adding.", "bad");
+        st.rows.push({ q: st.qterm, prod: st.prod, rem: next });
+        st.cur = next; st.qterm = null; st.note = "";
+        st.phase = degOf(next) >= dd ? "divide" : "done";
+        draw();
+      }
+    }
+    draw();
+    return { close };
+  }
+  return { open, polyTxt };
+})();
+
+/* =====================================================================
+   MathInput: typing boxes that show proper maths.
+   While typing, x^2 becomes x² and - becomes −. When the box is not
+   focused, its contents are drawn with italic x, raised powers and
+   stacked number fractions. Works on any <input> matching SELECTOR,
+   including ones added later. MathInput.norm(s) turns the display text
+   back into plain ^-notation for parsers.
+   ===================================================================== */
+const MathInput = (() => {
+  const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+  const SELECTOR = "input.ld-in, input.lbox, .ansrow input";
+  const norm = s => String(s).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, m => "^" + [...m].map(c => SUP.indexOf(c)).join("")).replace(/[−–]/g, "-").replace(/×/g, "*");
+  function live(inp) {
+    const v0 = inp.value, pos = inp.selectionStart == null ? v0.length : inp.selectionStart;
+    const conv = t => t.replace(/\^\((\d)\)|\^(\d)/g, (m, a, b) => SUP[a || b]).replace(/-/g, "−").replace(/\*/g, "×");
+    const v = conv(v0);
+    if (v !== v0) { const np = conv(v0.slice(0, pos)).length; inp.value = v; try { inp.setSelectionRange(np, np); } catch (e) {} }
+  }
+  const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function html(v) {
+    let s = esc(v).replace(/\s+/g, " ").trim();
+    s = s.replace(/(\d+)\/(\d+)/g, '<span class="mi-fr"><span>$1</span><span>$2</span></span>');
+    s = s.replace(/x/g, "<i>x</i>");
+    s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, m => "<sup>" + [...m].map(c => SUP.indexOf(c)).join("") + "</sup>");
+    s = s.replace(/\^(\d+)/g, "<sup>$1</sup>");
+    s = s.replace(/ ?([+−=]) ?/g, (m, o, off) => off === 0 ? o : ` ${o} `);
+    return s;
+  }
+  function enhance(inp) {
+    if (inp.dataset.mi) return; inp.dataset.mi = "1";
+    const wrap = document.createElement("span");
+    wrap.className = "mi-wrap" + (inp.closest(".ansrow") ? " grow" : "");
+    inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(inp);
+    const view = document.createElement("span"); view.className = "mi-view"; view.setAttribute("aria-hidden", "true");
+    if (getComputedStyle(inp).textAlign === "center") view.classList.add("c");
+    wrap.appendChild(view);
+    // while typing, a fraction such as 5/2 is also drawn stacked in a small bubble under the box
+    const livev = document.createElement("span"); livev.className = "mi-live"; livev.setAttribute("aria-hidden", "true");
+    wrap.appendChild(livev);
+    inp._miLast = null;
+    const sync = () => {
+      const foc = document.activeElement === inp, show = !foc && inp.value.trim() !== "";
+      if (inp._miLast !== inp.value) { live(inp); view.innerHTML = "<span>" + html(inp.value) + "</span>"; livev.innerHTML = html(inp.value); inp._miLast = inp.value; }
+      wrap.classList.toggle("shown", show);
+      wrap.classList.toggle("livefr", foc && /\d\s*\/\s*\d/.test(inp.value));
+    };
+    inp._miSync = sync;
+    inp.addEventListener("input", () => { live(inp); sync(); });
+    inp.addEventListener("focus", sync); inp.addEventListener("blur", sync);
+    sync();
+  }
+  function scan(root) { (root || document).querySelectorAll(SELECTOR).forEach(enhance); }
+  if (typeof document !== "undefined") {
+    const start = () => {
+      scan();
+      new MutationObserver(() => scan()).observe(document.body, { childList: true, subtree: true });
+      setInterval(() => document.querySelectorAll("input[data-mi]").forEach(i => i._miSync && i._miSync()), 250);
+    };
+    if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
+  }
+  return { norm, scan, html };
+})();
+
+/* ============ helpers ============ */
+const $ = s => document.querySelector(s);
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const MINUS = "−";
+function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; }
+
+/* ============ exact rationals {n, d} ============ */
+function R(n, d = 1) { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); return { n: n / g, d: d / g }; }
+const rAdd = (a, b) => R(a.n * b.d + b.n * a.d, a.d * b.d);
+const rSub = (a, b) => R(a.n * b.d - b.n * a.d, a.d * b.d);
+const rMul = (a, b) => R(a.n * b.n, a.d * b.d);
+const rDiv = (a, b) => R(a.n * b.d, a.d * b.n);
+const rEq = (a, b) => a.n === b.n && a.d === b.d;
+const rZ = a => a.n === 0;
+const ZERO = R(0), ONE = R(1);
+
+/* ============ polynomials: arrays of rationals, index = power ============ */
+const P = arr => trim(arr.map(v => typeof v === "number" ? R(v) : v));
+function trim(p) { p = p.slice(); while (p.length > 1 && rZ(p[p.length - 1])) p.pop(); if (!p.length) p = [ZERO]; return p; }
+const deg = p => { p = trim(p); return p.length === 1 && rZ(p[0]) ? -1 : p.length - 1; };
+function pAdd(a, b) { const n = Math.max(a.length, b.length), o = []; for (let i = 0; i < n; i++) o.push(rAdd(a[i] || ZERO, b[i] || ZERO)); return trim(o); }
+function pSub(a, b) { return pAdd(a, b.map(v => R(-v.n, v.d))); }
+function pMul(a, b) { const o = Array(a.length + b.length - 1).fill(ZERO); a.forEach((x, i) => b.forEach((y, j) => { o[i + j] = rAdd(o[i + j], rMul(x, y)); })); return trim(o); }
+const pScale = (a, k) => trim(a.map(v => rMul(v, k)));
+function pEval(p, x) { let s = ZERO; for (let i = p.length - 1; i >= 0; i--) s = rAdd(rMul(s, x), p[i]); return s; }
+function pEq(a, b) { a = trim(a); b = trim(b); return a.length === b.length && a.every((v, i) => rEq(v, b[i])); }
+function pDivmod(n, d) {
+  let r = trim(n), q = [ZERO]; const dd = deg(d);
+  while (deg(r) >= dd && deg(r) >= 0) {
+    const k = deg(r) - dd, c = rDiv(r[deg(r)], d[dd]);
+    const t = Array(k + 1).fill(ZERO); t[k] = c;
+    q = pAdd(q, t); r = pSub(r, pMul(t, d));
+  }
+  return { q, r };
+}
+
+/* ============ factors: linear ax + b, quadratic ax² + c ============ */
+const Lf = (a, b, cf) => (cf ? { k: "L", a, b, cf: true } : { k: "L", a, b }); // cf: write the constant first, as in (4 + x) or (2 − 3x)
+const Qf = (a, c) => ({ k: "Q", a, c });
+const fPoly = f => f.k === "L" ? P([f.b, f.a]) : P([f.c, 0, f.a]);
+const fKey = f => f.k + f.a + "," + (f.k === "L" ? f.b : f.c);
+const fRoot = f => R(-f.b, f.a);
+const bareX = f => f.k === "L" && f.b === 0;
+function partsPoly(parts) { let p = P([1]); parts.forEach(({ f, p: e }) => { for (let i = 0; i < e; i++) p = pMul(p, fPoly(f)); }); return p; }
+
+/* ============ HTML for maths ============ */
+const X = "<i>x</i>";
+const sup = e => e > 1 ? `<sup>${e}</sup>` : "";
+const fr = (t, b) => `<span class="fr"><span>${t}</span><span>${b}</span></span>`;
+function ratH(q, paren) {
+  const s = q.n < 0 ? MINUS : "";
+  const body = q.d === 1 ? String(Math.abs(q.n)) : fr(Math.abs(q.n), q.d);
+  return paren && (q.n < 0 || q.d !== 1) ? `(${s}${body})` : s + body;
+}
+function ratTxt(q) { return (q.n < 0 ? MINUS : "") + Math.abs(q.n) + (q.d !== 1 ? "/" + q.d : ""); }
+/* polynomial: desc by default; asc keeps the textbook's "18 + 11x − 2x²" order */
+function polyH(p, asc) {
+  p = trim(p); const idx = []; for (let i = 0; i < p.length; i++) if (!rZ(p[i])) idx.push(i);
+  if (!asc) idx.reverse();
+  if (!idx.length) return "0";
+  return idx.map((i, k) => {
+    const c = p[i], neg = c.n < 0, a = R(Math.abs(c.n), c.d);
+    let coef = i > 0 && rEq(a, ONE) ? "" : ratH(a);
+    const xs = i === 0 ? "" : X + sup(i);
+    const sign = k === 0 ? (neg ? MINUS : "") : (neg ? ` ${MINUS} ` : " + ");
+    return sign + coef + xs;
+  }).join("");
+}
+function fH(f, e = 1, alone) {
+  if (f.k === "L") {
+    if (f.cf && f.b !== 0) { const m = Math.abs(f.a); return `(${f.b < 0 ? MINUS : ""}${Math.abs(f.b)} ${f.a < 0 ? MINUS : "+"} ${m === 1 ? "" : m}${X})` + sup(e); }
+    const ax = (f.a === 1 ? "" : f.a === -1 ? MINUS : f.a < 0 ? MINUS + -f.a : f.a) + X;
+    if (f.b === 0) return ax + sup(e);
+    return `(${ax} ${f.b < 0 ? MINUS : "+"} ${Math.abs(f.b)})` + sup(e);
+  }
+  return `(${f.a === 1 ? "" : f.a}${X}<sup>2</sup> + ${f.c})` + sup(e);
+}
+/* a product of factors, bare x first: x²(x − 2) */
+function prodH(parts) {
+  const ps = parts.slice().sort((u, v) => (bareX(v.f) ? 1 : 0) - (bareX(u.f) ? 1 : 0));
+  return ps.map(({ f, p }) => fH(f, p)).join("");
+}
+const uk = (n, got) => `<span class="uk${got ? " got" : ""}">${n}</span>`;
+
+/* ============ number / polynomial parser for typed answers ============ */
+function parseNum(s) {
+  s = MathInput.norm(s).replace(/^\s*[A-Da-d]\s*=\s*/, "").replace(/\s+/g, "").replace(/[−–]/g, "-");
+  if (/^[+-]?\d+$/.test(s)) return R(+s);
+  let m = s.match(/^([+-]?)(\d+)\/(\d+)$/); if (m) { if (+m[3] === 0) return null; return R((m[1] === "-" ? -1 : 1) * +m[2], +m[3]); }
+  m = s.match(/^([+-]?)(\d*)\.(\d+)$/); if (m) { const d = 10 ** m[3].length; return R((m[1] === "-" ? -1 : 1) * (+(m[2] || 0) * d + +m[3]), d); }
+  m = s.match(/^([+-]?)\((\d+)\/(\d+)\)$/); if (m) return R((m[1] === "-" ? -1 : 1) * +m[2], +m[3]);
+  return null;
+}
+function parsePoly(s) {
+  s = MathInput.norm(s).replace(/\s+/g, "").replace(/[−–]/g, "-").replace(/²/g, "^2").replace(/³/g, "^3").replace(/\*/g, "").replace(/X/g, "x");
+  if (!s) return null;
+  if (!/^[+-]/.test(s)) s = "+" + s;
+  const re = /([+-])(\d+(?:\.\d+)?(?:\/\d+)?)?(x(?:\^(\d+))?)?/y;
+  let out = [ZERO];
+  while (re.lastIndex < s.length) {
+    const st = re.lastIndex, m = re.exec(s);
+    if (!m || re.lastIndex === st || (!m[2] && !m[3])) return null;
+    let c = m[2] ? parseNum(m[2]) : ONE; if (!c) return null;
+    if (m[1] === "-") c = R(-c.n, c.d);
+    const pw = m[3] ? (m[4] ? +m[4] : 1) : 0;
+    const t = Array(pw + 1).fill(ZERO); t[pw] = c; out = pAdd(out, t);
+  }
+  return out;
+}
+
+/* ============ linear algebra: solve for the constants exactly ============ */
+function solveLin(M, rhs) {
+  const n = rhs.length, A = M.map((r, i) => r.concat([rhs[i]]));
+  for (let c = 0; c < n; c++) {
+    let p = c; while (p < n && rZ(A[p][c])) p++;
+    if (p === n) return null; [A[c], A[p]] = [A[p], A[c]];
+    for (let r = 0; r < n; r++) if (r !== c && !rZ(A[r][c])) { const k = rDiv(A[r][c], A[c][c]); for (let j = c; j <= n; j++) A[r][j] = rSub(A[r][j], rMul(k, A[c][j])); }
+  }
+  return A.map((r, i) => rDiv(r[n], r[i]));
+}
+
+/* ============ build a question from denominator parts and a numerator ============ */
+const TYPE_NAME = { distinct: "Distinct linear factors", repeated: "Repeated linear factor", quad: "Irreducible quadratic factor" };
+function typeOf(parts) { if (parts.some(x => x.f.k === "Q")) return "quad"; if (parts.some(x => x.p > 1)) return "repeated"; return "distinct"; }
+/* standard order: single linear factors, then the repeated one by power, then the quadratic */
+function termsFor(parts) {
+  const t = [];
+  parts.filter(x => x.f.k === "L" && x.p === 1).forEach(x => t.push({ f: x.f, p: 1, kind: "c" }));
+  parts.filter(x => x.f.k === "L" && x.p > 1).forEach(x => { for (let e = 1; e <= x.p; e++) t.push({ f: x.f, p: e, kind: "c" }); });
+  parts.filter(x => x.f.k === "Q").forEach(x => t.push({ f: x.f, p: 1, kind: "lin" }));
+  const L = "ABCDE"; let i = 0;
+  t.forEach(term => { term.names = term.kind === "lin" ? [L[i++], L[i++]] : [L[i++]]; });
+  return t;
+}
+/* what each term's top gets multiplied by after × LCM */
+function multOf(parts, term) {
+  return parts.map(x => fKey(x.f) === fKey(term.f) ? { f: x.f, p: x.p - term.p } : x).filter(x => x.p > 0);
+}
+/* polynomial multiplying each unknown in the identity */
+function unknownPolys(parts, terms) {
+  const out = {};
+  terms.forEach(t => {
+    const m = partsPoly(multOf(parts, t));
+    if (t.kind === "lin") { out[t.names[0]] = pMul(P([0, 1]), m); out[t.names[1]] = m; }
+    else out[t.names[0]] = m;
+  });
+  return out;
+}
+function makeQ(o) {
+  // o: {parts, num (poly), expanded, src, numAsc, numH, level, note}
+  const q = Object.assign({}, o);
+  q.type = typeOf(q.parts);
+  q.denPoly = partsPoly(q.parts);
+  // cubic bottoms come already factorised, as in the papers where part (i) asks for the factorisation
+  if (deg(q.denPoly) >= 3 && !q.keepExp) q.expanded = false;
+  const dm = pDivmod(q.num, q.denPoly);
+  q.improper = deg(q.num) >= deg(q.denPoly);
+  q.quot = dm.q; q.rem = dm.r;
+  q.terms = termsFor(q.parts);
+  q.names = q.terms.flatMap(t => t.names);
+  q.up = unknownPolys(q.parts, q.terms);
+  const n = q.names.length, M = [], rhs = [];
+  for (let i = 0; i < n; i++) { M.push(q.names.map(k => q.up[k][i] || ZERO)); rhs.push(q.rem[i] || ZERO); }
+  const sol = solveLin(M, rhs); q.vals = {}; q.names.forEach((k, i) => q.vals[k] = sol[i]);
+  return q;
+}
+
+/* ============ random question generators ============ */
+function randLin(opt = {}) {
+  for (;;) {
+    const a = opt.monic ? 1 : pick([1, 1, 1, 1, 2, 2, 3]);
+    let b = rnd(-5, 5);
+    if (b === 0 && !(opt.allowX && a === 1)) continue;
+    if (b !== 0 && gcd(a, b) !== 1) continue;
+    return Lf(a, b);
+  }
+}
+const nz = (lo, hi) => { let v; do v = rnd(lo, hi); while (v === 0); return v; };
+function distinctLins(n, opt) {
+  const fs = [];
+  while (fs.length < n) { const f = randLin(opt); if (!fs.some(g => rEq(fRoot(g), fRoot(f)))) fs.push(f); }
+  return fs;
+}
+function smallEnough(p, lim) { return p.every(c => Math.abs(c.n) <= lim && c.d === 1); }
+
+function genProper(type, level, easy, nonMonic) {
+  for (let tries = 0; tries < 400; tries++) {
+    let parts, vals;
+    const expanded = level === "factorise" || (level === "improper" && Math.random() < .5);
+    if (type === "distinct") {
+      const three = level === "factorise" || easy ? false : Math.random() < .15;
+      const fs = distinctLins(three ? 3 : 2, { allowX: three || Math.random() < .3, monic: easy || (level === "basic" && !nonMonic && Math.random() < .5) });
+      if (nonMonic && !fs.some(f => f.a > 1)) continue;
+      if (three && level === "factorise" && !fs.some(bareX) && Math.random() < .7) fs[0] = Lf(1, 0);
+      if (three && fs.filter(f => f.a > 1).length > 1) continue;
+      if (new Set(fs.map(f => fRoot(f).n / fRoot(f).d)).size < fs.length) continue;
+      parts = fs.map(f => ({ f, p: 1 }));
+    } else if (type === "repeated") {
+      const [Rf, Lin] = distinctLins(2, { allowX: true, monic: easy });
+      if (Rf.a > 1 && Lin.a > 1) continue;
+      if (nonMonic && Rf.a === 1 && Lin.a === 1) continue;
+      parts = Math.random() < .5 ? [{ f: Lin, p: 1 }, { f: Rf, p: 2 }] : [{ f: Rf, p: 2 }, { f: Lin, p: 1 }];
+    } else {
+      const Lin = randLin({ allowX: Math.random() < .3, monic: easy });
+      const Qd = Qf(!easy && Math.random() < .15 ? 2 : 1, pick([1, 2, 3, 4, 5, 9, 1, 4]));
+      if (nonMonic && Lin.a === 1 && Qd.a === 1) continue;
+      parts = Math.random() < .6 ? [{ f: Lin, p: 1 }, { f: Qd, p: 1 }] : [{ f: Qd, p: 1 }, { f: Lin, p: 1 }];
+    }
+    const terms = termsFor(parts), up = unknownPolys(parts, terms), names = terms.flatMap(t => t.names);
+    vals = {};
+    names.forEach(k => vals[k] = R(easy ? nz(-4, 4) : nz(-6, 6)));
+    if (type === "quad") { const t = terms.find(t => t.kind === "lin"); if (Math.random() < .25) vals[pick(t.names)] = ZERO; }
+    let num = P([0]); names.forEach(k => num = pAdd(num, pScale(up[k], vals[k])));
+    if (!smallEnough(num, 40) || deg(num) < 0) continue;
+    if (num.filter(c => !rZ(c)).length < 1) continue;
+    const den = partsPoly(parts);
+    if (expanded && !smallEnough(den, 40)) continue;
+    let full = num;
+    if (level === "improper") {
+      const dd = deg(den);
+      const quot = dd === 2 && Math.random() < .4 ? P([rnd(-3, 3), nz(1, 3)]) : P([pick([1, 2, 3, -1, 2])]);
+      full = pAdd(pMul(quot, den), num);
+      if (!smallEnough(full, 60)) continue;
+    }
+    return makeQ({ parts, num: full, expanded, level, numAsc: Math.random() < .2 });
+  }
+  throw new Error("generator failed");
+}
+
+/* ============ O-Level questions (checked against the papers in the project folder) ============ */
+const BANK = [
+  { src: "O-Level 2013 P1 Q6", d: "Medium", num: [2, 7], parts: [{ f: Qf(1, 4), p: 1 }, { f: Lf(1, -2), p: 1 }] },
+  { src: "O-Level 2014 P1 Q4", d: "Medium", num: [4, 4, 1], numH: "(" + X + " + 2)<sup>2</sup>", parts: [{ f: Lf(1, 0), p: 2 }, { f: Lf(1, -2), p: 1 }], note: "as the sum of 3 partial fractions" },
+  { src: "O-Level 2015 P2 Q8(iii)", d: "Medium", num: [4, -5, -8], numAsc: true, expanded: true, parts: [{ f: Lf(1, -1), p: 2 }, { f: Lf(2, 1), p: 1 }], note: "as the sum of 3 partial fractions" },
+  { src: "O-Level 2016 P1 Q5", d: "Hard", num: [-31, 4, 2], expanded: true, parts: [{ f: Lf(1, 3), p: 1 }, { f: Lf(1, -2), p: 1 }] },
+  { src: "O-Level 2017 P1 Q8(ii)", d: "Medium", num: [6, 11, -5], numAsc: true, expanded: true, parts: [{ f: Lf(3, -1), p: 1 }, { f: Qf(1, 9), p: 1 }] },
+  { src: "O-Level 2019 P2 Q3(ii)", d: "Easy", num: [4], expanded: true, parts: [{ f: Lf(1, -1), p: 1 }, { f: Lf(1, 1), p: 2 }], note: "as the sum of three partial fractions" },
+  { src: "O-Level 2020 P1 Q3", d: "Hard", num: [9, -7, 4], expanded: true, parts: [{ f: Lf(2, -3), p: 1 }, { f: Lf(1, 1), p: 1 }] },
+  { src: "O-Level 2021 P1 Q5", d: "Medium", num: [-6, 13], parts: [{ f: Lf(1, 0), p: 2 }, { f: Lf(2, -3), p: 1 }] },
+  { src: "O-Level 2022 P1 Q3(b)", d: "Hard", num: [6, 0, 5, 2], expanded: true, parts: [{ f: Lf(1, 0), p: 1 }, { f: Qf(1, 2), p: 1 }] },
+  { src: "O-Level 2023 P1 Q2", d: "Medium", num: [18, 11, -2], numAsc: true, parts: [{ f: Lf(1, -1), p: 1 }, { f: Lf(1, 2), p: 2 }] },
+  { src: "O-Level 2024 P1 Q12(a)", d: "Easy", num: [-5, 3], parts: [{ f: Lf(1, 0), p: 2 }, { f: Lf(1, -1), p: 1 }] },
+  /* school papers (prelims / Sec 3 final exams), added Dec 2026; wording checked against the PDFs, answers against sympy and the mark schemes */
+  { src: "SCGS Prelim 2017 P2 Q1(i)", d: "Easy", num: [9, 7], expanded: true, parts: [{ f: Lf(2, 1), p: 1 }, { f: Lf(1, -5), p: 1 }] },
+  { src: "Regent Prelim 2020 P1 Q2", d: "Easy", num: [-5, 2], expanded: true, parts: [{ f: Lf(1, 1), p: 1 }, { f: Lf(1, -3), p: 1 }] },
+  { src: "PRSS Prelim 2021 P1 Q4(a)", d: "Easy", num: [-11, -1], parts: [{ f: Lf(2, 1), p: 1 }, { f: Lf(1, -3), p: 1 }] },
+  { src: "Manjusri Prelim 2021 P1 Q8(i)", d: "Medium", num: [27, 7], expanded: true, denAsc: true, parts: [{ f: Lf(-1, 4, true), p: 1 }, { f: Lf(2, 3, true), p: 1 }] },
+  { src: "New Town Prelim 2021 P2 Q1", d: "Medium", num: [-19, 2, 1], parts: [{ f: Lf(1, -1), p: 1 }, { f: Lf(1, 3), p: 2 }], note: "as a sum of three partial fractions" },
+  { src: "CCHM Prelim 2023 P1 Q3", d: "Medium", num: [31, 32, 12], parts: [{ f: Lf(2, -1), p: 1 }, { f: Lf(1, 2), p: 2 }] },
+  { src: "ACS(I) Sec 3 FYE 2016 P1 Q4", d: "Medium", num: [-6, 0, 2], numH: "2(" + X + "<sup>2</sup> " + MINUS + " 3)", parts: [{ f: Lf(1, 3), p: 1 }, { f: Lf(1, -1), p: 2 }] },
+  { src: "ACS(I) Sec 3 FYE 2022 P1 Q8(b)", d: "Medium", num: [-5, 3], parts: [{ f: Lf(1, 1), p: 2 }, { f: Lf(1, -3), p: 1 }] },
+  { src: "Jurong West Prelim 2020 P1 Q10(i)", d: "Medium", num: [1, 1], parts: [{ f: Lf(1, 0), p: 1 }, { f: Lf(2, -1), p: 2 }] },
+  { src: "Naval Base Prelim 2021 P2 Q1", d: "Hard", num: [20, -3, -2], numAsc: true, parts: [{ f: Lf(2, 3), p: 1 }, { f: Lf(1, -1), p: 2 }] },
+  { src: "SJI Prelim 2024 P1 Q6(a)", d: "Medium", num: [0, 11, 5], parts: [{ f: Lf(1, 4, true), p: 1 }, { f: Lf(1, 1, true), p: 2 }] },
+  { src: "Xinmin Prelim 2023 P1 Q7(b)", d: "Medium", num: [-20, -14, 3], parts: [{ f: Lf(1, -3), p: 2 }, { f: Lf(2, 1), p: 1 }] },
+  { src: "SNGS Prelim 2017 P2 Q7(ii)", d: "Medium", num: [1, 2, 4], parts: [{ f: Lf(1, 1), p: 1 }, { f: Qf(2, 1), p: 1 }] },
+  { src: "CGS Prelim 2023 P1 Q5", d: "Easy", num: [5, -5, 6], parts: [{ f: Lf(1, -1), p: 1 }, { f: Qf(1, 2), p: 1 }] },
+  { src: "ACS(I) Sec 3 FYE 2019 P2 Q5", d: "Easy", num: [4, 5, 1], parts: [{ f: Lf(1, 0), p: 1 }, { f: Qf(1, 4), p: 1 }] },
+  { src: "ACS(I) Sec 3 FYE 2021 P1 Q4(a)", d: "Medium", num: [2, -2, 3], parts: [{ f: Lf(2, 0), p: 1 }, { f: Qf(1, 2), p: 1 }] },
+  { src: "Ahmad Ibrahim Prelim 2023 P1 Q11(a)", d: "Medium", num: [-20, 4, 3], parts: [{ f: Lf(2, 1), p: 1 }, { f: Qf(1, 4), p: 1 }] },
+  { src: "Jurongville Prelim 2021 P1 Q13(a)", d: "Medium", num: [10, -2, 9], parts: [{ f: Lf(2, -1), p: 1 }, { f: Qf(1, 2), p: 1 }] },
+  { src: "Presbyterian High Prelim 2023 P1 Q5(b)", d: "Hard", num: [1, 0, 2], expanded: true, keepExp: true, parts: [{ f: Lf(1, -2), p: 1 }, { f: Qf(1, 5), p: 1 }],
+    fhint: "Group the terms in pairs: " + X + "<sup>3</sup> " + MINUS + " 2" + X + "<sup>2</sup> = " + X + "<sup>2</sup>(" + X + " " + MINUS + " 2) and 5" + X + " " + MINUS + " 10 = 5(" + X + " " + MINUS + " 2). What do they share?" },
+  { src: "WGS Prelim 2023 P2 Q3", d: "Hard", num: [7, 0, 3], expanded: true, keepExp: true, parts: [{ f: Lf(1, 1), p: 1 }, { f: Lf(1, -1), p: 1 }, { f: Qf(1, 4), p: 1 }],
+    fhint: "Treat it as a quadratic in " + X + "<sup>2</sup>: (" + X + "<sup>2</sup> + 4)(" + X + "<sup>2</sup> " + MINUS + " 1). Then " + X + "<sup>2</sup> " + MINUS + " 1 is a difference of two squares." },
+  { src: "ACS(I) Sec 3 FYE 2015 P2 Q6(b)", d: "Hard", num: [2, 7, 0, 1], expanded: true, parts: [{ f: Lf(1, -1), p: 1 }, { f: Lf(1, 1), p: 1 }] },
+  { src: "ACS(I) Sec 3 FYE 2023 P1 Q3", d: "Medium", num: [1, 0, 1], expanded: true, parts: [{ f: Lf(1, -1), p: 1 }, { f: Lf(1, 1), p: 1 }] },
+  { src: "Woodlands MYE 2021 P1 Q7(i)", d: "Medium", num: [-1, -4, 4], expanded: true, parts: [{ f: Lf(1, 0), p: 1 }, { f: Lf(2, -1), p: 1 }] },
+  { src: "ACS(Barker) Prelim 2023 P1 Q13(a)", d: "Hard", num: [-5, 0, 2, 4], parts: [{ f: Lf(1, 0), p: 2 }, { f: Lf(2, -1), p: 1 }] },
+  { src: "KCPSS Prelim 2023 P1 Q3", d: "Hard", num: [-50, 37, -1, 4], parts: [{ f: Qf(1, 9), p: 1 }, { f: Lf(1, -1), p: 1 }] },
+  { src: "SST Prelim 2020 P2 Q2", d: "Hard", num: [1, 0, 0, 1], parts: [{ f: Qf(1, 1), p: 1 }, { f: Lf(1, -2), p: 1 }] },
+  { src: "Hillgrove Prelim 2023 P1 Q7", d: "Hard", num: [-2, 4, 0, 2], expanded: true, keepExp: true, parts: [{ f: Lf(1, 0), p: 1 }, { f: Qf(1, 2), p: 1 }] },
+  { src: "Nan Chiau Prelim 2022 P1 Q14(a)", d: "Hard", num: [44, -18, 2, -6], numH: "2" + X + "<sup>2</sup> " + MINUS + " 18" + X + " + 44 " + MINUS + " 6" + X + "<sup>3</sup>", parts: [{ f: Qf(1, 4), p: 1 }, { f: Lf(-3, 2, true), p: 1 }] },
+];
+const bankQs = () => BANK.map(b => makeQ(Object.assign({}, b, { num: P(b.num), level: "bank", expanded: !!b.expanded })));
+const bankQueue = {};
+function nextBank(filter) {
+  const key = filter || "all";
+  if (!bankQueue[key] || !bankQueue[key].length) bankQueue[key] = shuffle(bankQs().filter(q => !filter || q.type === filter));
+  return bankQueue[key].pop();
+}
+
+/* ============ app state ============ */
+const LV_IMP = `Improper <span class="lvs">(long division)</span>`;
+const LEVELS = {
+  distinct: [["proper", "Proper"], ["factorise", "Factorise first"], ["improper", LV_IMP]],
+  repeated: [["proper", "Proper"], ["improper", LV_IMP]],
+  quad: [["proper", "Proper"], ["improper", LV_IMP]],
+};
+const LV_NAME = { proper: "Proper", factorise: "Factorise first", improper: "Improper" };
+/* what each kind means (shown under the question tag) */
+const LEVEL_NOTE = { proper: "the top has a lower power of <i>x</i> than the bottom", factorise: "factorise the bottom before writing the form", improper: "the top's power is not lower than the bottom's, so long divide first" };
+const S = { tab: "distinct", lvl: { distinct: "proper", repeated: "proper", quad: "proper" }, q: null, steps: [], si: 0, log: [], solved: 0, open: {} };
+/* which kind a past-paper question belongs to */
+const bankCat = q => q.improper ? "improper" : (q.expanded && q.type === "distinct") ? "factorise" : "proper";
+function nextBankCat(tab, cat) {
+  const key = tab + ":" + cat;
+  if (!bankQueue[key] || !bankQueue[key].length) bankQueue[key] = shuffle(bankQs().filter(q => q.type === tab && bankCat(q) === cat));
+  return bankQueue[key].pop();
+}
+function genCat(tab, cat) {
+  if (cat === "factorise") return genProper("distinct", "factorise");
+  if (cat === "improper") return genProper(tab, "improper");
+  const r = Math.random();
+  return r < .45 ? genProper(tab, "basic", true) : r < .75 ? genProper(tab, "basic") : genProper(tab, "basic", false, true);
+}
+/* a question of this kind: usually generated, sometimes from a past paper */
+function catQuestion(tab, cat) {
+  if (Math.random() < .3) { const b = nextBankCat(tab, cat); if (b) return b; }
+  return genCat(tab, cat);
+}
+function newQuestion() {
+  const tab = S.tab;
+  if (!LEVELS[tab].some(l => l[0] === S.lvl[tab])) S.lvl[tab] = "proper";
+  loadQuestion(catQuestion(tab, S.lvl[tab]));
+}
+function loadQuestion(q) {
+  S.q = q; S.log = []; S.si = 0; S.lcm = null; S.asm = null; S.counted = false; S.usedX = null; S.showCo = false;
+  S.view = null; S.open = {}; S.known = {}; S.sub = null; S.formOK = false; S.factored = !q.expanded; S.divided = !q.improper;
+  const st = [];
+  if (q.mixed || q.improper) st.push("proper");
+  if (q.improper) st.push("divide");
+  if (q.expanded) st.push("factor");
+  if (q.mixed) st.push("type");
+  st.push("form", "lcm", "sub", "assemble", "done");
+  S.steps = st;
+  render();
+}
+
+/* ============ pieces of the question in HTML ============ */
+const numH = q => q.numH || polyH(q.num, q.numAsc);
+const denE = q => q.expanded ? (q.denH || polyH(q.denPoly, q.denAsc)) : prodH(q.parts); // bottom as printed in the question
+const denShown = q => (S.factored ? prodH(q.parts) : denE(q));
+const remFrac = q => fr(polyH(q.rem), prodH(q.parts));
+function quotPrefix(q) { return q.improper ? polyH(q.quot) + " + " : ""; }
+/* a lone denominator needs no brackets: A/(x + 1) is written A over x + 1 */
+function fHa(f, e) { const h = fH(f, e); return e === 1 && h.startsWith("(") ? h.slice(1, -1) : h; }
+function termH(t, vals) {
+  const den = fHa(t.f, t.p);
+  if (t.kind === "lin") {
+    const [b, c] = t.names;
+    const top = vals && vals[b] && vals[c] ? polyH(P([vals[c], vals[b]])) : `${uk(b, vals && vals[b])}${X} + ${uk(c, vals && vals[c])}`;
+    return fr(top, den);
+  }
+  return fr(uk(t.names[0]), den);
+}
+function formH(q) { return quotPrefix(q) + q.terms.map(t => termH(t)).join(" + "); }
+/* the final answer, tidy signs and fractional constants */
+function finalH(q) {
+  let s = q.improper ? polyH(q.quot) : "";
+  const pcs = [];
+  q.terms.forEach(t => {
+    let top = t.kind === "lin" ? P([q.vals[t.names[1]], q.vals[t.names[0]]]) : P([q.vals[t.names[0]]]);
+    if (deg(top) < 0) return;
+    let L = 1; top.forEach(c => L = L * c.d / gcd(L, c.d));
+    top = pScale(top, R(L));
+    let neg = top.every(c => c.n <= 0);
+    if (neg) top = pScale(top, R(-1));
+    const den = L === 1 ? fHa(t.f, t.p) : L + fH(t.f, t.p);
+    const mixedSign = !neg && top.length > 1 && top[1].n < 0 && top[0].n > 0;
+    pcs.push({ neg, piece: fr(polyH(top, mixedSign), den) });
+  });
+  // start with a positive fraction when there is one (2/(x − 3) − 1/(2x + 1), not −1/(2x + 1) + 2/(x − 3))
+  if (!s && pcs.length && pcs[0].neg) { const k = pcs.findIndex(p => !p.neg); if (k > 0) pcs.unshift(pcs.splice(k, 1)[0]); }
+  pcs.forEach(({ neg, piece }) => { if (!s) s = (neg ? MINUS : "") + piece; else s += (neg ? ` ${MINUS} ` : " + ") + piece; });
+  return s;
+}
+/* identity right-hand side from a list of [term, multiplier parts, style] */
+function rhsH(items) {
+  return items.map(({ t, m, style }) => `<span class="nw">${rhsTerm(t, m, style)}</span>`).join(" + ");
+}
+function rhsTerm(t, m, style) {
+  {
+    const mul = prodH(m);
+    if (t.kind === "lin") {
+      const [b, c] = t.names;
+      if (style === "split") return `${uk(b)}${X}${mul} + ${uk(c)}`;
+      return m.length ? `(${uk(b)}${X} + ${uk(c)})${mul}` : `${uk(b)}${X} + ${uk(c)}`;
+    }
+    return uk(t.names[0]) + mul;
+  }
+}
+
+/* ============ rendering ============ */
+const STEP_TITLE = { proper: "Proper or improper?", divide: "Long divide", factor: "Factorise the bottom", type: "Which type is it?", form: "Write the form", lcm: "Multiply by the LCM", sub: "Let <i>x</i> = … to find the constants", assemble: "Write the answer", done: "Answer" };
+const STEP_LABEL = { proper: "Proper?", divide: "Long divide", factor: "Factorise", type: "Type", form: "Write form", lcm: "× LCM", sub: "Let <i>x</i> = …", assemble: "Fill in", done: "Answer" };
+function render() {
+  // tabs + levels
+  document.querySelectorAll("#tabs button").forEach(b => { b.classList.toggle("on", b.dataset.tab === S.tab); b.setAttribute("aria-selected", b.dataset.tab === S.tab); });
+  $("#levels").innerHTML = LEVELS[S.tab].map(([k, l]) => `<button data-l="${k}" aria-pressed="${S.lvl[S.tab] === k}">${l}</button>`).join("");
+  $("#solved").textContent = S.solved ? `${S.solved} solved` : "";
+  const q = S.q;
+  const lv = S.lvl[S.tab];
+  const tag = TEST ? `Test question ${TEST.i + 1} of ${TPLAN.length}` : `${TYPE_NAME[S.tab]} · ${LV_NAME[lv]} <span class="lvnote">(${LEVEL_NOTE[lv]})</span>`;
+  $("#qcard").innerHTML = `<div class="tag">${tag}</div>
+    <p class="qtext">Express <span class="m qbig">${fr(numH(q), denE(q))}</span> ${q.note || "in partial fractions"}.</p>`;
+  renderRows();
+  renderBoard(); renderLog(); renderStep();
+}
+function renderRows() {
+  const q = S.q;
+  // steps as stacked rows: finished (green, tap to look back) · current card · still to come (grey)
+  S.view = null;
+  const rowDone = i => {
+    const open = !!S.open[i];
+    return `<div class="srowwrap${open ? " open" : ""}"><button type="button" class="srow ok" data-s="${i}" aria-expanded="${open}" title="Look back at this step"><span class="sn">✓</span><span class="stt">${i + 1}. ${STEP_TITLE[S.steps[i]]}</span><span class="sact">${open ? "Hide" : "Look back"}</span></button>${open ? `<div class="sbody">${reviewH(q, i)}</div>` : ""}</div>`;
+  };
+  const rowTodo = i => `<div class="srow todo"><span class="sn">${i + 1}</span><span class="stt">${STEP_TITLE[S.steps[i]]}</span></div>`;
+  $("#stepsTop").innerHTML = S.steps.slice(0, S.si).map((s2, i) => rowDone(i)).join("");
+  // in a test the steps still to come stay hidden: a "Long divide" row would give away that the fraction is improper
+  $("#stepsBot").innerHTML = TEST ? "" : S.steps.map((s2, i) => i > S.si ? rowTodo(i) : "").join("");
+  $("#stepsTop").querySelectorAll("button.srow").forEach(b => b.onclick = () => { const i = +b.dataset.s; S.open[i] = !S.open[i]; renderRows(); });
+}
+function renderLog() {
+  $("#log").innerHTML = S.log.length ? `<ol>${S.log.map(l => `<li class="${l.c || ""}">${l.h}</li>`).join("")}</ol>` : `<p class="empty">Your working builds up here as you go.</p>`;
+}
+function addLog(h, c) { S.log.push({ h, c, s: S.si }); }
+function renderBoard() {
+  const q = S.q, w = $("#widget");
+  if (!S.formOK) { w.innerHTML = ""; return; }
+  const vals = S.known;
+  const top = q.terms.map(t => termHWith(t, S.steps[S.si] === "assemble" ? {} : vals)).join(" + ");
+  w.innerHTML = `<h4>Your partial fractions</h4>
+    <div class="bigform"><span class="m">${fr(numH(q), prodH(q.parts))} = ${quotPrefix(q)}${top}</span></div>
+    <div class="vals">${q.names.map(n => `<span class="val${vals[n] ? " got" : ""}">${n} = ${vals[n] ? ratH(vals[n]) : "?"}</span>`).join("")}</div>`;
+}
+function termHWith(t, vals) {
+  const den = fHa(t.f, t.p);
+  if (t.kind === "lin") {
+    const [b, c] = t.names;
+    const bH = vals[b] ? `<span class="uk got">${ratH(vals[b], true)}</span>` : uk(b);
+    const cH = vals[c] ? `<span class="uk got">${ratH(vals[c], true)}</span>` : uk(c);
+    return fr(`${bH}${X} + ${cH}`, den);
+  }
+  const n = t.names[0];
+  return fr(vals[n] ? `<span class="uk got">${ratH(vals[n])}</span>` : uk(n), den);
+}
+
+function card(n, title, ins, body, acts) {
+  $("#scard").innerHTML = `<h3><span class="n">${n}</span>${title}</h3><div class="ins">${ins}</div>${body || ""}
+    <div class="acts">${acts || ""}</div><p class="fb" id="fb"></p>`;
+}
+function fb(html, kind) { const e = $("#fb"); e.className = "fb " + (kind || ""); e.innerHTML = html; if (kind === "bad" && TEST) tWrong(S.si); }
+function advance() { S.si++; S.view = null; render(); }
+
+/* multiple-choice helper: opts = [{h, ok, why}] */
+function choiceStep(n, title, ins, opts, hint, onOK) {
+  card(n, title, ins, `<div class="choices">${opts.map((o, i) => `<button class="choice" data-i="${i}"><span class="m">${o.h}</span>${o.sub ? `<span class="sub">${o.sub}</span>` : ""}</button>`).join("")}</div>`,
+    `<button class="btn" id="hint">Hint</button>`);
+  $("#hint").onclick = () => fb(hint, "hint");
+  S.showFn = () => { const i = opts.findIndex(o => o.ok); document.querySelector(`.choice[data-i="${i}"]`).click(); };
+  document.querySelectorAll(".choice").forEach(b => b.onclick = () => {
+    const o = opts[+b.dataset.i];
+    if (o.ok) { b.classList.add("ok"); onOK(o); }
+    else { b.classList.add("bad"); fb(o.why || "Not quite. Try another option.", "bad"); }
+  });
+}
+
+function renderStep() {
+  const q = S.q, id = S.steps[S.si], n = S.si + 1;
+  $("#pane").innerHTML = ""; $("#pane").className = ""; S.showFn = null;
+  ({ proper: stepProper, divide: stepDivide, factor: stepFactor, type: stepType, form: stepForm, lcm: stepLcm, sub: stepSub, assemble: stepAssemble, done: stepDone })[id](q, n);
+}
+
+/* ---- look back at a finished step (opens inside its row) ---- */
+function reviewH(q, i) {
+  const ents = S.log.filter(l => l.s === i);
+  let body = ents.length ? `<ol class="rlog">${ents.map(l => `<li>${l.h}</li>`).join("")}</ol>` : "";
+  if (S.steps[i] === "assemble" || !ents.length) body += `<div class="eqline"><span class="m">${fr(numH(q), prodH(q.parts))} = ${finalH(q)}</span></div>`;
+  return body;
+}
+
+/* ---- proper or improper ---- */
+function stepProper(q, n) {
+  const dt = deg(q.num), dd = deg(q.denPoly);
+  const opts = [
+    { h: "Proper", sub: "degree of top < degree of bottom: go straight to partial fractions", ok: !q.improper,
+      why: `The top has degree ${dt} and the bottom has degree ${dd}. Top ≥ bottom means the fraction is improper.` },
+    { h: "Improper", sub: "degree of top ≥ degree of bottom: long divide first", ok: q.improper,
+      why: `The top has degree ${dt} but the bottom has degree ${dd}. Top < bottom means it is already proper.` },
+  ];
+  choiceStep(n, "Proper or improper?", "Compare the highest power of <i>x</i> on the top and on the bottom.", opts,
+    `Expand the bottom in your head: multiply the leading terms. Here the bottom has degree ${dd}.`,
+    () => {
+      addLog(`Degree of top = ${dt}, degree of bottom = ${dd}, so the fraction is <b>${q.improper ? "improper: divide first" : "proper"}</b>.`);
+      advance();
+    });
+}
+
+/* ---- long division ---- */
+function stepDivide(q, n) {
+  const denX = polyH(q.denPoly);
+  card(n, "Long divide", `Divide <span class="m">${numH(q)}</span> by <span class="m">${denX}</span>${q.expanded ? "" : ` (the bottom expanded: <span class="m">${prodH(q.parts)} = ${denX}</span>)`}. Type the quotient and the remainder, or press <b>Work it out</b> to do the long division step by step.`,
+    `<div class="eqbox"><div class="eqline"><span class="m">${fr(numH(q), q.expanded ? denX : prodH(q.parts))} = <b>Q</b> + ${fr("<b>R</b>", q.expanded ? denX : prodH(q.parts))}</span></div></div>
+     <div class="ansrow"><span class="lab">Q =</span><input id="qin" autocomplete="off" placeholder="e.g. 2  or  x + 1" inputmode="text"></div>
+     <div class="ansrow"><span class="lab">R =</span><input id="rin" autocomplete="off" placeholder="e.g. 2x − 19"></div>
+     <p class="tip">Type ^ for a power: <kbd>x^2</kbd> turns into <i>x</i><sup>2</sup>.</p>`,
+    `<button class="btn" id="hint">Hint</button><button class="btn" id="ldopen">Work it out ▸</button><button class="btn primary" id="chk">Check</button>`);
+  $("#ldopen").onclick = () => LongDivision.open({ num: q.num, den: q.denPoly, onDone: (Qp, Rp, t) => {
+    $("#qin").value = t.quotientText; $("#rin").value = t.remainderText; chk();
+  } });
+  const lead = rDiv(q.num[deg(q.num)], q.denPoly[deg(q.denPoly)]);
+  $("#hint").onclick = () => fb(`Divide the leading terms first: the quotient starts with <span class="m">${polyH(P(Array(deg(q.quot)).fill(0).concat([lead])))}</span>. Then remainder R = top − Q × bottom, and R must have a lower degree than the bottom.`, "hint");
+  const chk = () => {
+    const Qv = parsePoly($("#qin").value), Rv = parsePoly($("#rin").value);
+    const qok = Qv && pEq(Qv, q.quot), rok = Rv && pEq(Rv, q.rem);
+    $("#qin").className = qok ? "ok" : "bad"; $("#rin").className = rok ? "ok" : "bad";
+    if (!Qv || !Rv) return fb("I couldn't read one of those. Type something like 2x - 19.", "bad");
+    if (qok && rok) {
+      addLog(`Long division: <span class="m">${fr(numH(q), denShown(q))} = ${polyH(q.quot)} + ${fr(polyH(q.rem), denShown(q))}</span>`);
+      advance();
+    } else if (qok) {
+      const prod = pMul(q.quot, q.denPoly);
+      fb(`Quotient is right. For the remainder: top − (${polyH(q.quot)})(bottom) = <span class="m">${numH(q)}</span> − (<span class="m">${polyH(prod)}</span>). Watch the signs.`, "bad");
+    } else fb("The quotient isn't right yet. Divide the leading term of the top by the leading term of the bottom.", "bad");
+  };
+  $("#chk").onclick = chk;
+  S.showFn = () => { addLog(`Long division (shown): <span class="m">${fr(numH(q), denShown(q))} = ${polyH(q.quot)} + ${fr(polyH(q.rem), denShown(q))}</span>`); advance(); };
+  $("#rin").onkeydown = $("#qin").onkeydown = e => { if (e.key === "Enter") chk(); };
+}
+
+/* ---- factorise the denominator ---- */
+function variantParts(q) {
+  const out = [], base = q.parts;
+  const push = ps => { const p = partsPoly(ps); if (!pEq(p, q.denPoly) && !out.some(o => pEq(partsPoly(o), p))) out.push(ps); };
+  base.forEach((x, i) => { if (x.f.k === "L" && x.f.b !== 0) push(base.map((y, j) => j === i ? { f: Lf(y.f.a, -y.f.b, y.f.cf), p: y.p } : y)); });
+  push(base.map(y => y.f.k === "L" && y.f.b !== 0 ? { f: Lf(y.f.a, -y.f.b, y.f.cf), p: y.p } : y));
+  const ls = base.filter(y => y.f.k === "L");
+  if (base.some(y => y.p === 2) && ls.length === 2) push(base.map(y => ({ f: y.f, p: y.p === 2 ? 1 : 2 })));
+  base.forEach((x, i) => { if (x.f.k === "Q") push(base.map((y, j) => j === i ? { f: Qf(y.f.a, -y.f.c), p: 1 } : y)); });
+  base.forEach((x, i) => { if (x.f.k === "L") { push(base.map((y, j) => j === i ? { f: Lf(y.f.a, y.f.b + 1, y.f.cf), p: y.p } : y)); push(base.map((y, j) => j === i ? { f: Lf(y.f.a, y.f.b - 1, y.f.cf), p: y.p } : y)); } });
+  return shuffle(out).slice(0, 3);
+}
+const fQuad = (f) => f.k === "Q" && f.c < 0 ? `(${f.a === 1 ? "" : f.a}${X}<sup>2</sup> ${MINUS} ${-f.c})` : null;
+function prodHany(parts) { return parts.map(({ f, p }) => fQuad(f) || fH(f, p)).join(""); }
+function stepFactor(q, n) {
+  const opts = shuffle([{ h: prodH(q.parts), ok: true }].concat(variantParts(q).map(ps => ({ h: prodHany(ps),
+    why: `Expand it to check: that gives <span class="m">${polyH(partsPoly(ps), q.denAsc)}</span>, not <span class="m">${denE(q)}</span>.` }))));
+  const hasX = q.parts.some(x => bareX(x.f));
+  let hint;
+  if (q.fhint) hint = q.fhint;
+  else if (hasX) hint = `Every term has an <i>x</i>, so take out the common factor <i>x</i> first.`;
+  else if (deg(q.denPoly) === 2) hint = `Factorise the quadratic: find two brackets whose product is <span class="m">${denE(q)}</span>.`;
+  else {
+    const tries = [1, -1, 2, -2, 3, -3, R(1, 2), R(-1, 2), R(1, 3)].map(v => typeof v === "number" ? R(v) : v);
+    const good = tries.filter(v => rZ(pEval(q.denPoly, v)));
+    hint = `Factor theorem: let f(<i>x</i>) = <span class="m">${polyH(q.denPoly)}</span> and try small values. ` +
+      (good.length ? `f(${ratTxt(good[0])}) = 0, so a factor comes from <i>x</i> = ${ratTxt(good[0])}.` : "");
+  }
+  choiceStep(n, "Factorise the bottom", `You need the denominator in factors before you can write the form. Which is <span class="m">${denE(q)}</span> factorised completely?`, opts, hint,
+    () => { S.factored = true; addLog(`Factorise the bottom: <span class="m">${denE(q)} = ${prodH(q.parts)}</span>`); advance(); });
+}
+
+/* ---- identify the type (mixed tab) ---- */
+function stepType(q, n) {
+  const rep = q.parts.find(x => x.p > 1), qu = q.parts.find(x => x.f.k === "Q");
+  const why = {
+    distinct: "Every factor is linear and none is repeated.",
+    repeated: rep ? `${fH(rep.f, rep.p)} means ${fH(rep.f)} appears twice${bareX(rep.f) ? " (x² = x × x)" : ""}, so it is a repeated linear factor.` : "",
+    quad: qu ? `${fH(qu.f)} cannot be factorised (it is never 0 for real x), so it is an irreducible quadratic factor.` : "",
+  };
+  const opts = ["distinct", "repeated", "quad"].map(t => ({ h: TYPE_NAME[t], ok: q.type === t,
+    sub: { distinct: "e.g. (x − 1)(x + 2)", repeated: "e.g. (x − 1)(x + 2)²  or  x²(x − 3)", quad: "e.g. (x − 1)(x² + 4)" }[t],
+    why: `Look again: ${why[q.type]}` }));
+  choiceStep(n, "Which type is it?", `Look at the factorised bottom: <span class="m">${prodH(q.parts)}</span>`, opts,
+    "Repeated means the same linear bracket appears with a power 2 (x² counts: it is x times x). Quadratic factor means an x² + c bracket that will not factorise.",
+    () => { addLog(`Type: <b>${TYPE_NAME[q.type]}</b>. ${why[q.type]}`); advance(); });
+}
+
+/* ---- write the form ---- */
+function formVariants(q) {
+  const T = q.terms, out = [];
+  const name = ts => { const L = "ABCDE"; let i = 0; return ts.map(t => Object.assign({}, t, { names: t.kind === "lin" ? [L[i++], L[i++]] : [L[i++]] })); };
+  const H = (ts, noQ) => (q.improper && !noQ ? polyH(q.quot) + " + " : "") + name(ts).map(t => termH(t)).join(" + ");
+  const W = [];
+  if (q.type === "distinct") {
+    W.push({ ts: T.map((t, i) => i === 0 ? Object.assign({}, t, { kind: "lin" }) : t), why: "A linear factor on the bottom only needs a constant on top: A, not Ax + B." });
+    W.push({ ts: T.map((t, i) => i === T.length - 1 ? Object.assign({}, t, { p: 2 }) : t), why: "Nothing in this denominator is squared, so no term should have a squared bottom." });
+    if (T.length === 3) W.push({ ts: T.slice(0, 2), why: "There are three different factors, so you need three fractions." });
+    else W.push({ ts: [{ f: T[0].f, p: 1, kind: "c" }, { f: T[1].f, p: 1, kind: "c" }, { f: T[1].f, p: 2, kind: "c" }], why: "Only a repeated factor gets an extra squared term. These factors are different and not repeated." });
+  } else if (q.type === "repeated") {
+    const sq = T.find(t => t.p === 2), one = T.find(t => t.p === 1 && fKey(t.f) === fKey(sq.f)), li = T.find(t => fKey(t.f) !== fKey(sq.f));
+    W.push({ ts: [li, sq], why: `A repeated factor ${fH(sq.f, 2)} needs <b>two</b> fractions: one over ${fH(sq.f)} and one over ${fH(sq.f, 2)}.` });
+    W.push({ ts: [li, one, Object.assign({}, sq, { p: 1 })], why: `The last fraction should be over ${fH(sq.f, 2)}, not ${fH(sq.f)} again.` });
+    W.push({ ts: [Object.assign({}, li, { p: 2 }), one, sq], why: `Only ${fH(sq.f)} is repeated. ${fH(li.f)} appears once, so its fraction is not squared.` });
+  } else {
+    const qt = T.find(t => t.kind === "lin"), lt = T.find(t => t.kind === "c");
+    W.push({ ts: [lt, Object.assign({}, qt, { kind: "c" })], why: `Over a quadratic factor ${fH(qt.f)} the top must be linear: Bx + C, not just B.` });
+    W.push({ ts: [Object.assign({}, lt, { kind: "lin" }), qt], why: `Over a linear factor ${fH(lt.f)} the top is just a constant A.` });
+    W.push({ ts: [lt, Object.assign({}, qt, { kind: "c" }), Object.assign({}, qt, { kind: "c", p: 2 })], why: `${fH(qt.f)} is not repeated, and it does not factorise. It gets one fraction with Bx + C on top.` });
+  }
+  W.forEach(w => out.push({ h: H(w.ts), why: w.why }));
+  if (q.improper) out[0] = { h: H(T, true), why: `Don't forget the quotient ${polyH(q.quot)} from the long division.` };
+  return out;
+}
+function stepForm(q, n) {
+  const opts = shuffle([{ h: formH(q), ok: true }].concat(formVariants(q)));
+  const L = `<span class="m">${fr(polyH(q.improper ? q.rem : q.num, q.numAsc), prodH(q.parts))}</span>`;
+  choiceStep(n, "Write the form", `Which is the correct form for ${q.improper ? `<span class="m">${polyH(q.quot)} + </span>` : ""}${L}?`, opts,
+    "Linear factor (ax + b): constant on top. Repeated (ax + b)²: one fraction over (ax + b) and one over (ax + b)². Quadratic factor (x² + c): Bx + C on top.",
+    () => {
+      S.formOK = true;
+      addLog(`Let <span class="m">${fr(numH(q), prodH(q.parts))} = ${formH(q)}</span>`);
+      advance();
+    });
+}
+
+/* ---- multiply through by the LCM ---- */
+/* expression parser for the boxes: brackets, powers, implicit multiplication */
+function parseExpr(str) {
+  const s = MathInput.norm(str).replace(/\s+/g, "").replace(/[−–]/g, "-").replace(/²/g, "^2").replace(/³/g, "^3").replace(/[×*·]/g, "").replace(/X/g, "x").replace(/\+-/g, "-").replace(/-\+/g, "-").replace(/--/g, "+");
+  if (!s) return null;
+  let i = 0;
+  const peek = () => s[i];
+  function expr() {
+    let sign = 1, out = null;
+    if (peek() === "+" || peek() === "-") { sign = peek() === "-" ? -1 : 1; i++; }
+    out = pScale(term(), R(sign));
+    while (peek() === "+" || peek() === "-") { const sg = peek() === "-" ? -1 : 1; i++; out = pAdd(out, pScale(term(), R(sg))); }
+    return out;
+  }
+  function term() {
+    let out = factor();
+    while (i < s.length && (peek() === "(" || peek() === "x" || /\d/.test(peek()))) out = pMul(out, factor());
+    return out;
+  }
+  function factor() {
+    let base = atom();
+    if (peek() === "^") { i++; const m = s.slice(i).match(/^\d+/); if (!m) throw 0; i += m[0].length; let p = P([1]); for (let k = 0; k < +m[0]; k++) p = pMul(p, base); base = p; }
+    return base;
+  }
+  function atom() {
+    const c = peek();
+    if (c === "(") { i++; const e = expr(); if (peek() !== ")") throw 0; i++; return e; }
+    if (c === "x") { i++; return P([0, 1]); }
+    const m = s.slice(i).match(/^\d+(\.\d+)?(\/\d+)?/);
+    if (m) { i += m[0].length; const v = parseNum(m[0]); if (!v) throw 0; return [v]; }
+    throw 0;
+  }
+  try { const e = expr(); return i === s.length ? e : null; } catch (e) { return null; }
+}
+/* ---- drag and drop (or tap a tile, then tap a box) ---- */
+function dnd(box, onDrop) {
+  box.querySelectorAll(".dchip").forEach(el => {
+    el.addEventListener("pointerdown", e => {
+      if (e.button > 0) return;
+      e.preventDefault();
+      const sx = e.clientX, sy = e.clientY; let ghost = null;
+      const hot = u => {
+        box.querySelectorAll(".dz.hot").forEach(z => z.classList.remove("hot"));
+        const z = u && u.closest(".dz"); if (z && box.contains(z)) { z.classList.add("hot"); return z; } return null;
+      };
+      const move = ev => {
+        if (!ghost && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 6) { ghost = document.createElement("div"); ghost.className = "dghost m"; ghost.innerHTML = el.innerHTML; document.body.appendChild(ghost); }
+        if (ghost) { ghost.style.left = ev.clientX + "px"; ghost.style.top = ev.clientY + "px"; hot(document.elementFromPoint(ev.clientX, ev.clientY)); }
+      };
+      const up = ev => {
+        window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up);
+        if (ghost) { ghost.remove(); const z = hot(document.elementFromPoint(ev.clientX, ev.clientY)); hot(null); if (z) onDrop(el.dataset.id, z.dataset.z, z); return; }
+        const was = el.classList.contains("sel");
+        box.querySelectorAll(".dchip.sel").forEach(c => c.classList.remove("sel"));
+        box.classList.toggle("picking", !was);
+        if (!was) el.classList.add("sel");
+      };
+      window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
+    });
+  });
+  box.querySelectorAll(".dz").forEach(z => z.addEventListener("click", e => {
+    if (e.target.closest(".placed")) return;
+    const s = box.querySelector(".dchip.sel"); if (!s) return;
+    s.classList.remove("sel"); box.classList.remove("picking");
+    onDrop(s.dataset.id, z.dataset.z, z);
+  }));
+}
+function shakeEl(el) { if (!el) return; el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
+
+/* ---- multiply through by the LCM: drag factor tiles into each term's box ---- */
+function lcmTiles(q) {
+  const tiles = [];
+  q.parts.forEach((x, i) => { for (let e = 1; e <= x.p; e++) tiles.push({ id: `f${i}e${e}`, f: x.f, p: e }); });
+  return tiles;
+}
+function stepLcm(q, n) {
+  const T = q.terms;
+  const correct = T.map(t => ({ t, m: multOf(q.parts, t) }));
+  const lhs = polyH(q.improper ? q.rem : q.num, q.numAsc && !q.improper);
+  const tiles = lcmTiles(q), tileOf = id => tiles.find(t => t.id === id);
+  if (!S.lcm) S.lcm = { placed: T.map(() => []), tries: 0, status: T.map(() => ""), phase: 1, eq: null };
+  const L = S.lcm;
+  const p2 = L.phase === 2;
+  const placedParts = i => L.placed[i].map(id => { const t = tileOf(id); return { f: t.f, p: t.p }; });
+  const coefH = t => t.kind === "lin" ? `(${uk(t.names[0])}${X} + ${uk(t.names[1])})` : uk(t.names[0]);
+  const combine = list => q.parts.map(x => ({ f: x.f, p: list.filter(y => fKey(y.f) === fKey(x.f)).reduce((s2, y) => s2 + y.p, 0) })).filter(x => x.p > 0);
+  const lcmKey = prodH(q.parts);
+  const isProper = !q.improper;
+  const lhsFrac = fr(isProper ? numH(q) : polyH(q.rem), lcmKey);
+  // line 1: each partial fraction × (factor / same factor)
+  const zone = i => {
+    const pp = placedParts(i);
+    const top = L.placed[i].length ? L.placed[i].map((id, j) => `<span class="placed" data-i="${i}" data-j="${j}" title="Tap to remove"><span>${fH(tileOf(id).f, tileOf(id).p)}</span></span>`).join("") : `<span class="ebox"></span>`;
+    const bot = L.placed[i].length ? prodH(pp) : `<span class="ebox"></span>`;
+    return `<span class="${p2 ? "" : "dz "}fz ${L.status[i]}" data-z="${i}">${fr(top, bot)}</span>`;
+  };
+  const line1 = T.map((t, i) => `<span class="nw">${termH(t)} <span class="times">×</span> ${zone(i)}</span>`).join(" + ");
+  // line 2: tops and bottoms multiplied out; matching bottoms turn green
+  const line2 = T.map((t, i) => {
+    const pp = placedParts(i), den = combine([{ f: t.f, p: t.p }].concat(pp));
+    const same = pEq(partsPoly(den), q.denPoly);
+    const top = `${coefH(t)}${pp.length ? prodH(pp) : ""}`;
+    return `<span class="nw">${fr(top, `<span class="${same ? "same" : ""}">${prodH(den)}</span>`)}</span>`;
+  }).join(" + ");
+  // phase 2: students build  numerator = A(...) + B(...)  themselves
+  if (p2 && !L.eq) L.eq = { lhs: null, terms: T.map(() => []), status: T.map(() => ""), ls: "" };
+  const E = L.eq;
+  const pieceH = id => id === "N" ? lhs : id === "NF" ? lhsFrac : id === "LCM" ? lcmKey : id[0] === "c" ? coefH(T[+id.slice(1)]) : fH(tileOf(id).f, tileOf(id).p);
+  const pieces = ["N", "NF", ...T.map((t, i) => "c" + i), ...tiles.map(t => t.id), "LCM"];
+  const termZone = i => {
+    const ids = E.terms[i].slice().sort((x, y) => (x[0] === "c" ? 0 : 1) - (y[0] === "c" ? 0 : 1));
+    const inner = ids.length ? ids.map(id => `<span class="placed bp" data-k="${i}" data-id="${id}" title="Tap to remove"><span>${pieceH(id)}</span></span>`).join("") : `<span class="bl2">term ${i + 1}</span>`;
+    return `<span class="dz bz ${E.status[i]}" data-z="t${i}">${inner}</span>`;
+  };
+  const builder = p2 ? `<div class="build">
+      <h4>Multiply both sides by ${lcmKey} · build the equation</h4>
+      <div class="tray"><span class="bl">Pieces · drag into the boxes (a term can hold a letter and factors)</span>${pieces.map(id => `<span class="dchip m" data-id="${id}"><span>${pieceH(id)}</span></span>`).join("")}</div>
+      <div class="lcmeq"><span class="m"><span class="dz bz ${E.ls}" data-z="lhs">${E.lhs ? `<span class="placed bp" data-k="lhs" data-id="${E.lhs}"><span>${pieceH(E.lhs)}</span></span>` : `<span class="bl2">left side</span>`}</span> = ${T.map((t, i) => termZone(i)).join(" + ")}</span></div>
+    </div>` : "";
+  if (!p2) card(n, "Multiply by the LCM", `Make every fraction have the same bottom, the LCM <span class="m">${lcmKey}</span>. Drag the missing factor onto each fraction on the left: it goes on the <b>top and bottom</b>, so the fraction's value doesn't change.`,
+    `<p class="tip">When every bottom turns green, all the denominators are the same. Then press Check.</p>`,
+    `<button class="btn" id="hint">Hint</button><button class="btn" id="clr">Clear</button><button class="btn primary" id="chk">Check</button>`);
+  else card(n, "Build the equation", `All the bottoms are now <span class="m">${lcmKey}</span>. Multiply <b>both sides</b> by <span class="m">${lcmKey}</span> to remove them. Build the new equation from the pieces: put the left side in the first box, then build each term from its letter and the factors that are left on top.`,
+    `<p class="tip">Tap a piece in a box to take it out.</p>`,
+    `<button class="btn" id="hint">Hint</button><button class="btn" id="clr">Clear</button><button class="btn primary" id="chk">Check</button>`);
+  $("#widget").innerHTML = `<h4>Your partial fractions · make the denominators the same</h4>
+    ${p2 ? "" : `<div class="tray"><span class="bl">Factors · drag onto a fraction (or tap one, then tap a box)</span>${tiles.map(t => `<span class="dchip m" data-id="${t.id}"><span>${fH(t.f, t.p)}</span></span>`).join("")}</div>`}
+    <div class="lcmeq"><span class="m">${lhsFrac} = ${q.improper ? `<span class="tip">(the part after the quotient ${polyH(q.quot)})</span> ` : ""}${line1}</span></div>
+    <div class="lcmeq"><span class="m"><span class="eqs">=</span> ${line2}</span></div>
+    ${builder}`;
+  const box = $("#widget");
+  const hintFor = i => { const t = T[i]; return `For ${termH(t)}: cross out ${fH(t.f, t.p)} from <span class="m">${prodH(q.parts)}</span>, which leaves <span class="m">${prodH(correct[i].m)}</span>.`; };
+  const finish = () => { S.lcm = null; addLog(`<span class="m">${lhs} = ${rhsH(correct)}</span>`); advance(); };
+  if (!p2) {
+    dnd(box, (id, z) => { const i = +z; L.placed[i].push(id); L.status[i] = ""; renderStep(); });
+    box.querySelectorAll(".placed").forEach(p => p.onclick = () => { L.placed[+p.dataset.i].splice(+p.dataset.j, 1); L.status[+p.dataset.i] = ""; renderStep(); });
+    $("#hint").onclick = () => { const i = Math.max(0, L.status.findIndex(s => s !== "ok")); fb(hintFor(i), "hint"); };
+    $("#clr").onclick = () => { S.lcm = null; renderStep(); };
+    $("#chk").onclick = () => {
+      let msg = "";
+      T.forEach((t, i) => {
+        const v = partsPoly(placedParts(i)), want = partsPoly(correct[i].m);
+        const ok = L.placed[i].length && pEq(v, want);
+        L.status[i] = ok ? "ok" : "bad";
+        if (ok || msg) return;
+        if (!L.placed[i].length) msg = `Box ${i + 1} is empty. Drag in the factors ${termH(t)} is missing.`;
+        else if (pEq(v, partsPoly([{ f: t.f, p: t.p }]))) msg = `Box ${i + 1}: that's the fraction's own bottom. It cancels with the LCM, so use the factors that are <b>left</b>.`;
+        else if (pEq(v, q.denPoly)) msg = `Box ${i + 1}: the fraction's own bottom ${fH(t.f, t.p)} cancels first, so it isn't the whole LCM.`;
+        else if (t.p === 1 && q.parts.some(x => x.p === 2 && fKey(x.f) === fKey(t.f)) && pEq(v, partsPoly(multOf(q.parts, { f: t.f, p: 2 })))) msg = `Box ${i + 1}: the LCM has ${fH(t.f, 2)}, and this fraction only has ${fH(t.f)} below, so one ${fH(t.f)} is still left over.`;
+        else msg = `Box ${i + 1} isn't right yet. ${L.tries >= 1 ? hintFor(i) : "Cross out that fraction's bottom from the LCM."}`;
+      });
+      if (!msg) { L.phase = 2; L.tries = 0; renderStep(); fb(`All the bottoms are ${lcmKey}. Now multiply both sides by it and build the equation.`, "ok"); return; }
+      L.tries++; renderStep(); fb(msg, "bad");
+    };
+    S.showFn = () => { T.forEach((t, i) => { L.placed[i] = []; correct[i].m.forEach(m => { const tl = tiles.find(x => fKey(x.f) === fKey(m.f) && x.p === m.p); L.placed[i].push(tl.id); }); L.status[i] = "ok"; }); L.phase = 2; renderStep(); };
+    return;
+  }
+  dnd(box, (id, z) => {
+    if (z === "lhs") { E.lhs = id; E.ls = ""; }
+    else { const i = +z.slice(1); E.terms[i].push(id); E.status[i] = ""; }
+    renderStep();
+  });
+  box.querySelectorAll(".bp").forEach(p => p.onclick = () => {
+    const k = p.dataset.k;
+    if (k === "lhs") { E.lhs = null; E.ls = ""; }
+    else { const a = E.terms[+k]; a.splice(a.indexOf(p.dataset.id), 1); E.status[+k] = ""; }
+    renderStep();
+  });
+  const eqHint = () => `${termH(T[0])} × ${lcmKey}: the ${fH(T[0].f, T[0].p)} cancels, which leaves <span class="m">${coefH(T[0])}${prodH(correct[0].m)}</span>. Do the same for every term. On the left, the whole bottom cancels, so only the top <span class="m">${lhs}</span> is left.`;
+  $("#hint").onclick = () => fb(eqHint(), "hint");
+  $("#clr").onclick = () => { L.eq = null; renderStep(); };
+  $("#chk").onclick = () => {
+    let msg = "";
+    E.ls = E.lhs === "N" ? "ok" : "bad";
+    if (!E.lhs) msg = "Start with the left side: what is left of it after multiplying by the LCM?";
+    else if (E.lhs === "NF") msg = `Left side: multiplying ${lhsFrac} by ${lcmKey} cancels the whole bottom, so only the top is left.`;
+    else if (E.lhs !== "N") msg = `Left side: ${lhsFrac} × ${lcmKey} leaves just the top of the fraction.`;
+    const usedL = new Set();
+    T.forEach((t, i) => {
+      const ids = E.terms[i], letters = ids.filter(id => id[0] === "c"), facs = ids.filter(id => id[0] === "f"), other = ids.filter(id => id[0] !== "c" && id[0] !== "f");
+      let m = "";
+      if (!ids.length) m = `Term ${i + 1} is empty. Each fraction gives one term: its letter times the factors left on top.`;
+      else if (other.length) m = `Term ${i + 1}: the left side's pieces and the whole LCM don't belong in a term. Use a letter and the factors left on top.`;
+      else if (letters.length !== 1) m = `Term ${i + 1} needs exactly one letter, ${letters.length ? "not " + letters.length : "like " + coefH(T[i])}.`;
+      else {
+        const li = +letters[0].slice(1);
+        const fp = partsPoly(facs.map(id => ({ f: tileOf(id).f, p: tileOf(id).p })));
+        if (usedL.has(li)) m = `${coefH(T[li])} is used in two terms. Each letter appears once.`;
+        else if (!pEq(fp, partsPoly(correct[li].m))) m = `Term ${i + 1}: ${coefH(T[li])} should be multiplied by the factors on top of its fraction above, <b>after</b> the bottom cancels. ${L.tries >= 1 ? `That is <span class="m">${prodH(correct[li].m)}</span>.` : ""}`;
+        usedL.add(li);
+      }
+      E.status[i] = m ? "bad" : "ok";
+      if (m && !msg) msg = m;
+    });
+    if (!msg) { finish(); return; }
+    L.tries++; renderStep(); fb(msg, "bad");
+  };
+  S.showFn = () => { E.lhs = "N"; E.ls = "ok"; T.forEach((t, i) => { E.terms[i] = ["c" + i, ...correct[i].m.map(m => tiles.find(x => fKey(x.f) === fKey(m.f) && x.p === m.p).id)]; E.status[i] = "ok"; }); renderStep(); fb(`The equation is <span class="m">${lhs} = ${rhsH(correct)}</span>. Press Check to go on.`, "hint"); };
+}
+
+/* ---- substitute values of x (or compare coefficients) ---- */
+function candidates(q) {
+  const vs = [];
+  const add = (v, root) => { if (!vs.some(o => rEq(o.v, v))) vs.push({ v, root }); };
+  q.parts.filter(x => x.f.k === "L").forEach(x => add(fRoot(x.f), true));
+  [0, 1, -1, 2].forEach(v => add(R(v), false));
+  return vs;
+}
+function eqFor(q, src) {
+  // returns {lhs: rational, co: {name: rational}, label, line1}
+  const co = {};
+  const N = q.improper ? q.rem : q.num;
+  if (src.v) {
+    const v = src.v;
+    q.names.forEach(k => co[k] = pEval(q.up[k], v));
+    // substitution line with the value of each bracket
+    const fval = (f, e) => { const val = pEval(fPoly(f), v); return rZ(val) ? `<span class="zf">(0)${sup(e)}</span>` : `(${ratH(val)})${sup(e)}`; };
+    const parts = q.terms.map(t => {
+      const mp = multOf(q.parts, t);
+      const gone = mp.some(({ f }) => rZ(pEval(fPoly(f), v)));
+      const m = mp.map(({ f, p }) => fval(f, p)).join("");
+      let h;
+      if (t.kind === "lin") {
+        const [b, c] = t.names;
+        const bx = rZ(v) ? "" : (rEq(v, ONE) ? uk(b) : rEq(v, R(-1)) ? MINUS + uk(b) : ratH(v, v.n < 0 && v.d === 1) + uk(b));
+        h = (bx ? `(${bx} + ${uk(c)})` : uk(c)) + m;
+      } else h = uk(t.names[0]) + m;
+      return `<span class="nw${gone ? " gone" : ""}">${h}</span>`;
+    }).join(" + ");
+    return { lhs: pEval(N, v), co, label: `Let <span class="m"><i>x</i> = ${ratH(v)}</span>`, line1: `${ratH(pEval(N, v))} = ${parts}` };
+  }
+  const k = src.k;
+  q.names.forEach(nm => co[nm] = q.up[nm][k] || ZERO);
+  const what = k === 0 ? "constants" : `${X}${sup(k)} terms`;
+  return { lhs: N[k] || ZERO, co, label: `Compare ${what}`, line1: null };
+}
+function combH(co, names, known) {
+  // linear combination like 9A − 2B, with knowns optionally substituted
+  let s = "", K = ZERO;
+  names.forEach(nm => {
+    const c = co[nm]; if (rZ(c)) return;
+    if (known && known[nm]) { K = rAdd(K, rMul(c, known[nm])); return; }
+    const a = R(Math.abs(c.n), c.d), neg = c.n < 0;
+    const body = (rEq(a, ONE) ? "" : ratH(a)) + uk(nm);
+    s += s ? (neg ? ` ${MINUS} ` : " + ") + body : (neg ? MINUS : "") + body;
+  });
+  return { s, K };
+}
+function stepSub(q, n) {
+  const left = q.names.filter(k => !S.known[k]);
+  if (!left.length) { addLog(`So <span class="m">${q.names.map(k => `${k} = ${ratH(S.known[k])}`).join(", &nbsp;")}</span>`); return advance(); }
+  const sub = S.sub;
+  const cands = candidates(q);
+  if (!sub && !cands.some(c => { const e = eqFor(q, { v: c.v }); return q.names.filter(k => !S.known[k] && !rZ(e.co[k])).length === 1; })) S.showCo = true;
+  const used = S.usedX || (S.usedX = new Set());
+  const xb = cands.map((c, i) => `<span class="dchip xchip m${c.root ? " root" : ""}${used.has("v" + i) ? " used" : ""}" data-id="${i}"><span><i>x</i> = ${ratH(c.v)}</span></span>`).join("");
+  const nmax = deg(q.denPoly);
+  const cb = Array.from({ length: nmax }, (_, k) => nmax - 1 - k).map(k => `<button class="xbtn${used.has("k" + k) ? " used" : ""}" data-k="${k}">${k === 0 ? "constants" : X + sup(k)}</button>`).join("");
+  const identity = `<span class="m">${polyH(q.improper ? q.rem : q.num, q.numAsc && !q.improper)} = ${rhsH(q.terms.map(t => ({ t, m: multOf(q.parts, t) })))}</span>`;
+  let body = `<div class="tray"><span class="bl">Let <i>x</i> = … · drag a value into the equation (orange ones make a bracket zero)</span>${xb}</div>
+    <div class="eqbox dz eqdz" data-z="eq"><div class="eqline">${identity}</div><div class="dzh" style="margin-top:2px">drop an <i>x</i> value here</div></div>
+    <details style="margin-top:8px"${S.showCo ? " open" : ""} id="codet"><summary class="tip" style="cursor:pointer">Or compare coefficients (use when no value of <i>x</i> leaves one unknown)</summary><div class="xbtns" style="margin-top:6px">${cb}</div></details>`;
+  if (sub) {
+    const e = sub.eq, nm = sub.target;
+    const all = combH(e.co, q.names, null), withK = combH(e.co, q.names, S.known);
+    let lines = `<div class="eqline mut">${e.label}:</div>`;
+    if (e.line1) lines += `<div class="eqline"><span class="m">${e.line1}</span></div>`;
+    lines += `<div class="eqline"><span class="m">${ratH(e.lhs)} = ${all.s}</span></div>`;
+    if (!rZ(withK.K) || Object.keys(S.known).some(k => !rZ(e.co[k]))) {
+      const kn = q.names.filter(k => S.known[k] && !rZ(e.co[k])).map(k => `${k} = ${ratH(S.known[k])}`).join(", ");
+      lines += `<div class="eqline"><span class="m">${ratH(e.lhs)} = ${rZ(withK.K) ? withK.s : ratH(withK.K) + (withK.s.startsWith(MINUS) ? " " + MINUS + " " + withK.s.slice(1) : " + " + withK.s)}</span> <span class="tip">using ${kn}</span></div>`;
+    }
+    body += `<div class="eqbox" style="border-color:var(--accent);background:var(--accent-soft)">${lines}
+      <div class="ansrow"><span class="lab">${nm} =</span><input id="vin" autocomplete="off" placeholder="e.g. 3 or −5/2"></div></div>`;
+  }
+  body += `<div class="vals">${q.names.map(k => `<span class="val${S.known[k] ? " got" : ""}">${k} = ${S.known[k] ? ratH(S.known[k]) : "?"}</span>`).join("")}</div>`;
+  card(n, "Let <i>x</i> = … to find the constants", sub ? `Solve for <b>${sub.target}</b>.` : `Pick a value of <i>x</i> that leaves only <b>one</b> unknown. Still to find: <b>${left.join(", ")}</b>.`, body,
+    `<button class="btn" id="hint">Hint</button>${sub ? `<button class="btn primary" id="chk">Check</button>` : ""}`);
+  $("#codet").ontoggle = e => S.showCo = e.target.open;
+  $("#hint").onclick = () => fb(subHint(q, sub), "hint");
+  const tryEq = (src, key, el) => {
+    const e = eqFor(q, src);
+    const unk = q.names.filter(k => !S.known[k] && !rZ(e.co[k]));
+    if (unk.length === 1) { used.add(key); S.sub = { eq: e, target: unk[0], tries: 0 }; renderStep(); setTimeout(() => $("#vin") && $("#vin").focus(), 30); return; }
+    shakeEl(el);
+    const pre = e.line1 ? `<div class="eqline"><span class="m">${e.line1}</span></div>` : "";
+    if (!unk.length) return fb(`${pre}${e.label} gives no new information: every unknown left is multiplied by 0. Try another.`, "bad");
+    const better = bestPick(q);
+    fb(`${pre}${e.label} leaves <b>${unk.join(" and ")}</b> in the same equation, so you can't solve it in one go. ${better ? `Try ${better} first.` : ""}`, "bad");
+  };
+  dnd($("#scard"), (id, z, el) => tryEq({ v: cands[+id].v }, "v" + id, el));
+  S.showFn = () => {
+    if (!S.sub) {
+      const ok = src => q.names.filter(k => !S.known[k] && !rZ(eqFor(q, src).co[k])).length === 1;
+      let ci = cands.findIndex(c => ok({ v: c.v }));
+      if (ci >= 0) tryEq({ v: cands[ci].v }, "v" + ci, null);
+      else { for (let k = deg(q.denPoly) - 1; k >= 0; k--) if (ok({ k })) { tryEq({ k }, "k" + k, null); break; } }
+    }
+    if (S.sub) { $("#vin").value = ratTxt(q.vals[S.sub.target]).replace(MINUS, "-"); $("#chk").click(); }
+  };
+  document.querySelectorAll(".xbtn[data-k]").forEach(b => b.onclick = () => tryEq({ k: +b.dataset.k }, "k" + b.dataset.k, b));
+  if (sub) {
+    const chk = () => {
+      const v = parseNum($("#vin").value);
+      if (!v) { $("#vin").className = "bad"; return fb("Type a number, like 3, −2 or 5/2.", "bad"); }
+      const truth = q.vals[sub.target];
+      if (rEq(v, truth)) {
+        S.known[sub.target] = truth;
+        const e = sub.eq;
+        addLog(`${e.label}: <span class="m">${e.line1 ? e.line1 + " &nbsp;⇒&nbsp; " : ""}${ratH(e.lhs)} = ${combH(e.co, q.names, null).s}</span> &nbsp;⇒&nbsp; <b class="m">${sub.target} = ${ratH(truth)}</b>`);
+        S.sub = null; renderBoard(); render();
+      } else {
+        sub.tries++; $("#vin").className = "bad";
+        const w = combH(sub.eq.co, q.names, S.known); const c = sub.eq.co[sub.target];
+        fb(sub.tries < 2 ? "Not quite. Rearrange the last line for " + sub.target + "." :
+          `Move the numbers to one side: ${sub.target} = (${ratH(sub.eq.lhs)} ${MINUS} ${ratH(w.K, true)}) ÷ ${ratH(c, true)}.`, "bad");
+      }
+    };
+    $("#chk").onclick = chk; $("#vin").onkeydown = e => { if (e.key === "Enter") chk(); };
+  }
+}
+function bestPick(q) {
+  const cands = candidates(q);
+  for (const c of cands) { const e = eqFor(q, { v: c.v }); if (q.names.filter(k => !S.known[k] && !rZ(e.co[k])).length === 1) return `<i>x</i> = ${ratH(c.v)}`; }
+  for (let k = deg(q.denPoly) - 1; k >= 0; k--) { const e = eqFor(q, { k }); if (q.names.filter(nm => !S.known[nm] && !rZ(e.co[nm])).length === 1) return k === 0 ? "comparing constants" : `comparing ${X}${sup(k)} terms`; }
+  return "";
+}
+function subHint(q, sub) {
+  if (sub) return "Simplify the last line, then divide both sides by the number in front of " + sub.target + ".";
+  const roots = q.parts.filter(x => x.f.k === "L").map(x => x.f);
+  const unusedRoot = roots.find(f => { const e = eqFor(q, { v: fRoot(f) }); return q.names.filter(k => !S.known[k] && !rZ(e.co[k])).length === 1; });
+  if (unusedRoot) return `Choose <i>x</i> to make a bracket zero: <i>x</i> = ${ratH(fRoot(unusedRoot))} makes <span class="m">${fH(unusedRoot)}</span> = 0, so every term containing it disappears.`;
+  const b = bestPick(q);
+  return `No bracket left to make zero. Use an easy value with the constants you already know: try ${b}.` +
+    (b.startsWith("comparing") ? " (Comparing coefficients means matching the number in front of the same power of x on both sides.)" : "");
+}
+
+/* ---- put the values back into the form ---- */
+function stepAssemble(q, n) {
+  if (!S.asm) S.asm = { placed: {}, order: shuffle(q.names) };
+  const A = S.asm;
+  const slot = nm => A.placed[nm] ? `<span class="az filled">${ratH(q.vals[nm])}</span>` : `<span class="dz az" data-z="${nm}">${uk(nm)}</span>`;
+  const termsH = q.terms.map(t => {
+    const den = fHa(t.f, t.p);
+    return fr(t.kind === "lin" ? `${slot(t.names[0])}${X} + ${slot(t.names[1])}` : slot(t.names[0]), den);
+  }).join(" + ");
+  const used = new Set(Object.values(A.placed));
+  const tiles = A.order.filter(nm => !used.has(nm)).map(nm => `<span class="dchip m" data-id="${nm}"><span>${ratH(q.vals[nm])}</span></span>`).join("");
+  card(n, "Write the answer", "Drag each value you found into its place in the form. Tap a tile, then tap a box, also works.",
+    `<div class="tray"><span class="bl">Your values</span>${tiles || `<span class="tip">All placed ✓</span>`}</div>
+     <div class="eqbox"><div class="eqline asmline"><span class="m">${fr(numH(q), prodH(q.parts))} = ${quotPrefix(q)}${termsH}</span></div></div>
+     <div class="vals">${q.names.map(k => `<span class="val got">${k} = ${ratH(q.vals[k])}</span>`).join("")}</div>`,
+    `<button class="btn" id="hint">Hint</button>`);
+  S.showFn = () => { S.asm = null; advance(); };
+  $("#hint").onclick = () => fb("Each purple letter is a box. Put the value you found for that letter into it.", "hint");
+  dnd($("#scard"), (id, zone, el) => {
+    if (A.placed[zone]) return;
+    if (rEq(q.vals[id], q.vals[zone])) {
+      A.placed[zone] = id;
+      if (q.names.every(k => A.placed[k])) { S.asm = null; advance(); return; }
+      renderStep();
+    } else { shakeEl(el); fb(`That box is ${uk(zone)}. Which value did you find for ${uk(zone)}?`, "bad"); }
+  });
+}
+
+/* ---- done ---- */
+function stepDone(q, n) {
+  const ans = finalH(q);
+  if (TEST) { tDone(q, ans); return; }
+  if (!S.counted) { S.solved++; S.counted = true; $("#solved").textContent = `${S.solved} solved`; addLog(`<b>Answer:</b> <span class="m">${fr(numH(q), prodH(q.parts))} = ${ans}</span>`, "shown"); renderLog(); }
+  $("#scard").innerHTML = `<div class="donebox"><div class="dtitle">Done ✓</div>
+    <div class="final"><span class="m">${fr(numH(q), denE(q))} = ${ans}</span></div>
+    <p class="tip">Check: put the fractions back over the common denominator ${prodH(q.parts) ? `<span class="m">${prodH(q.parts)}</span>` : ""} and you get the original top again.</p>
+    <span class="typechip">${TYPE_NAME[q.type]}${q.improper ? " · improper" : ""}</span>
+    ${checkBoxH(q)}
+    <div class="acts"><button class="btn primary" id="again">Next question ↻</button></div></div>`;
+  $("#again").onclick = newQuestion; wireCheck(q);
+}
+
+/* ---- check the answer with a number: both sides must give the same value ---- */
+function checkXs(q) { return [-3, -2, -1, 0, 1, 2, 3, 4, 5].map(v => R(v)).filter(v => !rZ(pEval(q.denPoly, v))); }
+function checkBoxH(q) {
+  return `<div class="chk" id="chkbox"><div class="chkh"><b>Check it with a number.</b> Pick a value of <i>x</i>. Work out the question and your answer at that value: if the partial fractions are right, the two always match.</div>
+    <div class="chkx">${checkXs(q).map((v, i) => `<button class="xpick" data-i="${i}"><i>x</i> = ${ratH(v)}</button>`).join("")}</div><div class="chkout" id="chkout"></div></div>`;
+}
+function wireCheck(q) {
+  const xs = checkXs(q), out = $("#chkout");
+  if (!out) return;
+  document.querySelectorAll("#chkbox .xpick").forEach(b => b.onclick = () => {
+    document.querySelectorAll("#chkbox .xpick").forEach(c => c.classList.toggle("on", c === b));
+    const x = xs[+b.dataset.i];
+    const lhs = rDiv(pEval(q.num, x), pEval(q.denPoly, x));
+    const pieces = [];
+    if (q.improper) pieces.push({ h: polyH(q.quot), v: pEval(q.quot, x) });
+    q.terms.forEach(t => {
+      const top = t.kind === "lin" ? P([q.vals[t.names[1]], q.vals[t.names[0]]]) : P([q.vals[t.names[0]]]);
+      if (deg(top) < 0) return;
+      let d = ONE; for (let e = 0; e < t.p; e++) d = rMul(d, pEval(fPoly(t.f), x));
+      pieces.push({ h: fr(polyH(top), fHa(t.f, t.p)), v: rDiv(pEval(top, x), d) });
+    });
+    const sum = pieces.reduce((a, p) => rAdd(a, p.v), ZERO);
+    out.innerHTML = `<div class="eqline"><span class="m">Question: ${fr(numH(q), denE(q))} = <b>${ratH(lhs)}</b></span></div>
+      <div class="eqline"><span class="m">Answer: ${pieces.map(p => ratH(p.v, true)).join(" + ")} = <b>${ratH(sum)}</b></span></div>
+      <div class="chkres ${rEq(sum, lhs) ? "ok" : "bad"}">${rEq(sum, lhs) ? "They match ✓ Try another value: they always will." : "They don't match."}</div>`;
+  });
+}
+
+/* ============ formula sheet ============ */
+function renderSheet() {
+  const a = "<i>ax</i> + <i>b</i>", c = "<i>cx</i> + <i>d</i>";
+  $("#csbody").innerHTML = `
+  <h4>The method</h4>
+  <ol class="cs-steps">
+    <li><b>Proper or improper?</b> If the highest power of <i>x</i> on top is the same as or higher than on the bottom, it is improper: <b>long divide first</b>, then work with the remainder.</li>
+    <li><b>Factorise the bottom</b> completely if it is not already in factors.</li>
+    <li><b>Write the form</b> using the table below.</li>
+    <li><b>Multiply both sides by the LCM</b> (the whole bottom) so every fraction disappears.</li>
+    <li><b>Let <i>x</i> = a value</b> that makes a bracket zero to find one unknown at a time. If no value is left, compare coefficients.</li>
+    <li><b>Write the answer</b> by putting the values back into the form.</li>
+  </ol>
+  <h4>The three forms</h4>
+  <div class="ftable">
+    <div class="fc"><b>Distinct linear factors</b><div class="fline">${fr("<i>px</i> + <i>q</i>", `(${a})(${c})`)} = ${fr("<i>A</i>", `${a}`)} + ${fr("<i>B</i>", `${c}`)}</div></div>
+    <div class="fc"><b>Repeated linear factor</b><div class="fline">${fr("<i>px</i><sup>2</sup> + <i>qx</i> + <i>r</i>", `(${a})(${c})<sup>2</sup>`)} = ${fr("<i>A</i>", `${a}`)} + ${fr("<i>B</i>", `${c}`)} + ${fr("<i>C</i>", `(${c})<sup>2</sup>`)}</div></div>
+    <div class="fc"><b>Irreducible quadratic factor</b><div class="fline">${fr("<i>px</i><sup>2</sup> + <i>qx</i> + <i>r</i>", `(${a})(<i>x</i><sup>2</sup> + <i>c</i><sup>2</sup>)`)} = ${fr("<i>A</i>", `${a}`)} + ${fr("<i>Bx</i> + <i>C</i>", "<i>x</i><sup>2</sup> + <i>c</i><sup>2</sup>")}</div></div>
+  </div>
+  <h4>Watch out</h4>
+  <ul class="cs-tips">
+    <li><i>x</i><sup>2</sup> on the bottom is a <b>repeated</b> factor (<i>x</i> × <i>x</i>): it needs ${fr("<i>A</i>", "<i>x</i>")} + ${fr("<i>B</i>", "<i>x</i><sup>2</sup>")}.</li>
+    <li><i>x</i><sup>2</sup> + <i>c</i><sup>2</sup> never equals 0, so it cannot be factorised: its top is <i>Bx</i> + <i>C</i>.</li>
+    <li>When you multiply by the LCM, each fraction keeps only the factors its own bottom is missing.</li>
+  </ul>`;
+}
+function csOpen() { if (TEST) return; $("#cheat").hidden = false; $("#csx").focus(); }
+function csClose() { $("#cheat").hidden = true; $("#cbtn").focus(); }
+
+/* ============ wiring ============ */
+$("#tabs").onclick = e => { const b = e.target.closest("button"); if (!b || TEST) return; S.tab = b.dataset.tab; newQuestion(); };
+$("#cbtn").onclick = csOpen; $("#csx").onclick = csClose;
+$("#cheat").addEventListener("click", e => { if (e.target.id === "cheat") csClose(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#cheat").hidden) csClose(); });
+$("#levels").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.lvl[S.tab] = b.dataset.l; newQuestion(); };
+$("#next").onclick = newQuestion;
+
+/* ============ Test yourself: each question is worth 10 points ============ */
+let TEST = null; // { i, rows: [], used: [], slots: [], help: {steps: {}}, prev, who, arm }
+const TPLAN_BASE = [
+  { kind: "distinct", cat: "proper", label: "Distinct linear factors · proper" },
+  { kind: "repeated", cat: "proper", label: "Repeated linear factor · proper" },
+  { kind: "quad", cat: "proper", label: "Irreducible quadratic factor · proper" },
+  { kind: "distinct", cat: "factorise", label: "Distinct linear factors · factorise first" },
+  { kind: "distinct", cat: "improper", label: "Distinct linear factors · improper" },
+  { kind: "repeated", cat: "improper", label: "Repeated linear factor · improper" },
+  { kind: "quad", cat: "improper", label: "Irreducible quadratic factor · improper" },
+];
+/* the order is shuffled for every test, so the position of a question never gives its type away */
+let TPLAN = TPLAN_BASE.slice();
+const TKEY = "pfl-test-last", WKEY = "pfl-who";
+const SKEYS = ["q", "steps", "si", "log", "lcm", "asm", "counted", "usedX", "showCo", "known", "sub", "formOK", "factored", "divided", "tab", "open"];
+const lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const escT = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const tStepsOf = steps => steps.filter(x => x !== "done");          // the steps that carry points
+const tFinOf = st => st.steps[st.si] === "done" ? tStepsOf(st.steps).length : st.si;
+const tH = () => TEST.help.steps;
+const tStep = si => (tH()[si] = tH()[si] || { wrong: 0, hint: false, shown: false });
+function tWrong(si) { if (!TEST || TEST.rows[TEST.i]) return; tStep(si).wrong++; tBar(); }
+/* 10 points shared equally between the steps. Per step: a wrong attempt costs ¼ of its share (once),
+   a hint ½ of its share, Show solution the whole share. Steps not finished score 0. Rounded to the nearest ½. */
+function tPoints(steps, help, fin) {
+  const n = tStepsOf(steps).length, share = 10 / n; let pts = 10;
+  for (let i = 0; i < n; i++) {
+    if (i >= fin) { pts -= share; continue; }
+    const h = help.steps[i] || {};
+    pts -= h.shown ? share : Math.min(share, (h.wrong ? .25 : 0) * share + (h.hint ? .5 : 0) * share);
+  }
+  return Math.max(0, Math.round(pts * 2) / 2);
+}
+const tCls = p => p >= 10 ? "c" : p >= 5 ? "p" : "x";
+const ptsH = p => (p % 1 ? (Math.floor(p) || "") + "½" : String(p));
+function tSummary(steps, help, fin) {
+  const hs = Object.values(help.steps), n = tStepsOf(steps).length;
+  const w = hs.filter(h => h.wrong && !h.shown).length, hi = hs.filter(h => h.hint && !h.shown).length, so = hs.filter(h => h.shown).length, un = n - fin;
+  const nw = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven"], parts = [];
+  if (w) parts.push(`${nw[w] || w} step${w > 1 ? "s" : ""} with a wrong attempt`);
+  if (hi) parts.push(`${nw[hi] || hi} hint${hi > 1 ? "s" : ""}`);
+  if (so) parts.push(`${nw[so] || so} solution${so > 1 ? "s" : ""} shown`);
+  if (un) parts.push(`${nw[un] || un} step${un > 1 ? "s" : ""} not finished`);
+  return parts.length ? parts.map((x, i) => i ? x.charAt(0).toLowerCase() + x.slice(1) : x).join(", ") + "." : "No help needed.";
+}
+function tView(v) {
+  $("#tpick").hidden = v !== "pick"; $("#tresult").hidden = v !== "result"; $("#tbarwrap").hidden = v !== "run";
+  document.querySelector("main.app").hidden = v === "pick" || v === "result";
+  $("#nav").hidden = v !== "none";
+  document.body.classList.toggle("testing", v === "run");
+  document.body.classList.toggle("intest", v !== "none");
+  $("#tbtn").hidden = $("#cbtn").hidden = v !== "none";
+  window.scrollTo(0, 0);
+}
+function tPick() {
+  const last = lsGet(TKEY, null), who = lsGet(WKEY, { name: "", cls: "" });
+  $("#tpick").innerHTML = `<h3>Test yourself</h3>
+    <p>${TPLAN.length} questions covering every kind you have practised. <b>Each question is worth 10 points.</b></p>
+    <p>The questions are mixed: they cover all three types, and some are improper or need the bottom factorised first. <b>You are not told which is which.</b> For each question you decide if it is proper or improper, which type it is, then solve it all the way. The test bar has a <b>Hint</b> and a <b>Show solution</b> button for the step you are on. Using them, or making a wrong attempt, lowers the points for that step. Move between questions with <b>Prev</b>, <b>Next</b> or the numbered dots: your work on each question is kept. You can submit at any time.</p>
+    <div class="tform"><label>Name<input id="tname" autocomplete="name" value="${escT(who.name || "")}"></label><label>Class<input id="tcls" value="${escT(who.cls || "")}"></label></div>
+    <p class="tlast">${last ? `Last time: <b>${ptsH(last.score)} / ${last.n * 10}</b> (${last.when})` : "Not taken yet."}</p>
+    <div class="acts"><button class="btn" id="tback">Back to practice</button><button class="btn primary" id="tgo" disabled>Start the test</button></div>`;
+  const upd = () => { $("#tgo").disabled = !($("#tname").value.trim() && $("#tcls").value.trim()); };
+  $("#tname").oninput = upd; $("#tcls").oninput = upd; upd();
+  $("#tback").onclick = tEnd; $("#tgo").onclick = () => { if (!$("#tgo").disabled) tStart(); };
+  $("#tpick").onkeydown = e => { if (e.key === "Enter" && e.target.matches("input") && !$("#tgo").disabled) tStart(); };
+  tView("pick");
+}
+function tStart(who) {
+  const prev = TEST ? TEST.prev : (TEST_PREV || { tab: S.tab });
+  who = who || { name: $("#tname").value.trim(), cls: $("#tcls").value.trim() };
+  lsSet(WKEY, who);
+  TPLAN = shuffle(TPLAN_BASE);
+  TEST = { i: 0, rows: [], used: [], slots: [], help: { steps: {} }, prev, who, arm: {} };
+  TEST_PREV = null;
+  tView("run"); tQuestion();
+}
+function tQuestion() {
+  const pl = TPLAN[TEST.i];
+  let q, key, tries = 0;
+  do { q = catQuestion(pl.kind, pl.cat); key = numH(q) + "|" + polyH(q.denPoly); } while (TEST.used.includes(key) && ++tries < 30);
+  TEST.used.push(key);
+  q.mixed = true;
+  S.tab = q.type;
+  TEST.help = { steps: {} };
+  loadQuestion(q);
+  tBar();
+}
+function tSave() { const o = {}; SKEYS.forEach(k => o[k] = S[k]); return o; }
+function tGo(j) {
+  if (!TEST || j === TEST.i || j < 0 || j >= TPLAN.length) return;
+  TEST.slots[TEST.i] = { st: tSave(), help: TEST.help };
+  TEST.i = j;
+  const sl = TEST.slots[j];
+  if (!sl) { tQuestion(); window.scrollTo(0, 0); return; }
+  Object.assign(S, sl.st); S.view = null; TEST.help = sl.help;
+  render(); tBar(); window.scrollTo(0, 0);
+}
+const tAllDone = () => TPLAN.every((_, i) => TEST.rows[i]);
+function tLive(k) {   // colour of an unfinished question from the help used so far
+  const sl = k === TEST.i ? { st: S, help: TEST.help } : TEST.slots[k];
+  if (!sl || !Object.values(sl.help.steps).some(h => h.wrong || h.hint || h.shown)) return "";
+  return tCls(tPoints(sl.st.steps, sl.help, tStepsOf(sl.st.steps).length)) + " live";
+}
+function tBar() {
+  if (!TEST) return;
+  const dots = TPLAN.map((t, k) => { const r = TEST.rows[k]; return `<span class="tdot ${r ? tCls(r.pts) : tLive(k)}${k === TEST.i ? " now" : ""}" role="button" tabindex="0" data-tgo="${k}" title="Question ${k + 1}${r ? " (" + ptsH(r.pts) + "/10)" : ""}" aria-label="Question ${k + 1}">${k + 1}</span>`; }).join("");
+  const unf = TPLAN.filter((_, k) => !TEST.rows[k]).length, now = Date.now(), done = !!TEST.rows[TEST.i];
+  const subArm = TEST.arm.sub > now, quitArm = TEST.arm.quit > now;
+  $("#tbar").innerHTML = `<div class="trow"><span class="tq">Question ${TEST.i + 1} of ${TPLAN.length}</span><button class="btn small thint" data-ty="hint"${done ? " disabled" : ""}>Hint</button><button class="btn small tshow" data-ty="show"${done ? " disabled" : ""}>Show solution</button><span class="tsp"></span><button class="btn small tsub${subArm ? " armed" : ""}" data-ty="sub">${subArm ? `${unf} question${unf > 1 ? "s" : ""} not finished. Click again to submit` : "Submit test"}</button><button class="btn small tquit${quitArm ? " armed" : ""}" data-ty="quit">${quitArm ? "Click again to quit (no marks saved)" : "Quit test"}</button></div>
+    <div class="trow"><button class="btn small" data-ty="prev"${TEST.i === 0 ? " disabled" : ""}>‹ Prev</button><span class="tdots">${dots}</span><button class="btn small" data-ty="next"${TEST.i === TPLAN.length - 1 ? " disabled" : ""}>Next ›</button></div>`;
+}
+function tHelp(kind) {
+  if (!TEST || TEST.rows[TEST.i]) return;
+  if (kind === "hint") { const h = $("#scard #hint"); if (!h) return; tStep(S.si).hint = true; h.click(); }
+  else { if (!S.showFn) return; tStep(S.si).shown = true; S.showFn(); }
+  tBar();
+}
+function tDone(q, ans) {
+  const fin = tStepsOf(S.steps).length, pts = tPoints(S.steps, TEST.help, fin);
+  TEST.rows[TEST.i] = { pts, help: TEST.help, steps: S.steps, fin, sum: tSummary(S.steps, TEST.help, fin), eq: fr(numH(q), denE(q)), q };
+  if (!S.counted) { S.counted = true; addLog(`<b>Answer:</b> <span class="m">${fr(numH(q), prodH(q.parts))} = ${ans}</span>`, "shown"); renderLog(); }
+  $("#scard").innerHTML = `<div class="donebox tfin ${tCls(pts)}"><div class="dtitle">Question ${TEST.i + 1} done: ${ptsH(pts)} / 10</div>
+    <p>${TEST.rows[TEST.i].sum}</p><div class="final"><span class="m">${fr(numH(q), denE(q))} = ${ans}</span></div>
+    <div class="acts"><button class="btn primary tNext">${tAllDone() ? "See my results" : "Next question"}</button></div></div>`;
+  document.querySelector("#scard .tNext").onclick = () => {
+    if (tAllDone()) return tFinish();
+    for (let k = 1; k <= TPLAN.length; k++) { const j = (TEST.i + k) % TPLAN.length; if (!TEST.rows[j]) return tGo(j); }
+  };
+  tBar();
+}
+function tArm(k) { TEST.arm[k] = Date.now() + 4000; tBar(); setTimeout(() => { if (TEST) tBar(); }, 4100); }
+function tSubmit() {
+  if (!TEST) return;
+  const unf = TPLAN.filter((_, k) => !TEST.rows[k]).length;
+  if (unf && !(TEST.arm.sub > Date.now())) return tArm("sub");
+  TEST.slots[TEST.i] = { st: tSave(), help: TEST.help };
+  TPLAN.forEach((t, k) => {
+    if (TEST.rows[k]) return;
+    const sl = TEST.slots[k];
+    if (!sl) { TEST.rows[k] = { pts: 0, help: { steps: {} }, steps: null, fin: 0, sum: "Not started.", eq: null }; return; }
+    const fin = tFinOf(sl.st);
+    TEST.rows[k] = { pts: tPoints(sl.st.steps, sl.help, fin), help: sl.help, steps: sl.st.steps, fin, sum: tSummary(sl.st.steps, sl.help, fin), eq: fr(numH(sl.st.q), denE(sl.st.q)) };
+  });
+  tFinish();
+}
+function tRevise(rows) {
+  const tips = [];
+  rows.forEach((r, k) => {
+    if (r.pts >= 10) return;
+    const t = TPLAN[k], where = `Practise <b>${TYPE_NAME[t.kind]}</b> → <b>${LV_NAME[t.cat]}</b> in the practice mode.`;
+    if (!r.steps) { tips.push({ msg: `Question ${k + 1} (${t.label}) was not started. ${where}`, w: 10 }); return; }
+    const sol = [], hin = [], wr = [], un = [];
+    tStepsOf(r.steps).forEach((id, i) => { const h = r.help.steps[i] || {}, nm = STEP_TITLE[id]; if (i >= r.fin) un.push(nm); else if (h.shown) sol.push(nm); else if (h.hint) hin.push(nm); else if (h.wrong) wr.push(nm); });
+    const qq = x => x.map(s => `“${s}”`).join(" and ");
+    let msg = `Question ${k + 1} (${t.label}): `;
+    if (sol.length) msg += `you needed the solution for ${qq(sol)}. `;
+    else if (un.length) msg += `${qq(un.slice(0, 2))}${un.length > 2 ? " and later steps" : ""} ${un.length > 1 ? "were" : "was"} not finished. `;
+    else if (hin.length) msg += `you needed a hint for ${qq(hin)}. `;
+    else if (wr.length) msg += `you made a slip in ${qq(wr)}. `;
+    tips.push({ msg: msg + where, w: 10 - r.pts });
+  });
+  const list = tips.sort((a, b) => b.w - a.w).slice(0, 4).map(t => t.msg);
+  return list.length ? list : ["Full marks! Next, try harder improper questions: practise <b>Repeated linear factor</b> → <b>Improper</b> and <b>Irreducible quadratic factor</b> → <b>Improper</b>, where the long division and comparing coefficients take more care."];
+}
+function tFinish() {
+  const rows = TEST.rows, n = TPLAN.length, score = rows.reduce((a, r) => a + r.pts, 0);
+  const when = new Date().toLocaleDateString("en-SG", { day: "numeric", month: "short", year: "numeric" });
+  lsSet(TKEY, { score, n, when });;try{window.HubProgress&&HubProgress.test(score, n * 10)}catch(_hp){}
+  const ftf = r => r.steps ? tStepsOf(r.steps).filter((id, i) => i < r.fin && !(r.help.steps[i] && (r.help.steps[i].wrong || r.help.steps[i].hint || r.help.steps[i].shown))).length + " of " + tStepsOf(r.steps).length : "—";
+  $("#tresult").innerHTML = `<h3>Your results</h3>
+    <p><b>${escT(TEST.who.name)}</b> · Class ${escT(TEST.who.cls)} · ${when}</p>
+    <div class="tscore">${ptsH(score)} <span>/ ${n * 10} points</span></div>
+    <div class="ttable"><table><thead><tr><th>#</th><th>Type</th><th>Question</th><th>Points</th><th>Steps right first time</th><th>Help needed</th></tr></thead><tbody>
+    ${rows.map((r, k) => `<tr><td><span class="tdot ${tCls(r.pts)}">${k + 1}</span></td><td>${TPLAN[k].label}</td><td>${r.eq ? `<span class="m">${r.eq}</span>` : "<i>Not started</i>"}</td><td><b>${ptsH(r.pts)}</b> / 10</td><td>${ftf(r)}</td><td>${r.sum}</td></tr>`).join("")}
+    </tbody></table></div>
+    <div class="revise"><b>Revise next</b><ul>${tRevise(rows).map(t => `<li>${t}</li>`).join("")}</ul></div>
+    <div class="acts"><button class="btn" id="tback2">Back to practice</button><button class="btn primary" id="tagain">Try again</button></div>`;
+  const keep = TEST; TEST = null; TEST_PREV = keep.prev;
+  $("#tback2").onclick = tEnd; $("#tagain").onclick = () => tStart(keep.who);
+  tView("result");
+}
+let TEST_PREV = null;
+function tEnd() {
+  const prev = (TEST && TEST.prev) || TEST_PREV;
+  TEST = null; TEST_PREV = null;
+  tView("none");
+  if (prev) S.tab = prev.tab;
+  newQuestion();
+}
+$("#tbtn").onclick = tPick;
+$("#tbar").addEventListener("click", e => {
+  const g = e.target.closest("[data-tgo]"); if (g) return tGo(+g.dataset.tgo);
+  const b = e.target.closest("[data-ty]"); if (!b || !TEST || b.disabled) return;
+  const k = b.dataset.ty;
+  if (k === "hint" || k === "show") return tHelp(k);
+  if (k === "prev") return tGo(TEST.i - 1);
+  if (k === "next") return tGo(TEST.i + 1);
+  if (k === "sub") return tSubmit();
+  if (k === "quit") { if (TEST.arm.quit > Date.now()) return tEnd(); return tArm("quit"); }
+});
+$("#tbar").addEventListener("keydown", e => { const g = e.target.closest("[data-tgo]"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); tGo(+g.dataset.tgo); } });
+renderSheet();
+newQuestion();
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+# Math Apps
+
+Interactive revision apps for Singapore O-Level Additional Mathematics (Sec 3 and 4), with a hub that tracks progress across every topic.
+
+**Live site:** https://wenjunthenwj.github.io/math-apps/
+
+## What's here
+
+| Folder | App |
+|---|---|
+| `index.html` | The hub: topic map, progress, suggested next topic, backup/restore |
+| `progress.js` | Small tracker every app loads; saves visits, time, checks and Test yourself scores in the browser |
+| `amath/quadratic/` | Ch 1 Quadratic Functions Lab |
+| `amath/discriminant/` | Ch 2 Discriminant Lab |
+| `amath/surds/` | Ch 3 Surds Manipulator |
+| `amath/polynomials/` | Ch 4 Polynomial Quest |
+| `amath/partial-fractions/` | Ch 4 Partial Fractions Lab |
+| `amath/binomial/` | Ch 5 Binomial Theorem Sniper |
+| `amath/logarithms/` | Ch 6 Logarithms Lab |
+| `amath/coordinate-geometry/` | Ch 7 Coordinate Geometry Explorer |
+| `amath/linear-law/` | Ch 8 Linear Law Lab |
+| `amath/trigonometry/` | Ch 9–10 Trigo Master |
+| `amath/calculus/` | Ch 11–16 Calculus Step by Step |
+| `amath/rates-of-change/` | Ch 13 Connected Rates Lab |
+| `amath/plane-geometry/` | Ch 17 Circle Theorems and Proofs |
+| `amath/battles/` | A Math Battles class game (Firebase; see its SETUP.md) |
+
+## Updating an app
+
+Replace the app's `index.html` with the new version. Keep two things so the hub keeps tracking it:
+
+1. `<script src="../../progress.js"></script>` right after `<head>`.
+2. In the Test yourself finish code, after the score is saved: `window.HubProgress && HubProgress.test(score, maxMarks, 'optional test name');`
+
+## Adding a new subject later
+
+Make a folder such as `emath/<topic>/index.html`, add the same script tag, and add the topic to the `TOPICS` list in `index.html`.
+
+## Progress
+
+Progress is stored per device in `localStorage` (key `mathhub.v1`). Nothing is uploaded. Use **Back up progress** and **Restore from backup** on the hub to move between devices.

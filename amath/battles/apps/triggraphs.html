@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="battle-bridge.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trig Graphs Lab</title>
+<meta name="description" content="Sketch y = a sin bx + c, a cos bx + c and a tan bx step by step, read a, b and c off a graph, and count solutions with a straight line. O-Level Additional Mathematics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+:root {
+  --paper: #f4f6fa; --card: #ffffff; --ink: #18213d; --muted: #5a6382; --line: #d8deea; --grid: #e7ecf5; --grid2: #d3dbea;
+  --accent: #2a45c4; --accent-ink: #ffffff; --accent-soft: #e6eaff; --mark: #ffe25c; --mark-soft: #fff4b8;
+  --ok: #17845a; --ok-soft: #dff4ea; --bad: #c2362e; --bad-soft: #fde7e5; --note: #c55a0f; --hover: #eef1fb;
+  --axisc: #c55a0f; --mmc: #7a4cc2; --curve: #2a45c4; --linec: #17845a; --pt: #18213d;
+  --shadow: 0 1px 2px rgba(24,33,61,.06), 0 6px 18px rgba(24,33,61,.06);
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --math: "STIX Two Text", "Cambria Math", "Cambria", "Times New Roman", serif;
+  --r: 12px; color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #0f1424; --card: #171d31; --ink: #e5e9f6; --muted: #9aa3c0; --line: #2b3452; --grid: #1c2339; --grid2: #283150;
+  --accent: #8ea2ff; --accent-ink: #0f1424; --accent-soft: #252f57; --mark: #7a6514; --mark-soft: #3b3416;
+  --ok: #5fd3a0; --ok-soft: #173a2e; --bad: #ff8a80; --bad-soft: #43201f; --note: #ffa463; --hover: #212945;
+  --axisc: #ffa463; --mmc: #c39bff; --curve: #8ea2ff; --linec: #5fd3a0; --pt: #e5e9f6;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25); color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #0f1424; --card: #171d31; --ink: #e5e9f6; --muted: #9aa3c0; --line: #2b3452; --grid: #1c2339; --grid2: #283150;
+  --accent: #8ea2ff; --accent-ink: #0f1424; --accent-soft: #252f57; --mark: #7a6514; --mark-soft: #3b3416;
+  --ok: #5fd3a0; --ok-soft: #173a2e; --bad: #ff8a80; --bad-soft: #43201f; --note: #ffa463; --hover: #212945;
+  --axisc: #ffa463; --mmc: #c39bff; --curve: #8ea2ff; --linec: #5fd3a0; --pt: #e5e9f6;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25); color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5; -webkit-text-size-adjust: 100%; }
+button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; }
+
+/* top bar */
+.top { position: sticky; top: 0; z-index: 20; background: var(--card); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top, 0px); }
+.top-in { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; padding: 10px max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left)); max-width: 1280px; margin: 0 auto; }
+.brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+.brand b { font-family: var(--display); font-size: 1.3rem; font-weight: 800; letter-spacing: -.01em; display: block; line-height: 1.1; }
+.brand span { font-size: .78rem; color: var(--muted); }
+.logo { width: 36px; height: 36px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; flex: none; }
+.seg { display: flex; gap: 4px; background: var(--paper); padding: 4px; border-radius: 999px; border: 1px solid var(--line); max-width: 100%; overflow-x: auto; }
+.seg button { border: 0; background: none; padding: 7px 14px; border-radius: 999px; font-weight: 700; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--muted); min-height: 36px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+
+/* layout */
+.app { max-width: 1280px; margin: 0 auto; padding: 14px max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left)); }
+.bar { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; margin-bottom: 12px; }
+.lvl button { min-width: 74px; }
+.newq { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.solved { font-size: .85rem; color: var(--muted); font-weight: 700; white-space: nowrap; }
+@media (max-width: 560px) { .newq { margin-left: 0; width: 100%; justify-content: space-between; } }
+.qnav { display: flex; gap: 6px; overflow-x: auto; padding: 2px; max-width: 100%; scrollbar-width: none; }
+.qnav::-webkit-scrollbar { display: none; }
+.qchip { flex: none; min-width: 38px; height: 38px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums; padding: 0 10px; }
+.qchip.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.qchip.done { background: var(--ok); border-color: var(--ok); color: var(--card); }
+.qchip.on.done { box-shadow: 0 0 0 3px var(--accent-soft); }
+.qchip.new { color: var(--accent); }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
+.qcard { padding: 14px 16px; margin-bottom: 12px; }
+.qcard .tag { font-size: .72rem; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.qcard p { margin: 4px 0 0; font-size: 1.05rem; }
+.qcard .sub { color: var(--muted); font-size: .88rem; margin-top: 6px; }
+.gcard { padding: 8px; position: relative; }
+.gwrap { position: relative; }
+svg#g { display: block; width: 100%; user-select: none; -webkit-user-select: none; touch-action: pan-y; border-radius: 8px; }
+svg#g.live { touch-action: none; cursor: crosshair; }
+.readout { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--card); font-family: var(--math); font-size: 1rem; padding: 3px 12px; border-radius: 999px; pointer-events: none; white-space: nowrap; opacity: 0; transition: opacity .12s; }
+.readout.on { opacity: .92; }
+.gtools { display: flex; gap: 8px; justify-content: flex-end; padding: 6px 4px 2px; flex-wrap: wrap; }
+.legend { margin-right: auto; display: flex; gap: 12px; flex-wrap: wrap; font-size: .8rem; color: var(--muted); align-items: center; }
+.legend i { display: inline-block; width: 18px; border-top: 2.5px dashed; vertical-align: middle; margin-right: 4px; }
+
+/* buttons */
+.btn { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: .9rem; cursor: pointer; min-height: 40px; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.small { padding: 4px 12px; font-size: .82rem; min-height: 34px; }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.big { min-height: 48px; padding: 10px 20px; font-size: 1rem; }
+
+/* side panel */
+.side { display: flex; flex-direction: column; gap: 12px; }
+.steps { display: flex; gap: 4px; flex-wrap: wrap; }
+.spill { font-size: .76rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); color: var(--muted); }
+.spill.now { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.spill.ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.scard { padding: 14px 16px; }
+.scard h3 { font-size: 1.08rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.scard h3 .n { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-size: .85rem; flex: none; }
+.scard .ins { margin: 6px 0 10px; }
+.acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.acts .primary { margin-left: auto; }
+.fb { margin: 10px 0 0; padding: 9px 12px; border-radius: 10px; font-size: .93rem; }
+.fb:empty { display: none; }
+.fb.bad { background: var(--bad-soft); color: var(--ink); border-left: 4px solid var(--bad); }
+.fb.ok { background: var(--ok-soft); border-left: 4px solid var(--ok); }
+.fb.hint { background: var(--mark-soft); border-left: 4px solid var(--mark); }
+.choices { display: grid; gap: 8px; margin-bottom: 4px; }
+.choice { text-align: left; border: 1.5px solid var(--line); background: var(--card); border-radius: 10px; padding: 10px 12px; cursor: pointer; min-height: 46px; }
+.choice:hover { border-color: var(--accent); }
+.choice.bad { border-color: var(--bad); background: var(--bad-soft); }
+.choice.ok { border-color: var(--ok); background: var(--ok-soft); }
+.dirs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dirs .choice { text-align: center; font-weight: 700; }
+.dirs svg { display: block; margin: 0 auto 4px; }
+.nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.nums .choice { text-align: center; font-weight: 700; font-size: 1.1rem; }
+
+/* answer slots + keypad */
+.slots { display: grid; gap: 8px; margin-bottom: 10px; }
+.slot { display: flex; align-items: center; gap: 10px; }
+.slot label { min-width: 104px; font-weight: 700; }
+.slot .box { flex: 1; min-height: 44px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--paper); font-family: var(--math); font-size: 1.2rem; padding: 6px 12px; text-align: left; cursor: text; display: flex; align-items: center; }
+.slot .box.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); background: var(--card); }
+.slot .box.on::after { content: ""; width: 2px; height: 1.1em; background: var(--accent); margin-left: 2px; animation: blink 1s steps(1) infinite; }
+.slot .box.ok { border-color: var(--ok); background: var(--ok-soft); }
+.slot .box.bad { border-color: var(--bad); background: var(--bad-soft); }
+.slot .unit { color: var(--muted); font-size: .85rem; min-width: 0; }
+@keyframes blink { 50% { opacity: 0; } }
+.pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+.pad button { min-height: 46px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); font-family: var(--math); font-size: 1.25rem; cursor: pointer; }
+.pad button:active { background: var(--accent-soft); }
+.pad .fn { font-family: var(--body); font-size: .9rem; font-weight: 700; }
+
+/* working log */
+.log { padding: 12px 16px; }
+.log h4 { margin: 0 0 6px; font-size: .72rem; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-family: var(--body); }
+.log ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.log li { font-size: .93rem; }
+.log .empty { color: var(--muted); font-size: .9rem; margin: 0; }
+.donebox { text-align: left; }
+.donebox .dtitle { font-family: var(--display); font-size: 1.25rem; font-weight: 800; color: var(--ok); }
+
+/* maths */
+.m { font-family: var(--math); font-size: 1.12em; white-space: nowrap; }
+.m i { font-style: italic; }
+.fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 .1em; font-size: .9em; line-height: 1.1; }
+.fr > span:first-child { border-bottom: 1.3px solid currentColor; padding: 0 .15em; }
+.fr > span:last-child { padding: 0 .15em; }
+.hl { background: var(--mark); border-radius: 4px; box-shadow: 0 0 0 2px var(--mark); }
+
+/* svg */
+.gl { stroke: var(--grid); stroke-width: 1; }
+.gl.maj { stroke: var(--grid2); }
+.ax { stroke: var(--ink); stroke-width: 1.5; }
+.tk { fill: var(--muted); font-family: var(--math); font-size: 12.5px; }
+.tk.b { fill: var(--ink); font-size: 13px; }
+.lab { fill: var(--ink); font-family: var(--math); font-size: 13.5px; paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
+.axl { stroke: var(--axisc); stroke-width: 2.4; stroke-dasharray: 8 6; }
+.mml { stroke: var(--mmc); stroke-width: 2.2; stroke-dasharray: 3 5; stroke-linecap: round; }
+.asl { stroke: var(--mmc); stroke-width: 2; stroke-dasharray: 7 6; }
+.prev { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 2 4; opacity: .8; }
+.cv { fill: none; stroke: var(--curve); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.cv.ghost { stroke-width: 2; opacity: .3; }
+.cv.anim { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.1s ease forwards; }
+.cv.anim2 { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.3s ease .9s forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.ln { stroke: var(--linec); stroke-width: 2.6; }
+.cv.cv2 { stroke: var(--linec); stroke-width: 2.6; }
+.pp { fill: var(--pt); stroke: var(--card); stroke-width: 2; }
+.pp.ok { fill: var(--ok); }
+.pp.bad { fill: var(--bad); }
+.pp.key { fill: var(--accent); }
+.root { fill: var(--card); stroke: var(--bad); stroke-width: 3; }
+.ring { fill: none; stroke: var(--accent); stroke-width: 2; opacity: .5; }
+.per { stroke: var(--note); stroke-width: 2; fill: none; }
+.perl { fill: var(--note); font-family: var(--math); font-size: 13px; font-weight: 500; paint-order: stroke; stroke: var(--card); stroke-width: 4px; }
+.ytag { font-family: var(--math); font-size: 12.5px; paint-order: stroke; stroke: var(--card); stroke-width: 4px; }
+
+@media (max-width: 900px) {
+  .grid2 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .brand span { display: none; }
+  .top-in { gap: 8px; }
+  .seg button { padding: 6px 11px; font-size: .85rem; }
+  .qcard p { font-size: 1rem; }
+  .slot label { min-width: 92px; }
+  .gcard { padding: 4px; }
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="brand">
+    <div class="logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M2 13 C5 2, 8 2, 10 13 S 15 24, 18 13 S 22 4, 24 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><line x1="2" y1="13" x2="24" y2="13" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2 2.5" opacity=".8"/></svg></div>
+    <div><b>Trig Graphs Lab</b><span>sin, cos and tan graphs, step by step</span></div>
+  </div>
+  <div class="seg" role="group" aria-label="Graph type">
+    <button data-fam="sc" aria-pressed="true">Sine &amp; Cosine</button>
+    <button data-fam="tan" aria-pressed="false">Tangent</button>
+  </div>
+</div></header>
+
+<main class="app">
+  <div class="bar">
+    <div class="seg mode" role="group" aria-label="Mode">
+      <button data-mode="A" aria-pressed="true">Sketch the graph</button>
+      <button data-mode="B" aria-pressed="false">Read the graph</button>
+    </div>
+    <div class="seg lvl" role="group" aria-label="Level">
+      <button data-l="easy" aria-pressed="true">Easy</button>
+      <button data-l="medium" aria-pressed="false">Medium</button>
+      <button data-l="hard" aria-pressed="false">Hard</button>
+    </div>
+    <div class="newq"><span class="solved" id="solved"></span><button class="btn primary" data-act="next">New question ↻</button></div>
+  </div>
+  <div class="grid2">
+    <div>
+      <section class="card qcard" id="qcard"></section>
+      <div class="card gcard">
+        <div class="gwrap"><svg id="g" aria-label="Graph"></svg><div class="readout" id="readout"></div></div>
+        <div class="gtools" id="gtools"></div>
+      </div>
+    </div>
+    <aside class="side">
+      <div class="steps" id="steps"></div>
+      <section class="card scard" id="scard"></section>
+      <section class="card log" id="log"></section>
+    </aside>
+  </div>
+</main>
+
+<script>
+'use strict';
+/* ============ helpers ============ */
+const PI = Math.PI, EPS = 1e-6, MINUS = '−';
+const $ = s => document.querySelector(s);
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const near = (a, b, t = 1e-6) => Math.abs(a - b) < t;
+function toFrac(v, maxDen = 96) { for (let d = 1; d <= maxDen; d++) { const n = Math.round(v * d); if (Math.abs(n / d - v) < 1e-9) return [n, d]; } return null; }
+function fmtN(v) { v = Math.round(v * 1000) / 1000; if (Object.is(v, -0) || v === 0) return '0'; return (v < 0 ? MINUS : '') + Math.abs(v); }
+const frac = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const M = h => `<span class="m">${h}</span>`;
+const X = '<i>x</i>';
+
+/* x values are stored in degrees; radian questions display multiples of π */
+function xTxt(Q, x) {
+  if (Q.unit === 'deg') return fmtN(x) + '°';
+  const f = toFrac(x / 180, 96); if (!f) return fmtN(x * PI / 180);
+  const [n, d] = f; if (n === 0) return '0';
+  const nn = (n < 0 ? MINUS : '') + (Math.abs(n) === 1 ? '' : Math.abs(n)) + 'π';
+  return d === 1 ? nn : nn + '/' + d;
+}
+function xHTML(Q, x) {
+  if (Q.unit === 'deg') return fmtN(x) + '°';
+  const f = toFrac(x / 180, 96); if (!f) return fmtN(x * PI / 180);
+  const [n, d] = f; if (n === 0) return '0';
+  const nn = (Math.abs(n) === 1 ? '' : Math.abs(n)) + 'π';
+  return (n < 0 ? MINUS : '') + (d === 1 ? nn : frac(nn, d));
+}
+const ptHTML = (Q, x, y) => `(${xHTML(Q, x)}, ${fmtN(y)})`;
+const ptTxt = (Q, x, y) => `(${xTxt(Q, x)}, ${fmtN(y)})`;
+
+/* ============ question model ============ */
+function makeQ(spec, id, part, level) {
+  const Q = Object.assign({ c: 0, order: 'std', x0: 0 }, spec);
+  if (Q.fn === 'tan') Q.c = 0;
+  Q.id = id; Q.part = part; Q.level = level;
+  Q.bf = spec.b; Q.b = spec.b[0] / spec.b[1];
+  Q.P = (Q.fn === 'tan' ? 180 : 360) / Q.b;
+  Q.A = Math.abs(Q.a);
+  if (spec.line) { Q.line = { r: spec.line.r, k: spec.line.k }; Q.form = spec.form || 'sub'; }
+  if (spec.g) Q.g = makeQ({ fn: spec.g.fn, a: spec.g.a, b: spec.g.b, c: spec.g.c || 0, unit: Q.unit, x0: Q.x0, x1: Q.x1 }, id + '-g', part, level);
+  return Q;
+}
+function f(Q, x) {
+  const t = Q.b * x * PI / 180;
+  const v = Q.fn === 'sin' ? Math.sin(t) : Q.fn === 'cos' ? Math.cos(t) : Math.tan(t);
+  return Q.a * v + Q.c;
+}
+const lineY = (Q, x, L = Q.line) => L.r * x / 180 + L.k;   // r is "per π" (rad) or "per 180°" (deg)
+const gY = (Q, x) => Q.g ? f(Q.g, x) : lineY(Q, x);   // the second graph: a straight line or a second trig curve
+const asymBetween = (Q, x1, x2) => Q.fn === 'tan' && Math.floor((Q.b * x1 - 90) / 180 + 1e-9) !== Math.floor((Q.b * x2 - 90) / 180 + 1e-9);
+
+/* ---- equation formatting ---- */
+function argHTML(Q) { const [p, q] = Q.bf; const top = (p === 1 ? '' : p) + X; return q === 1 ? top : frac(top, q); }
+const trigHTML = Q => `${Q.fn} ${argHTML(Q)}`;
+const coefHTML = a => a === 1 ? '' : a === -1 ? MINUS : fmtN(a);
+function rhsHTML(Q) {
+  const T = trigHTML(Q), a = Q.a, c = Q.c;
+  if (Q.order === 'cfirst' && c !== 0) return `${fmtN(c)} ${a < 0 ? MINUS : '+'} ${Q.A === 1 ? '' : Q.A}${T}`;
+  return `${coefHTML(a)}${T}` + (c ? ` ${c < 0 ? MINUS : '+'} ${fmtN(Math.abs(c))}` : '');
+}
+const eqHTML = Q => M(`<i>y</i> = ${rhsHTML(Q)}`);
+const genHTML = Q => M(Q.fn === 'tan' ? `<i>y</i> = <i>a</i> tan <i>bx</i>` : `<i>y</i> = <i>a</i> ${Q.fn} <i>bx</i> + <i>c</i>`);
+const ivHTML = Q => M(`${Q.x0 === 0 ? (Q.unit === 'deg' ? '0°' : '0') : xHTML(Q, Q.x0)} ≤ ${X} ≤ ${xHTML(Q, Q.x1)}`);
+const Kstr = k => near(k, 0) ? '' : ` ${k < 0 ? MINUS : '+'} ${fmtN(Math.abs(k))}`;
+// the general form shown in Read questions (c written first when the paper does, or c given as a number)
+function genFor(Q) {
+  if (Q.fn === 'tan') return genHTML(Q);
+  if (Q.given === 'max2') return M(`<i>y</i> = <i>a</i> ${Q.fn} <i>bx</i>${Kstr(Q.c)}`);
+  if (Q.order === 'cfirst') return M(`<i>y</i> = <i>c</i> + <i>a</i> ${Q.fn} <i>bx</i>`);
+  return genHTML(Q);
+}
+// equations shown before a rewrite step: p sin²x + q cos²x + r,  k sin x cos x + c,  y = −f(x)
+function showHTML(Q) {
+  const sq = fn => `${fn}<sup>2</sup>${X}`;
+  if (Q.show === 'sq') return `<i>y</i> = ${coefHTML(Q.p)}${sq('sin')} ${Q.q < 0 ? MINUS : '+'} ${Math.abs(Q.q) === 1 ? '' : Math.abs(Q.q)}${sq('cos')}${Kstr(Q.r || 0)}`;
+  if (Q.show === 'scx') return `<i>y</i> = ${coefHTML(2 * Q.a)}sin ${X} cos ${X}${Kstr(Q.c)}`;
+  return `<i>y</i> = ${MINUS}f(${X})`;
+}
+const negfHTML = Q => M(`f(${X}) = ${rhsHTML(Object.assign({}, Q, { a: -Q.a, c: -Q.c }))}`);
+function slopeTerm(Q, r) {
+  const [p, q] = toFrac(r, 64), P_ = Math.abs(p);
+  let body;
+  if (Q.unit === 'rad') body = frac((P_ === 1 ? '' : P_) + X, (q === 1 ? '' : q) + 'π');
+  else { const g = gcd(P_, 180 * q), nn = P_ / g, dd = 180 * q / g; body = dd === 1 ? (nn === 1 ? '' : nn) + X : frac((nn === 1 ? '' : nn) + X, dd); }
+  return { neg: p < 0, body };
+}
+function lineHTML(Q, r, k) {
+  if (near(r, 0)) return fmtN(k);
+  const t = slopeTerm(Q, r);
+  if (near(k, 0)) return (t.neg ? MINUS : '') + t.body;
+  if (t.neg) return `${fmtN(k)} ${MINUS} ${t.body}`;
+  return `${t.body} ${k < 0 ? MINUS : '+'} ${fmtN(Math.abs(k))}`;
+}
+const lineEqHTML = (Q, L) => M(`<i>y</i> = ${lineHTML(Q, L.r, L.k)}`);
+function extEqHTML(Q) {
+  if (Q.eq) return M(Q.eq);
+  const { r, k } = Q.line, K = k - Q.c, T = trigHTML(Q);
+  if (near(r, 0)) {
+    if (!near(K, Math.round(K))) return M(`${coefHTML(2 * Q.a)}${T} = ${fmtN(2 * K)}`);
+    return M(`${coefHTML(Q.a)}${T} = ${fmtN(K)}`);
+  }
+  if (Q.form === 'move') { const t = slopeTerm(Q, r); return M(`${coefHTML(Q.a)}${T} ${t.neg ? '+' : MINUS} ${t.body} = ${fmtN(K)}`); }
+  if (Q.form === 'mul' && Q.unit === 'rad') {
+    let [p, q] = toFrac(r, 64); let m = q; if (!near(K * m, Math.round(K * m))) m *= 2;
+    let A = Q.a * m, Pp = p * m / q, KK = K * m; if (A < 0) { A = -A; Pp = -Pp; KK = -KK; }
+    const xs = Pp === 0 ? '' : (Math.abs(Pp) === 1 ? '' : Math.abs(Pp)) + X, cs = KK === 0 ? '' : (Math.abs(KK) === 1 ? '' : Math.abs(KK)) + 'π';
+    let rhs;
+    if (xs && cs) rhs = (Pp < 0 && KK > 0) ? `${cs} ${MINUS} ${xs}` : `${Pp < 0 ? MINUS : ''}${xs} ${KK < 0 ? MINUS : '+'} ${cs}`;
+    else if (xs) rhs = (Pp < 0 ? MINUS : '') + xs; else if (cs) rhs = (KK < 0 ? MINUS : '') + cs; else rhs = '0';
+    return M(`${A === 1 ? '' : A}π ${T} = ${rhs}`);
+  }
+  return M(`${coefHTML(Q.a)}${T} = ${lineHTML(Q, r, K)}`);
+}
+function lineOptions(Q) {
+  const L = Q.line, out = [{ r: L.r, k: L.k, ok: true }];
+  const add = (r, k, why) => { if (!out.some(o => near(o.r, r) && near(o.k, k))) out.push({ r, k, ok: false, why }); };
+  if (Q.c !== 0) add(L.r, L.k - Q.c, `This line forgets the c. The graph is ${eqHTML(Q)}, so add ${fmtN(Q.c)} to both sides to make the left side match the curve.`);
+  if (!near(L.r, 0)) add(-L.r, L.k, `Check the sign of the ${X} term when you move it to the other side.`);
+  else add(0, -L.k, `Check the sign: the curve is the left-hand side, so rearrange until it reads exactly ${eqHTML(Q)}.`);
+  add(L.r, L.k + (Q.c === 0 ? 1 : Q.c), `Rearrange so one side is exactly the curve ${eqHTML(Q)}; whatever is on the other side is the line.`);
+  add(L.r * 2, L.k, `Look again at the coefficient of ${X}.`);
+  const opts = out.slice(0, 3);
+  for (let i = opts.length - 1; i > 0; i--) { const j = (Q.id.length * 7 + i * 3) % (i + 1); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+  return opts;
+}
+function roots(Q) {
+  const N = 6000, span = Q.x1 - Q.x0, out = []; let px = null, ph = null;
+  for (let i = 0; i <= N; i++) {
+    const x = Q.x0 + span * i / N, h = f(Q, x) - gY(Q, x);
+    if (px !== null && Math.sign(h) !== Math.sign(ph) && !asymBetween(Q, px, x)) {
+      if (h === 0) { out.push(x); } else if (ph !== 0) {
+        let lo = px, hi = x; for (let k = 0; k < 50; k++) { const mid = (lo + hi) / 2, hm = f(Q, mid) - gY(Q, mid); if (Math.sign(hm) === Math.sign(ph)) lo = mid; else hi = mid; } out.push((lo + hi) / 2);
+      }
+    }
+    px = x; ph = h;
+  }
+  return out;
+}
+function extOK(Q) {
+  const span = Q.x1 - Q.x0, N = 3000; let prev = null, prev2 = null;
+  const hA = f(Q, Q.x0) - gY(Q, Q.x0), hB = f(Q, Q.x1) - gY(Q, Q.x1);
+  if (Math.abs(hA) < 0.12 || (Q.fn !== 'tan' && Math.abs(hB) < 0.12)) return false;
+  for (let i = 0; i <= N; i++) {
+    const x = Q.x0 + span * i / N, h = f(Q, x) - gY(Q, x);
+    if (prev2 !== null && Math.abs(prev) < 0.08 && Math.abs(prev) <= Math.abs(prev2) && Math.abs(prev) <= Math.abs(h) && Math.sign(prev2) === Math.sign(h) && Math.sign(prev) === Math.sign(h)) return false;
+    prev2 = prev; prev = h;
+  }
+  const rs = roots(Q), V = view(Q);
+  if (rs.some(x => { const y = gY(Q, x); return y < V.lo + 0.2 || y > V.hi - 0.2; })) return false;
+  for (let i = 1; i < rs.length; i++) if (rs[i] - rs[i - 1] < span * 0.025) return false;
+  // the line must pass through two snap points the student can tap
+  if (Q.g) return rs.length >= 1;
+  let hits = 0; for (let x = Q.x0; x <= Q.x1 + EPS; x += V.s) { const y = lineY(Q, x); if (near(y * 2, Math.round(y * 2), 1e-7) && y >= V.lo && y <= V.hi) hits++; }
+  return hits >= 2 && rs.length >= 1;
+}
+
+/* ============ question bank (modelled on textbook Ex 10.2, O-Level and school prelim questions) ============ */
+const BANK = {
+  A: {
+    easy: [
+      { fn: 'sin', a: 3, b: [2, 1], c: 1, unit: 'deg', x1: 360 },
+      { fn: 'cos', a: 4, b: [2, 1], c: 0, unit: 'deg', x1: 360 },
+      { fn: 'cos', a: 3, b: [2, 1], c: 2, unit: 'deg', x1: 360 },
+      { fn: 'sin', a: 2, b: [1, 1], c: 1, unit: 'deg', x1: 360 },
+      { fn: 'sin', a: 4, b: [3, 1], c: 2, unit: 'deg', x1: 180 },
+      { fn: 'tan', a: 2, b: [1, 1], unit: 'deg', x1: 360 },
+      { fn: 'cos', a: 2, b: [1, 1], c: 1, unit: 'deg', x1: 360 },
+      { fn: 'tan', a: 1, b: [2, 1], unit: 'deg', x1: 180 },
+      { fn: 'cos', a: 4, b: [1, 1], c: -2, unit: 'deg', x1: 360 },
+      { fn: 'cos', a: 3, b: [2, 1], c: 1, unit: 'deg', x1: 360 },
+      { fn: 'cos', a: 2, b: [3, 1], c: 2, unit: 'deg', x1: 360 },
+    ],
+    medium: [
+      { fn: 'sin', a: -4, b: [2, 1], c: 3, unit: 'deg', x1: 360, order: 'cfirst' },
+      { fn: 'sin', a: -3, b: [2, 1], c: 0, unit: 'rad', x1: 360 },
+      { fn: 'sin', a: -3, b: [2, 1], c: 4, unit: 'rad', x1: 180, order: 'cfirst' },
+      { fn: 'cos', a: -2, b: [3, 1], c: 4, unit: 'rad', x1: 180, order: 'cfirst' },
+      { fn: 'cos', a: -2, b: [1, 1], c: -1, unit: 'deg', x1: 360 },
+      { fn: 'tan', a: -4, b: [3, 1], unit: 'deg', x1: 120 },
+      { fn: 'cos', a: 5, b: [1, 3], c: -1, unit: 'rad', x1: 1080 },
+      { fn: 'tan', a: -1, b: [1, 1], unit: 'rad', x1: 360 },
+      { fn: 'cos', a: -3, b: [2, 1], c: 4, unit: 'rad', x1: 360, order: 'cfirst' },
+      { fn: 'sin', a: 3, b: [1, 2], c: 4, unit: 'rad', x1: 720 },
+      { fn: 'cos', a: -2, b: [3, 1], c: 1, unit: 'rad', x1: 180 },
+      { fn: 'sin', a: -4, b: [3, 1], c: -2, unit: 'rad', x1: 180, show: 'negf' },
+      { fn: 'cos', a: 3, b: [1, 1], c: 1, unit: 'rad', x0: -360, x1: 360 },
+    ],
+    hard: [
+      { fn: 'sin', a: -2, b: [1, 3], c: 1, unit: 'deg', x1: 1080, order: 'cfirst' },
+      { fn: 'sin', a: -3, b: [1, 2], c: 1, unit: 'rad', x1: 720 },
+      { fn: 'cos', a: -5, b: [1, 2], c: -2, unit: 'rad', x1: 720, order: 'cfirst' },
+      { fn: 'cos', a: 6, b: [1, 2], c: -4, unit: 'deg', x1: 720 },
+      { fn: 'tan', a: -2, b: [4, 1], unit: 'rad', x1: 180 },
+      { fn: 'cos', a: -3, b: [2, 1], c: 5, unit: 'rad', x1: 180, order: 'cfirst' },
+      { fn: 'sin', a: -4, b: [3, 1], c: -1, unit: 'rad', x1: 240, order: 'cfirst' },
+      { fn: 'cos', a: -2, b: [3, 2], c: 1, unit: 'deg', x1: 480 },
+      { fn: 'cos', a: -3, b: [2, 1], c: 5, unit: 'rad', x1: 360, show: 'sq', p: 8, q: 2, r: 0 },
+      { fn: 'cos', a: 3, b: [2, 1], c: -1, unit: 'rad', x1: 360, show: 'sq', p: -4, q: 2, r: 0 },
+      { fn: 'cos', a: -3, b: [2, 1], c: 1, unit: 'rad', x0: -180, x1: 180, show: 'sq', p: 5, q: -1, r: -1 },
+      { fn: 'sin', a: -6, b: [2, 1], c: 3, unit: 'rad', x0: -180, x1: 180, order: 'cfirst' },
+      { fn: 'sin', a: 3, b: [2, 1], c: -1, unit: 'deg', x1: 360, show: 'scx' },
+    ],
+  },
+  B: {
+    easy: [
+      { fn: 'sin', a: 2, b: [2, 1], c: -1, unit: 'deg', x1: 180 },
+      { fn: 'sin', a: 3, b: [2, 1], c: 1, unit: 'deg', x1: 360 },
+      { fn: 'cos', a: 2, b: [1, 2], c: 1, unit: 'deg', x1: 720 },
+      { fn: 'cos', a: 4, b: [2, 1], c: 0, unit: 'deg', x1: 360 },
+      { fn: 'cos', a: 3, b: [3, 1], c: 2, unit: 'deg', x1: 240 },
+      { fn: 'tan', a: 3, b: [2, 1], unit: 'deg', x1: 180 },
+      { fn: 'cos', a: 4, b: [3, 1], c: -1, unit: 'deg', x1: 180, order: 'cfirst', given: 'facts', facts: ['amp', 'per', 'min'] },
+      { fn: 'sin', a: 4, b: [3, 1], c: -1, unit: 'deg', x1: 360, given: 'facts', facts: ['per', 'max', 'min'] },
+    ],
+    medium: [
+      { fn: 'cos', a: -3, b: [1, 1], c: 2, unit: 'rad', x1: 360 },
+      { fn: 'sin', a: -3, b: [2, 1], c: 3, unit: 'rad', x1: 360, given: 'tp2' },
+      { fn: 'cos', a: -2, b: [1, 2], c: 3, unit: 'rad', x1: 720, given: 'adj3' },
+      { fn: 'sin', a: -2, b: [3, 1], c: 1, unit: 'deg', x1: 240 },
+      { fn: 'sin', a: -3, b: [1, 2], c: -1, unit: 'rad', x1: 720 },
+      { fn: 'cos', a: -2, b: [3, 1], c: 3, unit: 'rad', x1: 240 },
+      { fn: 'tan', a: -2, b: [3, 1], unit: 'deg', x1: 120, tpt: 3 },
+      { fn: 'sin', a: 4, b: [3, 1], c: 2, unit: 'rad', x1: 180, given: 'facts', facts: ['per', 'max', 'min'] },
+      { fn: 'cos', a: -3, b: [1, 2], c: -4, unit: 'rad', x1: 1080, given: 'facts', facts: ['amp', 'per', 'min'] },
+      { fn: 'sin', a: 5, b: [2, 1], c: 2, unit: 'rad', x1: 450, given: 'max2', gtype: 'max', gi: 1 },
+      { fn: 'cos', a: 5, b: [1, 3], c: -1, unit: 'rad', x1: 1080 },
+    ],
+    hard: [
+      { fn: 'sin', a: -2, b: [2, 1], c: 4, unit: 'rad', x1: 360, line: { r: 1, k: 3 }, form: 'move' },
+      { fn: 'cos', a: -2, b: [1, 2], c: 3, unit: 'rad', x1: 720, given: 'adj3' },
+      { fn: 'sin', a: -3, b: [1, 2], c: 1, unit: 'rad', x1: 1080, given: 'period' },
+      { fn: 'sin', a: -6, b: [2, 1], c: 3, unit: 'rad', x0: -180, x1: 180, order: 'cfirst', given: 'facts', facts: ['amp', 'per', 'max'] },
+      { fn: 'cos', a: 3, b: [2, 1], c: 1, unit: 'deg', x1: 360, g: { fn: 'sin', a: 1, b: [1, 2], c: 0 }, gform: 'zero' },
+      { fn: 'sin', a: 3, b: [1, 1], c: 1, unit: 'deg', x1: 360, g: { fn: 'cos', a: 2, b: [1, 2], c: 0 }, gform: 'split' },
+      { fn: 'cos', a: 3, b: [1, 1], c: 1, unit: 'rad', x1: 360, g: { fn: 'sin', a: 2, b: [1, 2], c: 0 }, gform: 'zero' },
+      { fn: 'cos', a: 2, b: [2, 1], c: -1, unit: 'rad', x1: 360, g: { fn: 'sin', a: -2, b: [1, 1], c: 0 }, gform: 'split' },
+      { fn: 'sin', a: -4, b: [2, 1], c: 1, unit: 'deg', x1: 360, order: 'cfirst', g: { fn: 'cos', a: 3, b: [1, 1], c: 0 }, gform: 'split' },
+      { fn: 'cos', a: -3, b: [2, 1], c: 2, unit: 'rad', x1: 360, g: { fn: 'sin', a: 4, b: [1, 1], c: 1 }, eq: `4 sin ${X} ${MINUS} <i>a</i> cos <i>bx</i> ${MINUS} <i>c</i> + 1 = 0` },
+      { fn: 'sin', a: -3, b: [2, 1], c: 4, unit: 'rad', x1: 180, line: { r: -2, k: 3 }, form: 'mul' },
+      { fn: 'cos', a: 4, b: [2, 1], c: 0, unit: 'rad', x1: 360, line: { r: -4, k: 0 }, eq: `π cos 2${X} + ${X} = 0` },
+      { fn: 'sin', a: 3, b: [2, 1], c: 1, unit: 'deg', x1: 360, line: { r: 0, k: 2.5 } },
+      { fn: 'sin', a: -3, b: [2, 1], c: 0, unit: 'rad', x1: 360, line: { r: -1, k: 1 }, form: 'sub' },
+      { fn: 'cos', a: -3, b: [1, 1], c: 2, unit: 'deg', x1: 360, line: { r: 1, k: 1 }, form: 'move' },
+      { fn: 'tan', a: 2, b: [1, 1], unit: 'rad', x1: 360, line: { r: 1, k: -1 }, form: 'mul' },
+    ],
+  },
+};
+
+function rnd(seed) { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+function genSpec(part, level, seed, fam) {
+  const R = rnd(seed * 2654435761), pick = a => a[Math.floor(R() * a.length)], int = (lo, hi) => lo + Math.floor(R() * (hi - lo + 1));
+  for (let tries = 0; tries < 400; tries++) {
+    const fn = fam === 'tan' ? 'tan' : fam === 'sc' ? pick(['sin', 'cos']) : (R() < 0.22 ? 'tan' : pick(['sin', 'cos']));
+    const unit = level === 'easy' ? 'deg' : (R() < 0.7 ? 'rad' : 'deg');
+    let b, a, c = 0, order = 'std';
+    if (level === 'easy') { b = pick([[1, 1], [2, 1], [3, 1]]); a = int(1, 5); c = pick([0, 1, 2, 3, -1]); }
+    else if (level === 'medium') { b = pick([[1, 1], [2, 1], [3, 1], [1, 2]]); a = int(1, 5) * (R() < 0.8 ? -1 : 1); c = int(-3, 4); order = R() < 0.5 ? 'cfirst' : 'std'; }
+    else { b = pick([[1, 2], [1, 3], [3, 2], [2, 1], [3, 1], [4, 1]]); a = -int(1, 5) * (R() < 0.85 ? 1 : -1); c = int(-4, 5); order = R() < 0.5 ? 'cfirst' : 'std'; if (R() < 0.6 && c > 0) c = -c; }
+    if (fn === 'tan') { c = 0; order = 'std'; a = Math.sign(a) * Math.min(Math.abs(a), 3); }
+    if (c === 0) order = 'std';
+    if (fn !== 'tan' && Math.abs(c) + Math.abs(a) > 9) continue;
+    const bb = b[0] / b[1], P = (fn === 'tan' ? 180 : 360) / bb;
+    const opts = [];
+    for (const m of (fn === 'tan' ? [2, 3, 4] : [1, 1.5, 2, 3])) { const x1 = P * m; if (x1 <= 1080 + EPS) opts.push(x1); }
+    for (const nice of [180, 360, 720]) { const m = nice / P; if (m >= 1 && m <= 4 && (fn !== 'tan' ? near(m * 2, Math.round(m * 2)) : m >= 2 && near(m, Math.round(m)))) opts.push(nice, nice); }
+    if (!opts.length) continue;
+    if (part === 'A' && fam === 'sc' && ((level === 'hard' && R() < 0.35) || (level === 'medium' && R() < 0.2))) { const sv = genShow(level, R, pick, int); if (sv) return sv; }
+    const spec = { fn, a, b, c, unit, x1: pick(opts), order };
+    // some intervals start below zero, e.g. −π ≤ x ≤ π (always a whole number of periods either side of 0)
+    if (fn !== 'tan' && level !== 'easy' && !(part === 'B' && level === 'hard') && R() < 0.35 && near(spec.x1 / P, Math.round(spec.x1 / P)) && spec.x1 <= 540) spec.x0 = -spec.x1;
+    const V0 = view(makeQ(spec, 'tmp', part, level));
+    if ((spec.x1 - (spec.x0 || 0)) / V0.s > 48) continue;
+    if (fn === 'tan' && part === 'B') spec.tpt = level === 'easy' ? 1 : pick([1, 3]);
+    if (part === 'B' && level === 'hard' && fn !== 'tan' && R() < 0.45) {
+      // a second trig curve instead of a straight line
+      spec.g = { fn: pick(['sin', 'cos']), a: pick([1, 2, 3, -1, -2, -3]), b: pick([[1, 2], [1, 1], [2, 1]]), c: pick([0, 0, 1, -1, 2]) };
+      if (spec.g.fn === fn && spec.g.b[0] === b[0] && spec.g.b[1] === b[1]) continue;
+      spec.gform = pick(['zero', 'split']);
+      const Q = makeQ(spec, 'tmp', part, level);
+      if (!extOK(Q)) continue;
+      const n = roots(Q).length; if (n < 1 || n > 8) continue;
+      return spec;
+    }
+    if (part === 'B' && level === 'hard') {
+      const r = pick([0, 1, -1, 2, -2, 0.5, -0.5, 1.5, -1.5, 3, -3]);
+      spec.line = { r, k: int(Math.floor(c - Math.abs(a)), Math.ceil(c + Math.abs(a))) };
+      spec.form = pick(unit === 'rad' ? ['sub', 'move', 'mul', 'mul'] : ['sub', 'move']);
+      const Q = makeQ(spec, 'tmp', part, level);
+      if (!extOK(Q)) continue;
+      const n = roots(Q).length; if (n < 1 || n > 7) continue;
+    }
+    return spec;
+  }
+  return BANK[part][level].find(sp => (sp.fn === 'tan') === (fam === 'tan')) || BANK[part][level][0];
+}
+
+// sketch questions that need rewriting first
+function genShow(level, R, pick, int) {
+  const unit = R() < 0.7 ? 'rad' : 'deg';
+  for (let t = 0; t < 100; t++) {
+    const kind = level === 'medium' ? 'negf' : pick(['sq', 'sq', 'scx', 'negf']);
+    if (kind === 'sq') {
+      const p = int(-4, 8), q = int(-4, 8), r = pick([0, 0, 0, -1, 1, 2]);
+      if (!p || !q || p === q || (p + q) % 2) continue;
+      const a = (q - p) / 2, c = (p + q) / 2 + r; if (Math.abs(a) + Math.abs(c) > 9) continue;
+      const x1 = pick([180, 360]), x0 = x1 === 180 && R() < 0.3 ? -180 : 0;
+      return { fn: 'cos', a, b: [2, 1], c, unit, x0, x1, show: 'sq', p, q, r };
+    }
+    if (kind === 'scx') { const a = pick([1, 2, 3, 4, -1, -2, -3]), c = int(-3, 3); if (Math.abs(a) + Math.abs(c) > 9) continue; return { fn: 'sin', a, b: [2, 1], c, unit, x1: pick([180, 360]), show: 'scx' }; }
+    const fn = pick(['sin', 'cos']), b = pick([[1, 1], [2, 1], [3, 1]]), a0 = int(1, 5) * (R() < 0.6 ? 1 : -1), c0 = int(-3, 4);
+    if (Math.abs(a0) + Math.abs(c0) > 9) continue;
+    const P = 360 / b[0];
+    return { fn, a: -a0, b, c: -c0, unit, x1: P * pick([1, 2].filter(m => P * m <= 720)), show: 'negf' };
+  }
+  return null;
+}
+function rwOptions(Q) {
+  const out = [{ a: Q.a, c: Q.c, ok: true }];
+  const add = (a, c, why) => { if (a !== 0 && !out.some(o => near(o.a, a) && near(o.c, c))) out.push({ a, c, ok: false, why }); };
+  if (Q.show === 'sq') {
+    add(-Q.a, Q.c, `Check the signs: sin²${X} = (1 ${MINUS} cos 2${X}) ÷ 2 and cos²${X} = (1 + cos 2${X}) ÷ 2.`);
+    add(Q.a, Q.p + Q.q + (Q.r || 0), `Each of sin²${X} and cos²${X} gives only half: the constant from them is (${fmtN(Q.p)} + ${fmtN(Q.q)}) ÷ 2.`);
+    add(2 * Q.a, Q.c, `Both sin²${X} and cos²${X} carry a ÷ 2, so the cos 2${X} coefficient is (${fmtN(Q.q)} ${MINUS} ${fmtN(Q.p)}) ÷ 2.`);
+  } else if (Q.show === 'scx') {
+    add(2 * Q.a, Q.c, `sin 2${X} = 2 sin ${X} cos ${X}, so sin ${X} cos ${X} is only half of sin 2${X}.`);
+    add(-Q.a, Q.c, `Check the sign of the coefficient.`);
+    add(Q.a / 2, Q.c, `sin 2${X} = 2 sin ${X} cos ${X}: divide the coefficient by 2, not 4.`);
+  } else {
+    add(Q.a, -Q.c, `${MINUS}f(${X}) changes the sign of every term, the constant too.`);
+    add(-Q.a, -Q.c, `That's f(${X}) itself. y = ${MINUS}f(${X}) flips every sign.`);
+    add(-Q.a, Q.c, `${MINUS}f(${X}) changes the sign of every term, the trig term too.`);
+  }
+  const o = out.slice(0, 3); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+  return o;
+}
+const optEqHTML = (Q, o) => M(`<i>y</i> = ${rhsHTML(Object.assign({}, Q, { a: o.a, A: Math.abs(o.a), c: o.c, order: 'std' }))}`);
+// second-curve extension: equation and the curve to sketch
+function curveEqHTML(Q) {
+  if (Q.eq) return M(Q.eq);
+  const G = Q.g, tF = trigHTML(Q), tG = trigHTML(G), K = Q.c - G.c;
+  if (Q.gform === 'split') return M(`${coefHTML(Q.a)}${tF}${Kstr(K)} = ${coefHTML(G.a)}${tG}`);
+  return M(`${coefHTML(Q.a)}${tF} ${G.a > 0 ? MINUS : '+'} ${Math.abs(G.a) === 1 ? '' : Math.abs(G.a)}${tG}${Kstr(K)} = 0`);
+}
+function curveOptions(Q) {
+  const G = Q.g, out = [{ a: G.a, c: G.c, ok: true }];
+  const add = (a, c, why) => { if (a !== 0 && !out.some(o => near(o.a, a) && near(o.c, c))) out.push({ a, c, ok: false, why }); };
+  add(-G.a, G.c, `Check the sign of the ${G.fn} term when you move it to the other side.`);
+  if (Q.c !== 0) add(G.a, G.c + Q.c, `Make one side exactly the curve ${eqHTML(Q)}, constant included. Whatever is left on the other side is the second curve.`);
+  if (G.c !== 0) add(G.a, 0, `Don't drop the constant: rearrange so one side is exactly ${eqHTML(Q)}.`);
+  add(G.a, G.c - 1, `Make one side exactly the curve ${eqHTML(Q)}. Whatever is left on the other side is the second curve.`);
+  const o = out.slice(0, 3); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+  return o;
+}
+
+// "given points" questions: the graph isn't drawn; the question gives turning points / points one period apart
+function genGiven(level, seed) {
+  const R = rnd(seed * 40503 + 7), pick = a => a[Math.floor(R() * a.length)], int = (lo, hi) => lo + Math.floor(R() * (hi - lo + 1));
+  for (let t = 0; t < 400; t++) {
+    const fn = pick(['sin', 'cos']), unit = level === 'easy' ? 'deg' : (R() < 0.75 ? 'rad' : 'deg');
+    let b, a, c;
+    if (level === 'easy') { b = pick([[1, 1], [2, 1], [3, 1]]); a = int(1, 5); c = int(0, 3); }
+    else if (level === 'medium') { b = pick([[1, 1], [2, 1], [3, 1], [1, 2]]); a = int(1, 5) * (R() < 0.65 ? -1 : 1); c = int(-3, 4); }
+    else { b = pick([[1, 2], [1, 3], [3, 2], [2, 1], [3, 1], [4, 1]]); a = -int(1, 5) * (R() < 0.8 ? 1 : -1); c = int(-4, 5); }
+    if (Math.abs(a) + Math.abs(c) > 9) continue;
+    const P = 360 / (b[0] / b[1]), m = pick([1, 1.5, 2, 2, 3]), x1 = P * m;
+    if (x1 > 1080 + EPS) continue;
+    const spec = { fn, a, b, c, unit, x1, order: 'std', given: pick(['tp2', 'adj3', 'period', 'period', 'facts', 'facts', 'max2']) };
+    if (spec.given === 'facts') { spec.facts = pick([['amp', 'per', 'min'], ['amp', 'per', 'max'], ['per', 'max', 'min']]); if (c !== 0 && R() < 0.35) spec.order = 'cfirst'; }
+    if (spec.given === 'max2') { if (c === 0) continue; spec.gtype = pick(['max', 'min']); }
+    const Q = makeQ(spec, 'tmp', 'B', level);
+    if (!givenInfo(Q)) continue;
+    if (x1 / view(Q).s > 48) continue;
+    return spec;
+  }
+  return BANK.B.medium.find(x => x.given);
+}
+function givenInfo(Q) {
+  const tps = turningPts(Q), T = p => near(p[1], Q.c + Q.A) ? 'maximum' : 'minimum', P = p => M(ptHTML(Q, p[0], p[1]));
+  if (Q.given === 'facts') {
+    const F = Q.facts || ['amp', 'per', 'min'];
+    const parts = F.map(k => k === 'amp' ? `an amplitude of ${Q.A}` : k === 'per' ? `a period of ${M(xHTML(Q, Q.P))}` : k === 'max' ? `a maximum value of ${fmtN(Q.c + Q.A)}` : `a minimum value of ${fmtN(Q.c - Q.A)}`);
+    return { pts: [], html: `has ${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` };
+  }
+  if (Q.given === 'max2') {
+    const want = Q.gtype === 'min' ? Q.c - Q.A : Q.c + Q.A, word = Q.gtype === 'min' ? 'minimum' : 'maximum';
+    const ps = tps.filter(p => near(p[1], want)).slice(Q.gi || 0); if (ps.length < 2) return null;
+    return { pts: ps.slice(0, 2), html: `has one ${word} point at ${P(ps[0])} and the next ${word} point after this at ${P(ps[1])}` };
+  }
+  if (Q.given === 'tp2') { if (tps.length < 2) return null; const [A, B] = tps; return { pts: [A, B], html: `has a turning point at ${P(A)} and the next turning point after this at ${P(B)}` }; }
+  if (Q.given === 'adj3') { if (tps.length < 3) return null; const [A, B, C] = tps; return { pts: [A, B, C], html: `has adjacent ${T(A)} points at ${P(A)} and ${P(C)}. It also has a ${T(B)} point at ${P(B)}` }; }
+  const y0 = Math.round(f(Q, 0) * 1e6) / 1e6, A = [0, y0], C = [Q.P, y0];
+  if (Q.P > Q.x1 + EPS) return null;
+  if (Q.fn === 'sin') { const B = tps[0]; return { pts: [A, B, C], html: `passes through ${P(A)} and, one period later, through ${P(C)}. Its first turning point after ${P(A)} is ${P(B)}` }; }
+  const isMax = near(y0, Q.c + Q.A);
+  return { pts: [A, C], html: `has a ${T(A)} point at ${P(A)} and the next ${T(A)} point, one period later, at ${P(C)}. Its ${isMax ? 'minimum' : 'maximum'} value is ${fmtN(isMax ? Q.c - Q.A : Q.c + Q.A)}` };
+}
+
+/* ============ view (scales, snap step) ============ */
+function chooseStep(q, span) {
+  const list = [90, 60, 45, 30, 15, 10, 5, 22.5, 7.5, 11.25, 3.75, 1.875];
+  let best = null;
+  for (const s of list) {
+    if (!near(q / s, Math.round(q / s), 1e-9) || !near(span / s, Math.round(span / s), 1e-9)) continue;
+    const n = span / s; if (n >= 10 && n <= 40) return s;
+    if (!best || Math.abs(n - 24) < Math.abs(best.n - 24)) best = { s, n };
+  }
+  return best ? best.s : q;
+}
+function view(Q) {
+  const span = Q.x1 - Q.x0;
+  let lo, hi;
+  if (Q.fn === 'tan') { hi = Math.max(4, Math.ceil(Q.A * 2.6)); lo = -hi; }
+  else { lo = Math.min(Q.c - Q.A, 0) - 1; hi = Math.max(Q.c + Q.A, 0) + (Q.part === 'B' ? 2 : 1); }
+  if (Q.line) {
+    const ya = lineY(Q, Q.x0), yb = lineY(Q, Q.x1);
+    lo = Math.max(Math.min(lo, Math.floor(Math.min(ya, yb)) - 1), lo - 5);
+    hi = Math.min(Math.max(hi, Math.ceil(Math.max(ya, yb)) + 1), hi + 5);
+  }
+  if (Q.g) { lo = Math.min(lo, Q.g.c - Q.g.A - 1); hi = Math.max(hi, Q.g.c + Q.g.A + 1); }
+  const s = chooseStep(Q.P / 4, span);
+  const ys = hi - lo > 16 ? 2 : 1;
+  return { lo, hi, s, ys, span };
+}
+
+/* ============ state ============ */
+const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const SOLVED = LS.get('tgl-solved', {});
+const S = { fam: LS.get('tgl-fam', 'sc'), part: LS.get('tgl-part', 'A'), level: LS.get('tgl-level', 'easy'), last: [], Q: null, st: null, V: null };
+if (!['sc', 'tan'].includes(S.fam)) S.fam = 'sc';
+if (!['A', 'B'].includes(S.part)) S.part = 'A';
+if (!['easy', 'medium', 'hard'].includes(S.level)) S.level = 'easy';
+let anim = false;
+
+// every question is random: sometimes a textbook / exam question from the bank, otherwise a generated one
+function newQuestion() {
+  let sp, key;
+  const useGiven = S.fam === 'sc' && S.part === 'B' && Math.random() < 0.4;
+  const bank = BANK[S.part][S.level].filter(x => (x.fn === 'tan') === (S.fam === 'tan') && !!x.given === useGiven);
+  for (let t = 0; t < 30; t++) {
+    const seed = (Date.now() ^ Math.floor(Math.random() * 4294967295)) >>> 0;
+    sp = bank.length && Math.random() < 0.35 ? bank[Math.floor(Math.random() * bank.length)] : useGiven ? genGiven(S.level, seed) : genSpec(S.part, S.level, seed, S.fam);
+    key = JSON.stringify(sp);
+    if (!S.last.includes(key)) break;
+  }
+  S.last.push(key); if (S.last.length > 6) S.last.shift();
+  S.Q = makeQ(sp, `${S.fam}-${S.part}-${S.level}`, S.part, S.level); S.V = view(S.Q);
+  S.st = newState(S.Q);
+  renderAll();
+}
+function stepsFor(Q) {
+  if (Q.given === 'facts') return ['axis', 'mm', 'ba', 'bb', 'gdone'];
+  if (Q.given) return ['gpts', 'axis', 'mm', 'ba', 'bb', 'gdone'];
+  if (Q.part === 'A') { const st = Q.fn === 'tan' ? ['asym', 'tpts', 'curve'] : (Q.fn === 'sin' ? ['axis', 'mm', 'pts', 'dir', 'curve'] : ['axis', 'mm', 'pts', 'curve']); return Q.show ? ['rw'].concat(st) : st; }
+  const base = Q.fn === 'tan' ? ['tb', 'ta'] : ['bc', 'ba', 'bb'];
+  if (Q.g) return base.concat(['bcurve', 'bcount', 'bdone']);
+  return Q.line ? base.concat(['bline', 'bdraw', 'bcount', 'bdone']) : base.concat(['bdone']);
+}
+const STEP_NAME = { rw: 'Rewrite', bcurve: 'Which curve', gpts: 'Plot points', gdone: 'Done', axis: 'Central axis', mm: 'Max & min', pts: 'Points', dir: 'Direction', curve: 'Curve', asym: 'Asymptotes', tpts: 'Points',
+  bc: 'c', ba: 'a', bb: 'b', tb: 'b', ta: 'a', bline: 'Which line', bdraw: 'Draw line', bcount: 'Solutions', bdone: 'Done' };
+function newState(Q) {
+  return { steps: stepsFor(Q), i: 0, axisY: null, maxY: null, minY: null, pts: [], marks: [], dir: null, asym: [], fb: null, tries: 0,
+    log: [], ov: {}, vals: {}, active: null, fieldMarks: {}, choiceMarks: {}, lpts: [], lmarks: [], count: null, done: false, shown: false, opts: Q.show ? rwOptions(Q) : null };
+}
+const cur = () => S.st.steps[S.st.i];
+
+/* ============ SVG rendering ============ */
+const svg = $('#g');
+let W = 600, H = 400, ML = 46, MR = 54, MT = 16, MB = 30;
+const px = x => ML + (x - (S.Q.x0 - S.V.padX)) / (S.V.span + 2 * S.V.padX) * (W - ML - MR);
+const py = y => MT + (S.V.hi - y) / (S.V.hi - S.V.lo) * (H - MT - MB);
+const dx = p => (S.Q.x0 - S.V.padX) + (p - ML) / (W - ML - MR) * (S.V.span + 2 * S.V.padX);
+const dy = p => S.V.hi - (p - MT) / (H - MT - MB) * (S.V.hi - S.V.lo);
+
+function sizeSVG() {
+  W = Math.max(280, Math.round(svg.parentElement.clientWidth));
+  const ideal = W < 520 ? W * 0.86 : W * 0.6;
+  H = Math.round(Math.min(Math.max(ideal, 280), 560));
+  ML = W < 420 ? 38 : 46;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H);
+  S.V.padX = S.V.span * 0.025;
+}
+function curvePath(Q, xa, xb, clip = true) {
+  const N = Math.max(80, Math.round(600 * (xb - xa) / S.V.span)); let d = '', pen = false, prevX = null;
+  const ymax = S.V.hi + 2, ymin = S.V.lo - 2;
+  for (let i = 0; i <= N; i++) {
+    const x = xa + (xb - xa) * i / N; let y = f(Q, x);
+    if (prevX !== null && asymBetween(Q, prevX, x)) pen = false;
+    prevX = x;
+    if (!isFinite(y) || y > ymax + 50 || y < ymin - 50) { pen = false; continue; }
+    y = Math.max(ymin, Math.min(ymax, y));
+    d += (pen ? 'L' : 'M') + px(x).toFixed(1) + ' ' + py(y).toFixed(1); pen = true;
+  }
+  return d;
+}
+function labelStep(Q) {
+  const maxL = W < 420 ? 5 : W < 700 ? 8 : 12, s = S.V.s;
+  for (let k = 1; k < 200; k++) { const L = s * k, n = S.V.span / L; if (n <= maxL + EPS && near(n, Math.round(n), 1e-9)) return L; }
+  return S.V.span;
+}
+function render() {
+  const Q = S.Q, V = S.V, st = S.st, step = cur();
+  sizeSVG();
+  const out = [];
+  const xL = px(Q.x0 - V.padX), xR = px(Q.x1 + V.padX), yT = py(V.hi), yB = py(V.lo);
+  const sketch = Q.part === 'A' || step === 'bdraw' || !!Q.given;
+  out.push(`<defs><clipPath id="clp"><rect x="0" y="${yT - 2}" width="${W}" height="${yB - yT + 4}"/></clipPath></defs>`);
+  // grid
+  if (sketch) {
+    for (let x = Q.x0; x <= Q.x1 + EPS; x += V.s) out.push(`<line class="gl" x1="${px(x)}" x2="${px(x)}" y1="${yT}" y2="${yB}"/>`);
+    for (let y = Math.ceil(V.lo); y <= V.hi; y++) out.push(`<line class="gl${y % V.ys === 0 ? ' maj' : ''}" x1="${xL}" x2="${xR}" y1="${py(y)}" y2="${py(y)}"/>`);
+  }
+  // axes
+  const y0 = py(0), x0 = px(0);
+  out.push(`<line class="ax" x1="${xL}" x2="${xR + 4}" y1="${y0}" y2="${y0}"/><path d="M${xR + 6} ${y0} l-8 -4 v8z" fill="currentColor" style="color:var(--ink)"/>`);
+  out.push(`<line class="ax" x1="${x0}" x2="${x0}" y1="${yB}" y2="${yT - 6}"/><path d="M${x0} ${yT - 8} l-4 8 h8z" fill="currentColor" style="color:var(--ink)"/>`);
+  out.push(`<text class="tk b" x="${xR - 2}" y="${y0 - 8}" text-anchor="end" font-style="italic">x</text><text class="tk b" x="${x0 + 8}" y="${yT + 4}" font-style="italic">y</text>`);
+  out.push(`<text class="tk" x="${x0 - 6}" y="${y0 + 15}" text-anchor="end" font-style="italic">O</text>`);
+  // ticks
+  if (sketch) {
+    const L = labelStep(Q);
+    for (let x = Q.x0 + V.s; x <= Q.x1 + EPS; x += V.s) {
+      const isL = near((x - Q.x0) / L, Math.round((x - Q.x0) / L), 1e-7);
+      out.push(`<line class="ax" x1="${px(x)}" x2="${px(x)}" y1="${y0 - (isL ? 4 : 2)}" y2="${y0 + (isL ? 4 : 2)}" style="stroke-width:1"/>`);
+      if (isL && !near(x, 0)) out.push(`<text class="tk" x="${px(x)}" y="${Math.min(y0 + 17, yB + 14)}" text-anchor="middle">${xTxt(Q, x)}</text>`);
+    }
+    for (let y = Math.ceil(V.lo); y <= V.hi; y++) if (y !== 0 && y % V.ys === 0) out.push(`<text class="tk" x="${x0 - 7}" y="${py(y) + 4}" text-anchor="end">${fmtN(y)}</text>`);
+  } else {
+    out.push(...readLabels(Q));
+  }
+  out.push('<g clip-path="url(#clp)">');
+  // Part A layers (also used by the 'given points' questions)
+  if (Q.part === 'A' || Q.given) {
+    if (st.axisY !== null) out.push(hline(st.axisY, 'axl', 'y = ' + fmtN(st.axisY)));
+    if (st.maxY !== null) out.push(hline(st.maxY, 'mml', 'max ' + fmtN(st.maxY)));
+    if (st.minY !== null) out.push(hline(st.minY, 'mml', 'min ' + fmtN(st.minY)));
+    st.asym.forEach(x => out.push(`<line class="asl" x1="${px(x)}" x2="${px(x)}" y1="${yT}" y2="${yB}"/>`));
+    if (step === 'curve' || step === 'gdone' || st.done) out.push(...curveLayers(Q));
+    st.pts.forEach((p, i) => out.push(dot(p[0], p[1], st.marks[i] === true ? 'ok' : st.marks[i] === false ? 'bad' : '')));
+    if (st.done) out.push(...keyPoints(Q));
+  } else {
+    out.push(...partBLayers(Q));
+  }
+  if (st.preview) {
+    const p = st.preview;
+    if (p.kind === 'h') out.push(`<line class="prev" x1="${xL}" x2="${xR}" y1="${py(p.y)}" y2="${py(p.y)}"/>`);
+    if (p.kind === 'v') out.push(`<line class="prev" x1="${px(p.x)}" x2="${px(p.x)}" y1="${yT}" y2="${yB}"/>`);
+    if (p.kind === 'p') out.push(`<line class="prev" x1="${px(p.x)}" x2="${px(p.x)}" y1="${yT}" y2="${yB}"/><line class="prev" x1="${xL}" x2="${xR}" y1="${py(p.y)}" y2="${py(p.y)}"/><circle class="ring" cx="${px(p.x)}" cy="${py(p.y)}" r="16"/>`);
+  }
+  out.push('</g>');
+  svg.innerHTML = out.join('');
+  svg.classList.toggle('live', isLive());
+}
+function hline(y, cls, lab) {
+  const xL = px(S.Q.x0 - S.V.padX), xR = px(S.Q.x1 + S.V.padX);
+  return `<line class="${cls}" x1="${xL}" x2="${xR}" y1="${py(y)}" y2="${py(y)}"/><text class="ytag" x="${xR + 4}" y="${py(y) + 4}" text-anchor="start" style="fill:var(${cls === 'axl' ? '--axisc' : '--mmc'})">${lab}</text>`;
+}
+const dot = (x, y, cls, r = 7) => `<circle class="pp ${cls}" cx="${px(x)}" cy="${py(y)}" r="${r}"/>`;
+function curveLayers(Q) {
+  const st = S.st, out = [];
+  if (Q.fn === 'tan') {
+    const m = st.branch ?? Q.P, a = m - Q.P / 2, b = m + Q.P / 2;
+    out.push(`<path class="cv${anim ? ' anim' : ''}" pathLength="1" d="${curvePath(Q, Math.max(Q.x0, a + 1e-6), Math.min(Q.x1, b - 1e-6))}"/>`);
+    out.push(`<path class="cv${anim ? ' anim2' : ''}" pathLength="1" d="${curvePath(Q, Q.x0, Q.x1)}"/>`);
+  } else {
+    const a = st.s0 ?? Q.x0;
+    out.push(`<path class="cv${anim ? ' anim' : ''}" pathLength="1" d="${curvePath(Q, a, a + Q.P)}"/>`);
+    out.push(`<path class="cv${anim ? ' anim2' : ''}" pathLength="1" d="${curvePath(Q, Q.x0, Q.x1)}"/>`);
+  }
+  return out;
+}
+function turningPts(Q) {
+  const pts = [];
+  if (Q.fn === 'tan') return pts;
+  const off = Q.fn === 'sin' ? 90 : 0;
+  for (let k = Math.ceil((Q.b * Q.x0 - off) / 180 - 1e-9), n = 0; n < 60; k++, n++) { const x = (off + 180 * k) / Q.b; if (x > Q.x1 + EPS) break; if (x >= Q.x0 - EPS) pts.push([x, f(Q, x)]); }
+  return pts.map(p => [p[0], Math.round(p[1] * 1000) / 1000]);
+}
+function keyPoints(Q) {
+  const out = [];
+  if (Q.fn === 'tan') return out;
+  turningPts(Q).forEach(([x, y]) => {
+    const isMax = near(y, Q.c + Q.A);
+    out.push(dot(x, y, 'key', 5));
+    if (W > 520) out.push(`<text class="lab" x="${px(x)}" y="${py(y) + (isMax ? -10 : 20)}" text-anchor="middle" style="font-size:12px">${ptTxt(Q, x, y)}</text>`);
+  });
+  return out;
+}
+
+/* ---- Part B drawing: an exam-style diagram with labelled key points ---- */
+function readLabels(Q) {
+  const out = [], y0 = py(0), x0 = px(0), V = S.V;
+  // end of interval and labelled key x positions
+  const xs = new Set([Q.x1]); if (Q.x0 !== 0) xs.add(Q.x0);
+  const ys = new Set();
+  if (Q.fn === 'tan') {
+    tanAsyms(Q).forEach(x => xs.add(x));
+    const tp = tanPoint(Q); xs.add(tp[0]);
+  } else {
+    labelledTPs(Q).forEach(p => { ys.add(p[1]); });
+  }
+  xs.forEach(x => { out.push(`<line class="ax" x1="${px(x)}" x2="${px(x)}" y1="${y0 - 4}" y2="${y0 + 4}" style="stroke-width:1"/><text class="tk" x="${px(x)}" y="${Math.min(y0 + 17, py(V.lo) + 14)}" text-anchor="middle">${xTxt(Q, x)}</text>`); });
+  ys.forEach(y => { if (y !== 0) out.push(`<line class="ax" x1="${x0 - 4}" x2="${x0 + 4}" y1="${py(y)}" y2="${py(y)}" style="stroke-width:1"/><text class="tk" x="${x0 - 7}" y="${py(y) + 4}" text-anchor="end">${fmtN(y)}</text>`); });
+  return out;
+}
+function labelledTPs(Q) {
+  const tps = turningPts(Q);
+  const mx = tps.find(p => near(p[1], Q.c + Q.A)), mn = tps.find(p => near(p[1], Q.c - Q.A));
+  return [mx, mn].filter(Boolean).sort((a, b) => a[0] - b[0]);
+}
+function tanAsyms(Q) { const out = []; for (let k = 0; k < 60; k++) { const x = (90 + 180 * k) / Q.b; if (x >= Q.x1 - EPS) break; if (x > Q.x0) out.push(x); } return out; }
+function tanPoint(Q) { const x = (Q.tpt || 1) * Q.P / 4; return [x, Math.round(f(Q, x) * 1000) / 1000]; }
+function partBLayers(Q) {
+  const st = S.st, out = [], ov = st.ov, xL = px(Q.x0 - S.V.padX), xR = px(Q.x1 + S.V.padX);
+  if (Q.fn === 'tan') tanAsyms(Q).forEach(x => out.push(`<line class="asl" x1="${px(x)}" x2="${px(x)}" y1="${py(S.V.hi)}" y2="${py(S.V.lo)}"/>`));
+  if (ov.axis) out.push(hline(Q.c, 'axl', 'y = ' + fmtN(Q.c)));
+  if (ov.mm) { out.push(hline(Q.c + Q.A, 'mml', 'max ' + fmtN(Q.c + Q.A)), hline(Q.c - Q.A, 'mml', 'min ' + fmtN(Q.c - Q.A))); }
+  out.push(`<path class="cv" d="${curvePath(Q, Q.x0, Q.x1)}"/>`);
+  if (ov.per) {
+    const ya = Q.fn === 'tan' ? S.V.hi - 0.6 : S.V.hi - 0.45, a = Q.fn === 'tan' ? tanAsyms(Q)[0] : Q.x0, b = a + Q.P;
+    if (b <= Q.x1 + EPS) out.push(`<path class="per" d="M${px(a)} ${py(ya) + 6} v-6 H${px(b)} v6"/><text class="perl" x="${(px(a) + px(b)) / 2}" y="${py(ya) - 5}" text-anchor="middle">period ${xTxt(Q, Q.P)}</text>`);
+  }
+  if (Q.fn === 'tan') { const [x, y] = tanPoint(Q); out.push(dot(x, y, 'key', 5), `<text class="lab" x="${px(x) + 8}" y="${py(y) + (y > 0 ? -8 : 18)}">${ptTxt(Q, x, y)}</text>`); }
+  else labelledTPs(Q).forEach(([x, y]) => { const isMax = near(y, Q.c + Q.A); out.push(dot(x, y, 'key', 5), `<text class="lab" x="${Math.min(Math.max(px(x), 50), W - 50)}" y="${py(y) + (isMax ? -10 : 20)}" text-anchor="middle">${ptTxt(Q, x, y)}</text>`); });
+  if (ov.method && Q.fn !== 'tan') { periodPts(Q, 0).forEach(p => out.push(dot(p[0], p[1], 'ok', 6))); }
+  if (st.lpts.length === 2 && !near(st.lpts[0][0], st.lpts[1][0])) {
+    const [[xa, ya], [xb, yb]] = st.lpts, m = (yb - ya) / (xb - xa), yAt = x => ya + m * (x - xa);
+    out.push(`<line class="ln" x1="${xL}" x2="${xR}" y1="${py(yAt(Q.x0 - S.V.padX))}" y2="${py(yAt(Q.x1 + S.V.padX))}"/>`);
+  }
+  if (ov.line && !(st.lpts.length === 2)) { const L = Q.line; out.push(`<line class="ln" x1="${xL}" x2="${xR}" y1="${py(lineY(Q, Q.x0 - S.V.padX))}" y2="${py(lineY(Q, Q.x1 + S.V.padX))}"/>`); }
+  st.lpts.forEach((p, i) => out.push(dot(p[0], p[1], st.lmarks[i] === true ? 'ok' : st.lmarks[i] === false ? 'bad' : '')));
+  if (ov.g) out.push(`<path class="cv cv2" d="${curvePath(Q.g, Q.x0, Q.x1)}"/>`);
+  if (ov.roots) roots(Q).forEach(x => out.push(`<circle class="root" cx="${px(x)}" cy="${py(gY(Q, x))}" r="7"/>`));
+  return out;
+}
+
+/* ============ pointer input ============ */
+let drag = null;
+const readout = $('#readout');
+function isLive() { const s = cur(); return ['axis', 'mm', 'pts', 'gpts', 'asym', 'tpts', 'bdraw'].includes(s) && !S.st.done; }
+function evPt(e) {
+  const r = svg.getBoundingClientRect(), sx = (e.clientX - r.left) * W / r.width, sy = (e.clientY - r.top) * H / r.height;
+  const Q = S.Q, V = S.V;
+  let x = dx(sx), y = dy(sy);
+  const ystep = cur() === 'bdraw' ? 0.5 : 1;
+  x = Math.round((x - Q.x0) / V.s) * V.s + Q.x0; x = Math.max(Q.x0, Math.min(Q.x1, x));
+  y = Math.round(y / ystep) * ystep; y = Math.max(Math.ceil(V.lo), Math.min(Math.floor(V.hi), y));
+  return { sx, sy, x, y };
+}
+function showReadout(t) { readout.textContent = t; readout.classList.add('on'); }
+function hideReadout() { readout.classList.remove('on'); }
+svg.addEventListener('pointerdown', e => {
+  if (!isLive()) return;
+  e.preventDefault(); try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+  const p = evPt(e), st = S.st, s = cur();
+  drag = { id: e.pointerId, idx: null, existing: false, moved: false, start: [p.x, p.y] };
+  if (s === 'pts' || s === 'gpts' || s === 'tpts' || s === 'bdraw') {
+    // tap an existing point to remove it (drag it to move it); tap anywhere else to add a point
+    const arr = s === 'bdraw' ? st.lpts : st.pts;
+    let hit = arr.findIndex(q => near(q[0], p.x) && near(q[1], p.y));
+    if (hit >= 0) { drag.idx = hit; drag.existing = true; drag.start = arr[hit].slice(); }
+    else { if (s === 'bdraw' && arr.length >= 2) arr.shift(); arr.push([p.x, p.y]); drag.idx = arr.length - 1; }
+    if (s === 'bdraw') st.lmarks = []; else st.marks = [];
+  }
+  pointerAt(p);
+});
+svg.addEventListener('pointermove', e => {
+  if (!isLive()) return;
+  const p = evPt(e);
+  if (drag && drag.id === e.pointerId) pointerAt(p);
+  else if (e.pointerType === 'mouse') { S.st.preview = previewFor(p); showReadout(readText(p)); render(); }
+});
+svg.addEventListener('pointerleave', e => { if (!drag) { S.st.preview = null; hideReadout(); render(); } });
+function endDrag(e) {
+  if (!drag || drag.id !== e.pointerId) return;
+  const p = evPt(e), s = cur(), st = S.st;
+  if (s === 'asym') { const i = st.asym.findIndex(x => near(x, p.x)); if (i >= 0) st.asym.splice(i, 1); else st.asym.push(p.x); st.asym.sort((a, b) => a - b); st.marks = []; }
+  if ((s === 'pts' || s === 'gpts' || s === 'tpts' || s === 'bdraw') && drag.existing && !drag.moved) { (s === 'bdraw' ? st.lpts : st.pts).splice(drag.idx, 1); }
+  drag = null; st.preview = null; hideReadout(); clearFb(); render(); renderPanel();
+}
+svg.addEventListener('pointerup', endDrag);
+svg.addEventListener('pointercancel', endDrag);
+function previewFor(p) { const s = cur(); return s === 'axis' || s === 'mm' ? { kind: 'h', y: p.y } : s === 'asym' ? { kind: 'v', x: p.x } : { kind: 'p', x: p.x, y: p.y }; }
+function readText(p) { const s = cur(); return s === 'axis' || s === 'mm' ? `y = ${fmtN(p.y)}` : s === 'asym' ? `x = ${xTxt(S.Q, p.x)}` : ptTxt(S.Q, p.x, p.y); }
+function pointerAt(p) {
+  const st = S.st, s = cur();
+  if (s === 'axis') st.axisY = p.y;
+  else if (s === 'mm') { if (p.y > st.axisY) st.maxY = p.y; else if (p.y < st.axisY) st.minY = p.y; }
+  else if ((s === 'pts' || s === 'gpts' || s === 'tpts' || s === 'bdraw') && drag.idx !== null) {
+    const arr = s === 'bdraw' ? st.lpts : st.pts;
+    if (drag.existing && !drag.moved && !(near(p.x, drag.start[0]) && near(p.y, drag.start[1]))) drag.moved = true;
+    const taken = arr.some((q, i) => i !== drag.idx && near(q[0], p.x) && near(q[1], p.y));
+    if ((!drag.existing || drag.moved) && !taken) arr[drag.idx] = [p.x, p.y];
+  }
+  st.preview = previewFor(p);
+  showReadout(readText(p));
+  render();
+}
+
+/* ============ checking: Part A ============ */
+function periodPts(Q, k) {
+  const s = Q.x0 + k * Q.P; let yS, yM;
+  if (Q.fn === 'sin') yS = yM = Q.c; else { yS = Q.a > 0 ? Q.c + Q.A : Q.c - Q.A; yM = Q.a > 0 ? Q.c - Q.A : Q.c + Q.A; }
+  return [[s, yS], [s + Q.P / 2, yM], [s + Q.P, yS]];
+}
+const samePt = (p, q) => near(p[0], q[0]) && near(p[1], q[1]);
+const bStr = Q => { const [p, q] = Q.bf; return q === 1 ? '' + p : p + '/' + q; };
+const perCalc = Q => Q.unit === 'deg' ? `${Q.fn === 'tan' ? '180°' : '360°'} ÷ ${bStr(Q)} = ${xTxt(Q, Q.P)}` : `${Q.fn === 'tan' ? 'π' : '2π'} ÷ ${bStr(Q)} = ${xTxt(Q, Q.P)}`;
+function checkAxis() {
+  const Q = S.Q, y = S.st.axisY;
+  if (y === null) return fail('Tap or drag on the grid to place the central axis first.');
+  if (Q.given && !near(y, Q.c)) {
+    const tv = turningPts(Q).map(p => p[1]);
+    if (tv.some(v => near(v, y))) return fail(`That's the y-value of a turning point, so it's the max or min line. The central axis is halfway between: c = (max + min) ÷ 2.`);
+    return fail(`The central axis is halfway between the maximum and minimum values: c = (max + min) ÷ 2. Use your plotted points${Q.given === 'period' && Q.fn === 'sin' ? ' (a sine curve starts its period on the central axis)' : ''}.`);
+  }
+  if (near(y, Q.c)) return pass(`Central axis ${M('<i>y</i> = ' + fmtN(Q.c))}${Q.c === 0 ? ' (the x-axis, because c = 0)' : ''}`, 'Right: c = ' + fmtN(Q.c) + ', so the graph swings around y = ' + fmtN(Q.c) + '.');
+  if (near(y, -Q.c)) return fail(`Check the sign. In ${eqHTML(Q)} the constant term is ${fmtN(Q.c)}.`);
+  if (near(y, Q.A) || near(y, Q.a)) return fail(`That's the size of a (the amplitude). The central axis is y = c, the number added on at the end (or front).`);
+  if (near(y, Q.c + Q.A) || near(y, Q.c - Q.A)) return fail(`That's where the max or min will go. The central axis sits in the middle: y = c.`);
+  if (near(y, 0)) return fail(`The x-axis is only the central axis when c = 0. Look for the constant term in ${eqHTML(Q)}.`);
+  return fail(`Not quite. Compare with ${genHTML(Q)}: which number is c?`);
+}
+function checkMM() {
+  const Q = S.Q, st = S.st;
+  if (st.maxY === null || st.minY === null) return fail('Place both lines: tap above the central axis for the maximum and below it for the minimum.');
+  const okMax = near(st.maxY, Q.c + Q.A), okMin = near(st.minY, Q.c - Q.A);
+  if (okMax && okMin) return pass(`Amplitude |${fmtN(Q.a)}| = ${Q.A}: max ${M('<i>y</i> = ' + fmtN(Q.c + Q.A))}, min ${M('<i>y</i> = ' + fmtN(Q.c - Q.A))}`,
+    Q.a < 0 ? `Right. a is negative, which flips the graph, but the amplitude is still |${fmtN(Q.a)}| = ${Q.A}.` : `Right: ${fmtN(Q.c)} ± ${Q.A}.`);
+  const dU = st.maxY - Q.c, dD = Q.c - st.minY;
+  if (near(dU, 2 * Q.A) || near(dD, 2 * Q.A)) return fail(`Too far. The amplitude ${Q.A} is the distance from the central axis to the max (and to the min), not from max to min.`);
+  if (near(st.maxY, Q.A) && Q.c !== 0) return fail(`Start from the central axis, not the x-axis: max = c + amplitude = ${fmtN(Q.c)} + ${Q.A}.`);
+  if (!near(dU, dD)) return fail(`The max and min lines must be the same distance from the central axis (that distance is the amplitude).`);
+  return fail(`The amplitude is |a| = ${Q.A}. Go ${Q.A} up and ${Q.A} down from the central axis y = ${fmtN(Q.c)}.`);
+}
+function checkGpts() {
+  const Q = S.Q, st = S.st, G = givenInfo(Q).pts;
+  if (!st.pts.length) return fail('Tap on the grid to plot each point given in the question.');
+  st.pts.sort((a, b) => a[0] - b[0]);
+  st.marks = st.pts.map(p => G.some(g => samePt(g, p)));
+  const missing = G.filter(g => !st.pts.some(p => samePt(p, g))), bad = st.marks.filter(m => !m).length;
+  if (!bad && !missing.length) return pass(`Given points ${G.map(p => M(ptHTML(Q, ...p))).join(', ')}`, 'Right. Now build the graph around them.');
+  if (bad) return fail(`The red point${bad > 1 ? 's are' : ' is'} not one of the given points. Use the readout at the top of the graph to check x and y. Tap a point to remove it.`);
+  return fail(`${missing.length} more to go: plot every point given in the question.`);
+}
+function checkPts3() {
+  const Q = S.Q, st = S.st;
+  const pts = st.pts.slice().sort((a, b) => a[0] - b[0]);
+  st.pts = pts;
+  if (near(pts[0][0], pts[1][0]) || near(pts[1][0], pts[2][0])) return fail('Each point needs a different x value.');
+  let best = { k: 0, n: -1, m: [] };
+  for (let k = 0; Q.x0 + (k + 1) * Q.P <= Q.x1 + EPS; k++) { const E = periodPts(Q, k); const m = pts.map((p, i) => samePt(p, E[i])); const n = m.filter(Boolean).length; if (n > best.n) best = { k, n, m }; }
+  st.marks = best.m;
+  if (best.n === 3) { st.k0 = best.k; const E = periodPts(Q, best.k); return pass(`Period ${perCalc(Q)}: points ${E.map(p => M(ptHTML(Q, ...p))).join(', ')}`, 'Those three points mark one full period.'); }
+  const span = pts[2][0] - pts[0][0], P = Q.P, base = 360;
+  const onCurve = pts.every(p => near(f(Q, p[0]), p[1], 1e-6));
+  if (onCurve && near(span, P)) return fail(`Those points are on the curve, but start your period where the graph starts (x = ${xTxt(Q, Q.x0)}).`);
+  if (!near(span, P)) {
+    if (Q.b !== 1 && near(span, base)) return fail(`That's the period of ${Q.fn} ${X}. With b = ${bStr(Q)}, the period is ${perCalc(Q)}.`);
+    if (near(span, 2 * P)) return fail(`That's two periods. One period is ${perCalc(Q)}.`);
+    if (near(span, P / 2)) return fail(`That's only half a period. One period is ${perCalc(Q)}.`);
+    return fail(`The two end points should be one period apart. Period = ${perCalc(Q)}.`);
+  }
+  if (!near(pts[1][0], (pts[0][0] + pts[2][0]) / 2)) return fail(`Put the centre point halfway between the two ends, at x = ${xTxt(Q, (pts[0][0] + pts[2][0]) / 2)}.`);
+  if (!near(pts[0][0], Q.x0) && !near(((pts[0][0] - Q.x0) / P) % 1, 0)) return fail(`Start the period at x = ${xTxt(Q, Q.x0)}, where the graph starts.`);
+  const E = periodPts(Q, Math.round((pts[0][0] - Q.x0) / P)), yS = pts[0][1], yE = pts[2][1], yM = pts[1][1];
+  if (Q.fn === 'sin') {
+    if (!near(yS, Q.c) || !near(yE, Q.c)) return fail(near(yS, Q.c + Q.A) || near(yS, Q.c - Q.A) ? `That's how cosine starts. Sine starts and ends its period on the central axis y = ${fmtN(Q.c)}.` : `For sine, the start and end of the period sit on the central axis y = ${fmtN(Q.c)}.`);
+    if (!near(yM, Q.c)) return fail(`Halfway through a sine period the curve is back on the central axis, so the centre point is on y = ${fmtN(Q.c)} too.`);
+  } else {
+    if (!near(yS, E[0][1]) || !near(yE, E[2][1])) {
+      if (near(yS, Q.c)) return fail(`That's how sine starts. Cosine starts at a turning point: the max line, or the min line when a is negative.`);
+      return fail(Q.a < 0 ? `a is negative here, so the cosine graph is flipped: it starts and ends its period on the minimum line y = ${fmtN(Q.c - Q.A)}.` : `a is positive, so cosine starts and ends its period on the maximum line y = ${fmtN(Q.c + Q.A)}.`);
+    }
+    if (!near(yM, E[1][1])) return fail(`Halfway through the period cosine is at the opposite turning point: y = ${fmtN(E[1][1])}.`);
+  }
+  return fail('Check each point against the lines you drew.');
+}
+function dirUp() { const Q = S.Q, s0 = S.st.s0 ?? Q.x0; return f(Q, s0 + Q.P / 4) > Q.c + 1e-9; }
+function checkDir(up) {
+  const Q = S.Q, s0 = S.st.s0 ?? Q.x0, goesUp = dirUp(), ok = goesUp === up;
+  const half = !near(s0 / Q.P, Math.round(s0 / Q.P));   // period drawn from the middle of a sine wave: direction reversed
+  S.st.dir = up;
+  if (ok) return pass(`a ${Q.a > 0 ? '> 0' : '< 0'}${half ? ', starting half-way through a wave,' : ','} so the curve goes ${up ? 'up' : 'down'} first`, half ? `Right. Your period starts half-way through a wave, so it goes the opposite way to ${Q.a > 0 ? 'sin x' : 'a flipped sine'}.` : Q.a > 0 ? 'Right: a is positive, so it rises to the max first.' : `Right: a is negative, so the sine curve is flipped and dips to the min first.`);
+  if (half) return fail(`Your period starts at x = ${xTxt(Q, s0)}, half-way through a sine wave, so the direction is the opposite of what a ${Q.a > 0 ? '> 0' : '< 0'} gives at x = 0.`);
+  return fail(Q.a < 0 ? `a = ${fmtN(Q.a)} is negative, so the graph is reflected in the central axis: it goes down first.` : `a = ${fmtN(Q.a)} is positive, so like sin x it goes up first.`);
+}
+function expAsym(Q, b = Q.b) { const out = []; for (let k = 0; k < 80; k++) { const x = (90 + 180 * k) / b; if (x >= Q.x1 - EPS) break; if (x > Q.x0 + EPS) out.push(x); } return out; }
+function checkAsym() {
+  const Q = S.Q, st = S.st, E = expAsym(Q), T = st.asym;
+  if (!T.length) return fail('Tap on the graph at each x where tan is undefined to draw a dashed asymptote.');
+  const okSet = T.length === E.length && T.every((x, i) => near(x, E[i]));
+  st.marks = [];
+  if (okSet) return pass(`Asymptotes ${E.map(x => M(X + ' = ' + xHTML(Q, x))).join(', ')}`, `Right: tan is undefined when ${Q.b === 1 ? X : bStr(Q) + X} = ${Q.unit === 'deg' ? '90°, 270°, …' : 'π/2, 3π/2, …'}`);
+  const E1 = expAsym(Q, 1);
+  if (Q.b !== 1 && T.length === E1.length && T.every((x, i) => near(x, E1[i]))) return fail(`Those are the asymptotes of tan ${X}. For tan ${bStr(Q)}${X}, solve ${bStr(Q)}${X} = ${Q.unit === 'deg' ? '90°' : 'π/2'}, … so the first is at x = ${xTxt(Q, E[0])}.`);
+  const extra = T.filter(x => !E.some(e => near(e, x)));
+  if (extra.length) return fail(`${extra.map(x => 'x = ' + xTxt(Q, x)).join(', ')} ${extra.length > 1 ? 'are' : 'is'} not an asymptote. The first is where ${bStr(Q) === '1' ? '' : bStr(Q)}${X} = ${Q.unit === 'deg' ? '90°' : 'π/2'}, then one every period (${xTxt(Q, Q.P)}).`);
+  return fail(`Good so far: ${T.length} of ${E.length}. There's an asymptote every period (${perCalc(Q)}) across the whole interval.`);
+}
+function checkTanPts3() {
+  const Q = S.Q, st = S.st;
+  const pts = st.pts.slice().sort((a, b) => a[0] - b[0]); st.pts = pts;
+  const q = Q.P / 4;
+  const ms = []; for (let k = 0; k < 40; k++) { const m = Q.x0 + k * Q.P; if (m + q > Q.x1 + EPS) break; if (m - q >= Q.x0 - EPS) ms.push(m); }
+  let best = { n: -1, m: [] };
+  ms.forEach(m => { const E = [[m - q, -Q.a], [m, 0], [m + q, Q.a]]; const mk = pts.map((p, i) => samePt(p, E[i])); const n = mk.filter(Boolean).length; if (n > best.n) best = { n, m: mk, mid: m }; });
+  st.marks = best.m;
+  if (best.n === 3) { st.branch = best.mid; return pass(`Branch through ${M(ptHTML(Q, best.mid, 0))}; a quarter period (${xTxt(Q, q)}) either side, y = ${M('±' + Q.A)}`, 'Those three points fix the shape of one branch.'); }
+  if (!near(pts[1][1], 0)) return fail('The middle point of each branch is on the x-axis, halfway between two asymptotes.');
+  if (!ms.some(m => near(m, pts[1][0]))) return fail(`The branch crosses the x-axis halfway between two asymptotes, at x = ${ms.map(m => xTxt(Q, m)).join(' or ')}.`);
+  if (!near(pts[1][0] - pts[0][0], q) || !near(pts[2][0] - pts[1][0], q)) return fail(`The side points are a quarter of a period from the centre: ${xTxt(Q, Q.P)} ÷ 4 = ${xTxt(Q, q)}.`);
+  if (near(pts[2][1], -Q.a) && near(pts[0][1], Q.a)) return fail(Q.a < 0 ? `a is negative, so the graph is flipped: to the right of the centre it goes down to y = ${fmtN(Q.a)}.` : `a is positive, so to the right of the centre it goes up to y = ${fmtN(Q.a)}.`);
+  return fail(`A quarter period from the centre, tan = ±1, so y = ±${Q.A}${Q.a < 0 ? ' (flipped, because a < 0)' : ''}.`);
+}
+
+function onCurvePt(Q, p) {
+  if (Q.fn === 'tan' && near(Math.cos(Q.b * p[0] * PI / 180), 0, 1e-9)) return false;
+  const v = f(Q, p[0]); return isFinite(v) && near(v, p[1], 1e-6);
+}
+// any number of points (at least 3): all must be on the graph, and they must include one full period (start, centre, end)
+function checkPts() {
+  const Q = S.Q, st = S.st;
+  if (st.pts.length < 3) return fail(`Plot at least 3 points: the start and end of one period, and the centre point halfway between.`);
+  st.pts.sort((a, b) => a[0] - b[0]);
+  if (st.pts.some((p, i) => i && near(p[0], st.pts[i - 1][0]))) { st.marks = []; return fail('Two of your points have the same x value. A graph has only one y value for each x: tap one of them to remove it.'); }
+  const on = st.pts.map(p => onCurvePt(Q, p)), has = p => st.pts.some(q => samePt(q, p));
+  if (on.every(Boolean)) {
+    st.marks = on;
+    for (let s0 = Q.x0; s0 + Q.P <= Q.x1 + EPS; s0 += Q.P / 4) {
+      const T = [s0, s0 + Q.P / 2, s0 + Q.P].map(x => [x, Math.round(f(Q, x) * 1e6) / 1e6]);
+      if (T.every(has)) {
+        st.s0 = s0;
+        if (Q.fn === 'sin' && !near(T[0][1], Q.c)) st.steps = st.steps.filter(x => x !== 'dir');
+        return pass(`Period ${perCalc(Q)}: points ${T.map(p => M(ptHTML(Q, ...p))).join(', ')}`, st.pts.length > 3 ? 'All your points are on the graph, and they include one full period.' : 'Those three points mark one full period.');
+      }
+    }
+    return fail(`All your points are on the graph, but they don't make one full period yet. Add the start, the centre and the end of one period (period = ${perCalc(Q)}).`);
+  }
+  const bad = on.filter(o => !o).length;
+  if (st.pts.length === 3) { checkPts3(); st.marks = on; return fail((bad === 3 ? '' : `The red point${bad > 1 ? 's are' : ' is'} not on the graph. `) + S.st.fb.html); }
+  st.marks = on;
+  return fail(`The red point${bad > 1 ? 's are' : ' is'} not on the graph. Check against your lines: ${Q.fn === 'sin' ? 'sine starts on the central axis' : `cosine starts on the ${Q.a > 0 ? 'max' : 'min'} line`}${Q.a < 0 && Q.fn === 'sin' ? ' and goes down first (a < 0)' : ''}, and one period is ${perCalc(Q)}. Tap a point to remove it.`);
+}
+function checkTanPts() {
+  const Q = S.Q, st = S.st;
+  if (st.pts.length < 3) return fail('Plot at least 3 points on one branch: where it crosses the x-axis, and one on each side a quarter of a period away.');
+  st.pts.sort((a, b) => a[0] - b[0]);
+  if (st.pts.some((p, i) => i && near(p[0], st.pts[i - 1][0]))) { st.marks = []; return fail('Two of your points have the same x value. Tap one of them to remove it.'); }
+  const on = st.pts.map(p => onCurvePt(Q, p)), has = p => st.pts.some(q => samePt(q, p)), q = Q.P / 4;
+  st.marks = on;
+  if (on.every(Boolean)) {
+    for (let m = Q.x0; m + q <= Q.x1 + EPS; m += Q.P) {
+      if (m - q < Q.x0 - EPS) continue;
+      if ([[m - q, -Q.a], [m, 0], [m + q, Q.a]].every(has)) { st.branch = m; return pass(`Branch through ${M(ptHTML(Q, m, 0))}; a quarter period (${xTxt(Q, q)}) either side, y = ${M('±' + Q.A)}`, 'Those points fix the shape of one branch.'); }
+    }
+    return fail(`All your points are on the graph. Now make sure one branch has all 3: where it crosses the x-axis, and a quarter period (${xTxt(Q, q)}) either side.`);
+  }
+  const bad = on.filter(o => !o).length;
+  if (st.pts.length === 3) { checkTanPts3(); st.marks = on; return fail((bad === 3 ? '' : `The red point${bad > 1 ? 's are' : ' is'} not on the graph. `) + S.st.fb.html); }
+  return fail(`The red point${bad > 1 ? 's are' : ' is'} not on the graph. Each branch crosses the x-axis halfway between asymptotes, and a quarter period either side y = ±${Q.A}${Q.a < 0 ? ' (flipped, because a < 0)' : ''}. Tap a point to remove it.`);
+}
+
+/* ============ checking: Part B ============ */
+function parseVal(s) {
+  s = String(s).replace(/\s/g, '').replace(/−/g, '-').replace(/°/g, '').replace(/pi/gi, 'π');
+  const m = s.match(/^(-)?(\d+(?:\.\d+)?)?(π)?(?:\/(\d+(?:\.\d+)?))?$/);
+  if (!m || (!m[2] && !m[3])) return NaN;
+  let v = m[2] ? parseFloat(m[2]) : 1; if (m[3]) v *= PI; if (m[4]) v /= parseFloat(m[4]); if (m[1]) v = -v;
+  return v;
+}
+function fieldsFor(step) {
+  const Q = S.Q, perV = Q.unit === 'deg' ? Q.P : Q.P * PI / 180, mx = Q.c + Q.A, mn = Q.c - Q.A;
+  const perU = Q.unit === 'deg' ? 'degrees' : 'radians (use π)';
+  const tp = Q.fn === 'tan' ? null : labelledTPs(Q);
+  if (step === 'bc') return [{ k: 'c', label: 'c =', v: Q.c, wrong: v => near(v, mx) || near(v, mn) ? `That's the ${near(v, mx) ? 'maximum' : 'minimum'} value. c is halfway between: (max + min) ÷ 2.` : near(v, Q.A) ? `That's the amplitude. c is the central axis: (max + min) ÷ 2.` : near(v, mx - mn) ? `That's max − min. Add them instead and halve: (max + min) ÷ 2.` : `c = (max + min) ÷ 2. Read the max and min off the labelled points.` }];
+  if (step === 'ba') return [
+    { k: 'amp', label: 'Amplitude =', v: Q.A, wrong: v => near(v, mx - mn) ? `That's the full height from min to max. Amplitude is half of it.` : near(v, -Q.A) ? `Amplitude is a distance, so it's positive.` : `Amplitude = (max − min) ÷ 2.` },
+    { k: 'a', label: 'a =', v: Q.a, wrong: v => near(v, -Q.a) ? (Q.fn === 'sin' ? (Q.a < 0 ? `From x = 0 the curve goes down first. That's sine flipped, so a is negative.` : `From x = 0 the curve goes up first, like sin x, so a is positive.`) : (Q.a < 0 ? `At x = 0 the curve is at its minimum. That's cosine flipped, so a is negative.` : `At x = 0 the curve is at its maximum, like cos x, so a is positive.`)) : `a is ± the amplitude. The sign tells you whether the graph is flipped.` }];
+  if (step === 'bb') return [
+    { k: 'per', label: 'Period =', v: perV, unit: perU, wrong: v => near(v, perV / 2, 1e-3) ? `Max to min is only half a period. Double it.` : near(v, perV * 2, 1e-3) ? `That's two periods.` : `The curve repeats every period: from one max to the next max (or min to min). Adjacent max and min are half a period apart.` },
+    { k: 'b', label: 'b =', v: Q.b, wrong: v => near(v, perV, 1e-3) ? `That's the period. b = ${Q.unit === 'deg' ? '360°' : '2π'} ÷ period.` : near(v, 1 / Q.b) ? `Flip it: b = ${Q.unit === 'deg' ? '360°' : '2π'} ÷ period.` : `b = ${Q.unit === 'deg' ? '360°' : '2π'} ÷ period.` }];
+  if (step === 'tb') return [
+    { k: 'per', label: 'Period =', v: perV, unit: perU, wrong: v => near(v, perV / 2, 1e-3) ? `That's half. The period of tan is the full gap between two neighbouring asymptotes.` : `The period of tan is the distance between two neighbouring asymptotes.` },
+    { k: 'b', label: 'b =', v: Q.b, wrong: v => near(v, perV, 1e-3) ? `That's the period. For tan, b = ${Q.unit === 'deg' ? '180°' : 'π'} ÷ period.` : near(v, 2 * Q.b) ? `For tan, use ${Q.unit === 'deg' ? '180°' : 'π'} ÷ period, not ${Q.unit === 'deg' ? '360°' : '2π'}.` : `For tan, b = ${Q.unit === 'deg' ? '180°' : 'π'} ÷ period.` }];
+  if (step === 'ta') { const [x, y] = tanPoint(Q); return [{ k: 'a', label: 'a =', v: Q.a, wrong: v => near(v, -Q.a) ? `Check the sign. At x = ${xTxt(Q, x)}, ${bStr(Q) === '1' ? '' : bStr(Q)}x = ${Q.tpt === 3 ? '135°' : '45°'}, and tan ${Q.tpt === 3 ? '135° = −1' : '45° = 1'}.` : `Substitute the labelled point: ${fmtN(y)} = a tan(${bStr(Q) === '1' ? '' : bStr(Q) + ' × '}${xTxt(Q, x)}).` }]; }
+  return [];
+}
+function checkFields() {
+  const st = S.st, F = fieldsFor(cur()); let allOk = true, msg = null;
+  F.forEach(fd => {
+    const raw = st.vals[fd.k] || '', v = parseVal(raw), tol = fd.k === 'per' ? 0.01 : 1e-6;
+    const ok = !isNaN(v) && Math.abs(v - fd.v) < tol;
+    st.fieldMarks[fd.k] = raw ? ok : null;
+    const Qg = S.Q, sgn = fd.k === 'a' && !isNaN(v) && Qg.given && near(v, -Qg.a);
+    const why = sgn ? (Qg.given === 'facts' ? `Check the condition in the question: a ${Qg.a < 0 ? '&lt;' : '&gt;'} 0.` : `Check the sign with one of the given turning points: substitute its x into y = a ${Qg.fn} bx + c.`) : null;
+    if (!ok) { allOk = false; if (!msg) msg = raw === '' ? `Fill in ${fd.label.replace(' =', '')}.` : isNaN(v) ? `I can't read “${raw}”. Type a number, a fraction like 1/2, or a multiple of π like 2π/3.` : (why || fd.wrong(v)); }
+  });
+  if (!allOk) return fail(msg);
+  const Q = S.Q, s = cur();
+  if (s === 'bc') { st.ov.axis = true; const [p1, p2] = labelledTPs(Q); return pass(`c = (${fmtN(Q.c + Q.A)} + ${fmtN(Q.c - Q.A)}) ÷ 2 = ${fmtN(Q.c)}`, `Right. That's the central axis y = ${fmtN(Q.c)} (dashed).`); }
+  if (s === 'ba') { st.ov.mm = true; return pass(`Amplitude (${fmtN(Q.c + Q.A)} − ${fmtN(Q.c - Q.A)}) ÷ 2 = ${Q.A}; ${Q.a < 0 ? 'flipped, so' : ''} a = ${fmtN(Q.a)}`, Q.a < 0 ? 'Right. The graph is upside down compared with ' + Q.fn + ' x, so a is negative.' : 'Right.'); }
+  if (s === 'bb' || s === 'tb') { st.ov.per = true; return pass(`Period ${xTxt(Q, Q.P)}, so b = ${perCalc(Q).replace(/ = .*$/, '').replace(/÷ .*/, '÷ ' + xTxt(Q, Q.P))} = ${bStr(Q)}`, 'Right.'); }
+  if (s === 'ta') { const [x, y] = tanPoint(Q); return pass(`${fmtN(y)} = a tan(${Q.tpt === 3 ? '135°' : '45°'}) gives a = ${fmtN(Q.a)}`, 'Right.'); }
+}
+function checkRw(i) {
+  const Q = S.Q, st = S.st, o = st.opts[i];
+  st.choiceMarks[i] = o.ok;
+  if (o.ok) return pass(`${Q.show === 'negf' ? `${M(`<i>y</i> = ${MINUS}f(${X})`)} ⇒ ` : M(showHTML(Q)) + ' ⇒ '}${eqHTML(Q)}`, 'Right. Now sketch it with the usual method.');
+  return fail(o.why);
+}
+function checkCurve(i) {
+  const Q = S.Q, st = S.st, o = st.opts[i];
+  st.choiceMarks[i] = o.ok;
+  if (o.ok) { st.ov.g = true; return pass(`Make one side the curve: sketch ${optEqHTML(Q.g, o)} on the same axes`, 'Right. It is drawn in green. Each solution is where the two curves meet.'); }
+  return fail(o.why);
+}
+function checkLine(i) {
+  const st = S.st, o = st.opts[i];
+  st.choiceMarks[i] = o.ok;
+  if (o.ok) { st.chosen = o; return pass(`Rearrange to make the curve the subject: draw ${lineEqHTML(S.Q, o)}`, `Right. Each solution is where this line meets the curve.`); }
+  return fail(o.why);
+}
+function checkDraw() {
+  const Q = S.Q, st = S.st;
+  if (st.lpts.length < 2) return fail('Tap two points that lie on the line, then press Check. The line through them is drawn for you.');
+  if (near(st.lpts[0][0], st.lpts[1][0])) return fail('Use two points with different x values.');
+  st.lmarks = st.lpts.map(p => near(p[1], lineY(Q, p[0])));
+  if (st.lmarks.every(Boolean)) return pass(`Line ${lineEqHTML(Q, Q.line)} drawn`, 'Right.');
+  const p = st.lpts.find((p, i) => !st.lmarks[i]);
+  return fail(`At x = ${xTxt(Q, p[0])} the line ${lineEqHTML(Q, Q.line)} has y = ${fmtN(lineY(Q, p[0]))}. Try x = 0${Q.x1 >= 180 ? ` and x = ${xTxt(Q, 180)}` : ''}: they give easy y values.`);
+}
+function checkCount(n) {
+  const Q = S.Q, st = S.st, N = roots(Q).length;
+  st.count = n;
+  if (n === N) { st.ov.roots = true; return pass(`${N} intersection${N === 1 ? '' : 's'}, so ${N} solution${N === 1 ? '' : 's'}`, `Right: ${N} point${N === 1 ? '' : 's'} where the ${Q.g ? 'two curves meet' : 'line meets the curve'}.`); }
+  st.tries++;
+  if (st.tries >= 2) { st.ov.roots = true; return fail(`Here they are, circled: ${N}. Count only points with ${ivHTML(Q)}${Q.fn === 'tan' ? ', and remember the curve is in separate branches' : ''}.`); }
+  return fail(`Look again along the whole interval ${ivHTML(Q)}. Count every place the ${Q.g ? 'two curves cross' : 'line crosses the curve'}${Q.fn === 'tan' ? ' (check every branch)' : ''}.`);
+}
+
+/* ============ step flow ============ */
+function fail(msg) { S.st.fb = { cls: 'bad', html: msg }; return false; }
+function pass(logHtml, msg) { S.st.fb = { cls: 'ok', html: msg }; S.st.log.push(logHtml); return true; }
+function clearFb() { if (S.st.fb && S.st.fb.cls !== 'ok') S.st.fb = null; }
+function advance() {
+  const st = S.st; st.i++; st.tries = 0;
+  const s = cur();
+  if (s === 'curve') { anim = true; st.done = true; markDone(); setTimeout(() => { anim = false; }, 2400); }
+  if (s === 'bdone') { st.done = true; st.ov.method = true; markDone(); }
+  if (s === 'gdone') { anim = true; st.done = true; markDone(); setTimeout(() => { anim = false; }, 2400); }
+  if (s === 'bline') st.opts = lineOptions(S.Q);
+  if (s === 'bcurve') { st.opts = curveOptions(S.Q); st.choiceMarks = {}; }
+  if (['bc', 'ba', 'bb', 'tb', 'ta'].includes(s)) st.active = fieldsFor(s)[0].k;
+  render(); renderPanel(); renderSteps(); renderLog(); renderQ();
+}
+function doCheck(arg) {
+  const s = cur(); let ok = false;
+  if (s === 'rw') ok = checkRw(arg); else if (s === 'bcurve') ok = checkCurve(arg); else if (s === 'gpts') ok = checkGpts(); else if (s === 'axis') ok = checkAxis(); else if (s === 'mm') ok = checkMM(); else if (s === 'pts') ok = checkPts(); else if (s === 'dir') ok = checkDir(arg);
+  else if (s === 'asym') ok = checkAsym(); else if (s === 'tpts') ok = checkTanPts();
+  else if (['bc', 'ba', 'bb', 'tb', 'ta'].includes(s)) ok = checkFields();
+  else if (s === 'bline') ok = checkLine(arg); else if (s === 'bdraw') ok = checkDraw(); else if (s === 'bcount') ok = checkCount(arg);
+  if (ok) { const msg = S.st.fb; render(); renderLog(); advance(); if (!S.st.done || cur() === 'curve' || cur() === 'bdone') S.st.fb = msg; renderPanel(); }
+  else { render(); renderPanel(); }
+}
+function showMe() {
+  const Q = S.Q, st = S.st, s = cur();
+  if (s === 'axis') st.axisY = Q.c;
+  else if (s === 'mm') { st.maxY = Q.c + Q.A; st.minY = Q.c - Q.A; }
+  else if (s === 'pts') st.pts = periodPts(Q, 0);
+  else if (s === 'gpts') st.pts = givenInfo(Q).pts.map(p => p.slice());
+  else if (s === 'dir') return doCheck(dirUp());
+  else if (s === 'asym') st.asym = expAsym(Q);
+  else if (s === 'tpts') { const q = Q.P / 4; let m = Q.x0; while (m - q < Q.x0 - EPS) m += Q.P; st.pts = [[m - q, -Q.a], [m, 0], [m + q, Q.a]]; }
+  else if (['bc', 'ba', 'bb', 'tb', 'ta'].includes(s)) fieldsFor(s).forEach(fd => { st.vals[fd.k] = fd.k === 'per' ? xTxt(Q, Q.P).replace('°', '') : fd.k === 'b' ? bStr(Q) : fmtN(fd.v).replace(MINUS, '-'); });
+  else if (s === 'bline' || s === 'rw' || s === 'bcurve') return doCheck(st.opts.findIndex(o => o.ok));
+  else if (s === 'bdraw') { const V = S.V; const xs = []; for (let x = Q.x0; x <= Q.x1 + EPS; x += V.s) { const y = lineY(Q, x); if (near(y * 2, Math.round(y * 2), 1e-7) && y >= V.lo && y <= V.hi) xs.push([x, y]); } st.lpts = [xs[0], xs[xs.length - 1]]; }
+  else if (s === 'bcount') return doCheck(roots(Q).length);
+  doCheck();
+}
+function hintFor(s) {
+  const Q = S.Q, deg = Q.unit === 'deg';
+  return {
+    rw: Q.show === 'sq' ? `Use sin²${X} = (1 ${MINUS} cos 2${X}) ÷ 2 and cos²${X} = (1 + cos 2${X}) ÷ 2, then collect the constants.` : Q.show === 'scx' ? `Use sin 2${X} = 2 sin ${X} cos ${X}, so sin ${X} cos ${X} = ½ sin 2${X}.` : `${MINUS}f(${X}) changes the sign of every term in f(${X}).`,
+    bcurve: `Rearrange so that one side is exactly the curve you found, ${eqHTML(Q)}. The other side is the second curve to sketch.`,
+    axis: Q.given === 'facts' ? `The central axis is halfway between the max and min: c = (max + min) ÷ 2, or min + amplitude, or max ${MINUS} amplitude.` : Q.given ? `The central axis y = c is halfway between the maximum and minimum values: c = (max + min) ÷ 2.` : `Compare ${eqHTML(Q)} with ${genHTML(Q)}. The central axis is the line y = c: the constant term, the number on its own.`,
+    gpts: `Read each coordinate from the question and tap it on the grid. The readout at the top shows exactly where you are before you let go.`,
+    mm: `Amplitude = |a|, always positive. Max = c + |a| and min = c − |a|.`,
+    pts: `Period = ${deg ? '360°' : '2π'} ÷ b. ${Q.fn === 'sin' ? 'Sine starts on the central axis, so for sine all three points sit on the central axis: x = 0, half a period, one period.' : `Cosine starts at a turning point: the max line${Q.a < 0 ? ', but a < 0 flips it, so the min line' : ''}. The centre point is halfway, on the opposite line.`}`,
+    dir: `For y = a sin bx + c: if a > 0 the curve rises first, like sin x. If a < 0 the graph is flipped, so it falls first.`,
+    asym: `tan is undefined at ${deg ? '90°, 270°, 450°' : 'π/2, 3π/2, 5π/2'}, … So solve ${bStr(Q) === '1' ? '' : bStr(Q)}${X} = ${deg ? '90°' : 'π/2'} for the first asymptote, then add a period (${deg ? '180°' : 'π'} ÷ b) each time.`,
+    tpts: `Each branch crosses the x-axis halfway between two asymptotes. A quarter period (${xTxt(Q, Q.P / 4)}) to the right, tan = 1 so y = a; to the left, y = −a.`,
+    bc: `The central axis is halfway between the max and min values: c = (max + min) ÷ 2.`,
+    ba: `Amplitude = (max − min) ÷ 2. Then decide the sign of a: is the curve the right way up, or flipped compared with ${Q.fn} x?`,
+    bb: `Find the period first: the gap from one max to the next (or twice the gap from a max to the next min). Then b = ${deg ? '360°' : '2π'} ÷ period.`,
+    tb: `The period of tan is the gap between two neighbouring asymptotes. Then b = ${deg ? '180°' : 'π'} ÷ period.`,
+    ta: `Substitute the labelled point into y = a tan bx, using the b you found.`,
+    bline: `Rearrange the equation so that one side is exactly the curve ${eqHTML(Q)}. The other side is the straight line to draw.`,
+    bdraw: `Work out y at two easy x values (x = 0 is one), then tap those two points.`,
+    bcount: `Every point where the line meets the curve is one solution.`,
+  }[s] || '';
+}
+
+/* ============ panel rendering ============ */
+function renderSteps() {
+  const st = S.st;
+  $('#steps').innerHTML = st.steps.filter(s => s !== 'bdone').map((s, i) => `<span class="spill ${i < st.i ? 'ok' : i === st.i ? 'now' : ''}">${i + 1}. ${STEP_NAME[s]}</span>`).join('');
+}
+function renderLog() {
+  const st = S.st;
+  $('#log').innerHTML = `<h4>Working</h4>` + (st.log.length ? `<ol>${st.log.map(l => `<li>${l}</li>`).join('')}</ol>` : `<p class="empty">Your working builds up here as you go.</p>`);
+}
+function renderQ() {
+  const Q = S.Q;
+  let h;
+  if (Q.part === 'A') {
+    const ask = Q.show === 'negf' ? `It is given that ${negfHTML(Q)}. Sketch the graph of ${M(`<i>y</i> = ${MINUS}f(${X})`)} for ${ivHTML(Q)}.` : Q.show ? `Sketch the graph of ${M(showHTML(Q))} for ${ivHTML(Q)}.` : `Sketch the graph of ${eqHTML(Q)} for ${ivHTML(Q)}.`;
+    h = `<div class="tag">${S.fam === 'tan' ? 'Tangent' : 'Sine &amp; cosine'} · Sketch the graph · ${S.level}</div><p>${ask}</p>`;
+    if (Q.show && S.st.i > 0) h += `<p style="margin-top:4px">Rewritten: ${eqHTML(Q)}</p>`;
+    h += `<div class="sub">${Q.fn === 'tan' ? 'Method: dashed asymptotes → 3 points on one branch → the curve draws itself.' : 'Method: ' + (Q.show ? 'rewrite it → ' : '') + 'dashed central axis → max and min lines → 3 points for one period' + (Q.fn === 'sin' ? ' → which way first' : '') + ' → the curve draws itself.'}</div>`;
+  } else if (Q.given) {
+    const gi = givenInfo(Q);
+    const facts = Q.given === 'facts', cond = facts ? `<span class="m"><i>a</i> ${Q.a > 0 ? '&gt;' : '&lt;'} 0</span> and <span class="m"><i>b</i> &gt; 0</span>` : `<span class="m"><i>b</i> &gt; 0</span>`;
+    h = `<div class="tag">Sine &amp; cosine · Read the graph · ${S.level} · ${facts ? 'given facts' : 'given points'}</div><p>The ${facts ? 'curve' : 'graph of'} ${genFor(Q)}, where ${cond}, ${gi.html}.</p><p style="margin-top:6px">(a) Find the value${Q.given === 'max2' ? 's of a and b' : 's of a, b and c'}.<br>(b) Hence sketch the graph for ${ivHTML(Q)}.</p>`;
+    h += `<div class="sub">Method: ${facts ? '' : 'plot the given points → '}central axis → max and min lines → a and b → the curve draws itself.</div>`;
+  } else {
+    h = `<div class="tag">${S.fam === 'tan' ? 'Tangent' : 'Sine &amp; cosine'} · Read the graph · ${S.level}</div><p>The diagram shows the graph of ${genFor(Q)}, where ${Q.fn === 'tan' ? '' : ''}<span class="m"><i>b</i> &gt; 0</span>, for ${ivHTML(Q)}. ${Q.fn === 'tan' ? 'The dashed lines are asymptotes. ' : ''}Find the value${Q.fn === 'tan' ? ' of a and of b' : 's of a, b and c'}.</p>`;
+    if (Q.g) {
+      const shown = S.st.steps.indexOf('bcurve') <= S.st.i;
+      h += `<p style="margin-top:8px${shown ? '' : ';opacity:.45'}">(b) ${shown ? `By sketching a suitable curve on the same axes, find the number of solutions of ${curveEqHTML(Q)} for ${ivHTML(Q)}.` : 'Part (b) unlocks after you find the equation.'}</p>`;
+    }
+    if (Q.line) {
+      const shown = S.st.steps.indexOf('bline') <= S.st.i;
+      h += `<p style="margin-top:8px${shown ? '' : ';opacity:.45'}">(b) ${shown ? `By drawing a suitable straight line on the graph, find the number of solutions of ${extEqHTML(Q)} for ${ivHTML(Q)}.` : 'Part (b) unlocks after you find the equation.'}</p>`;
+    }
+  }
+  $('#qcard').innerHTML = h;
+}
+function slotHTML(fd) {
+  const st = S.st, v = st.vals[fd.k] || '', mk = st.fieldMarks[fd.k];
+  return `<div class="slot"><label for="slot-${fd.k}">${fd.label}</label><button class="box ${st.active === fd.k ? 'on' : ''} ${mk === true ? 'ok' : mk === false ? 'bad' : ''}" id="slot-${fd.k}" data-slot="${fd.k}" aria-label="${fd.label} ${v}">${v.replace(/-/g, MINUS)}</button>${fd.unit ? `<span class="unit">${fd.unit}</span>` : ''}</div>`;
+}
+function renderPanel() {
+  const Q = S.Q, st = S.st, s = cur(), n = st.i + 1;
+  const fb = st.fb ? `<div class="fb ${st.fb.cls}">${st.fb.html}</div>` : '';
+  const acts = (check = true) => `<div class="acts"><button class="btn small" data-act="hint">Hint</button><button class="btn small" data-act="show">Show me</button>${check ? '<button class="btn primary big" data-act="check">Check</button>' : ''}</div>`;
+  let h = '';
+  const title = t => `<h3><span class="n">${n}</span>${t}</h3>`;
+  switch (s) {
+    case 'axis': h = title('Draw the central axis') + `<p class="ins">Tap or drag on the grid to place the dashed line ${M('<i>y</i> = <i>c</i>')}, the line the graph swings around.</p>` + acts(); break;
+    case 'mm': h = title('Draw the max and min lines') + `<p class="ins">Tap above the central axis for the <b>maximum</b> line and below it for the <b>minimum</b> line. Drag to adjust.</p>` + acts(); break;
+    case 'pts': h = title('Plot 3 points for one period') + `<p class="ins">Plot the <b>start</b> and <b>end</b> of one period, and the <b>centre point</b> halfway between. You can add more points on the curve if you like. Tap a point again to remove it.</p>` + acts() + `<div class="acts" style="margin-top:8px"><button class="btn small" data-act="clearpts">Clear points</button></div>`; break;
+    case 'dir': {
+      const up = `<svg width="64" height="30" viewBox="0 0 64 30"><path d="M4 15 C14 -2, 22 -2, 32 15 S 50 32, 60 15" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>`;
+      const dn = `<svg width="64" height="30" viewBox="0 0 64 30"><path d="M4 15 C14 32, 22 32, 32 15 S 50 -2, 60 15" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>`;
+      h = title('Which way does it go first?') + `<p class="ins">From the first point on the central axis, does the sine curve go up or down?</p><div class="dirs"><button class="choice" data-dir="1">${up}Up first</button><button class="choice" data-dir="0">${dn}Down first</button></div><div style="height:8px"></div>` + acts(false); break;
+    }
+    case 'asym': h = title('Draw the asymptotes') + `<p class="ins">Tap at each ${X}-value where tan is undefined to draw a dashed vertical asymptote. Tap the same place again to remove it.</p>` + acts() + `<div class="acts" style="margin-top:8px"><button class="btn small" data-act="clearasym">Clear lines</button></div>`; break;
+    case 'tpts': h = title('Plot 3 points on one branch') + `<p class="ins">Plot the point where a branch crosses the ${X}-axis, and one point on each side of it, a quarter of a period away. You can add more points if you like. Tap a point again to remove it.</p>` + acts() + `<div class="acts" style="margin-top:8px"><button class="btn small" data-act="clearpts">Clear points</button></div>`; break;
+    case 'curve': {
+      const tps = turningPts(Q), mx = tps.filter(p => near(p[1], Q.c + Q.A)), mn = tps.filter(p => near(p[1], Q.c - Q.A));
+      h = `<div class="donebox"><div class="dtitle">✓ Sketch complete</div><p>The curve through your points is drawn, then repeated across ${ivHTML(Q)}.</p>` +
+        (Q.fn === 'tan' ? `<p>Period ${xTxt(Q, Q.P)}; asymptotes at ${expAsym(Q).map(x => M(xHTML(Q, x))).join(', ')}.</p>` :
+          `<p>Maximum points: ${mx.map(p => M(ptHTML(Q, ...p))).join(', ')}<br>Minimum points: ${mn.map(p => M(ptHTML(Q, ...p))).join(', ')}</p>`) +
+        `<div class="acts"><button class="btn" data-act="redo">Try again</button><button class="btn primary big" data-act="next">Next question →</button></div></div>`; break;
+    }
+    case 'bc': case 'ba': case 'bb': case 'tb': case 'ta': {
+      const F = fieldsFor(s), t = { bc: 'Find c', ba: 'Find a', bb: 'Find b', tb: 'Find b', ta: 'Find a' }[s];
+      const ins = { bc: 'Use the labelled maximum and minimum values.', ba: 'How tall is the wave, and is it flipped?', bb: 'How long is one full wave?', tb: 'How far apart are the asymptotes?', ta: 'Use the labelled point on the curve.' }[s];
+      h = title(t) + `<p class="ins">${ins}</p><div class="slots">${F.map(slotHTML).join('')}</div>` +
+        `<div class="pad">${['1', '2', '3', '⌫', '4', '5', '6', '/', '7', '8', '9', '−', '0', '.', 'π', 'Next'].map(k => `<button data-key="${k}" class="${k === 'Next' || k === '⌫' ? 'fn' : ''}" aria-label="${k === '⌫' ? 'Delete' : k === 'Next' ? 'Next box' : k}">${k}</button>`).join('')}</div>` + acts(); break;
+    }
+    case 'bline': h = title('Which straight line?') + `<p class="ins">To solve ${extEqHTML(Q)} with the graph, which line do you draw?</p><div class="choices">${st.opts.map((o, i) => `<button class="choice ${st.choiceMarks[i] === true ? 'ok' : st.choiceMarks[i] === false ? 'bad' : ''}" data-opt="${i}">${lineEqHTML(Q, o)}</button>`).join('')}</div>` + acts(false); break;
+    case 'bdraw': h = title('Draw the line') + `<p class="ins">Tap two points on ${lineEqHTML(Q, Q.line)}. The line through them is drawn across the graph. Tap a point again to remove it.</p>` + acts() + `<div class="acts" style="margin-top:8px"><button class="btn small" data-act="clearl">Clear points</button></div>`; break;
+    case 'bcount': { const N = roots(Q).length, top = Math.max(7, N + 2); h = title('How many solutions?') + `<p class="ins">Count the points where the ${Q.g ? 'two curves meet' : 'line meets the curve'} for ${ivHTML(Q)}.</p><div class="nums">${Array.from({ length: top + 1 }, (_, i) => `<button class="choice ${st.count === i ? (i === N ? 'ok' : 'bad') : ''}" data-n="${i}">${i}</button>`).join('')}</div><div style="height:8px"></div>` + acts(false); break; }
+    case 'rw': h = title('Rewrite it first') + `<p class="ins">${Q.show === 'negf' ? `Write ${M(`<i>y</i> = ${MINUS}f(${X})`)} in the form ${M(`<i>y</i> = <i>a</i> ${Q.fn} <i>bx</i> + <i>c</i>`)}.` : `Write it in the form ${M(`<i>y</i> = <i>a</i> ${Q.fn} 2${X} + <i>c</i>`)}.`}</p><div class="choices">${st.opts.map((o, i) => `<button class="choice ${st.choiceMarks[i] === true ? 'ok' : st.choiceMarks[i] === false ? 'bad' : ''}" data-opt="${i}">${optEqHTML(Q, o)}</button>`).join('')}</div>` + acts(false); break;
+    case 'bcurve': h = title('Which curve?') + `<p class="ins">To solve ${curveEqHTML(Q)} with the graph, which curve do you sketch on the same axes?</p><div class="choices">${st.opts.map((o, i) => `<button class="choice ${st.choiceMarks[i] === true ? 'ok' : st.choiceMarks[i] === false ? 'bad' : ''}" data-opt="${i}">${optEqHTML(Q.g, o)}</button>`).join('')}</div>` + acts(false); break;
+    case 'gpts': h = title('Plot the given points') + `<p class="ins">Tap the grid to plot each point from the question. Tap a point again to remove it.</p>` + acts() + `<div class="acts" style="margin-top:8px"><button class="btn small" data-act="clearpts">Clear points</button></div>`; break;
+    case 'gdone': h = `<div class="donebox"><div class="dtitle">✓ Done</div><p>(a) ${eqHTML(Q)}, so ${M(`<i>a</i> = ${fmtN(Q.a)}, <i>b</i> = ${bStr(Q).replace('/', '⁄')}, <i>c</i> = ${fmtN(Q.c)}`)}.</p><p>(b) The sketch for ${ivHTML(Q)} is drawn through your points.</p><div class="acts"><button class="btn" data-act="redo">Try again</button><button class="btn primary big" data-act="next">Next question →</button></div></div>`; break;
+    case 'bdone': {
+      h = `<div class="donebox"><div class="dtitle">✓ Done</div><p>The equation is ${eqHTML(Q)}.</p>${Q.fn !== 'tan' ? `<p>Green dots: the 3 points you'd plot to sketch it (start, centre and end of one period).</p>` : ''}${Q.line || Q.g ? `<p>${Q.g ? curveEqHTML(Q) : extEqHTML(Q)} has <b>${roots(Q).length}</b> solution${roots(Q).length === 1 ? '' : 's'} for ${ivHTML(Q)}.</p>` : ''}<div class="acts"><button class="btn" data-act="redo">Try again</button><button class="btn primary big" data-act="next">Next question →</button></div></div>`; break;
+    }
+  }
+  $('#scard').innerHTML = h + (s === 'curve' || s === 'bdone' || s === 'gdone' ? '' : fb);
+  if ((s === 'curve' || s === 'bdone') && st.fb && st.fb.cls === 'ok') { /* the done card speaks for itself */ }
+}
+function renderNav() {
+  document.querySelectorAll('[data-fam]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fam === S.fam)));
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === S.part)));
+  document.querySelectorAll('.lvl button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === S.level)));
+  const n = SOLVED[`${S.fam}-${S.part}-${S.level}`] || 0;
+  $('#solved').textContent = n ? `Solved: ${n}` : '';
+}
+function renderTools() {
+  const Q = S.Q;
+  const leg = Q.part === 'A' || Q.given ? (Q.fn === 'tan' ? `<span><i style="color:var(--mmc)"></i>asymptote</span>` : `<span><i style="color:var(--axisc)"></i>central axis</span><span><i style="color:var(--mmc);border-top-style:dotted"></i>max / min</span>`) : '';
+  $('#gtools').innerHTML = `<div class="legend">${leg}</div><button class="btn small" data-act="redo">Restart</button>`;
+}
+function renderAll() { renderNav(); renderQ(); render(); renderSteps(); renderPanel(); renderLog(); renderTools(); LS.set('tgl-fam', S.fam); LS.set('tgl-part', S.part); LS.set('tgl-level', S.level); }
+function markDone() { if (S.st.counted) return; S.st.counted = true; const k = S.Q.id; SOLVED[k] = (SOLVED[k] || 0) + 1; LS.set('tgl-solved', SOLVED); renderNav(); }
+
+/* ============ events ============ */
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  const st = S.st;
+  if (t.dataset.fam) { S.fam = t.dataset.fam; newQuestion(); return; }
+  if (t.dataset.mode) { S.part = t.dataset.mode; newQuestion(); return; }
+  if (t.dataset.l) { S.level = t.dataset.l; newQuestion(); return; }
+  if (t.dataset.dir !== undefined) { doCheck(t.dataset.dir === '1'); return; }
+  if (t.dataset.opt !== undefined) { doCheck(+t.dataset.opt); return; }
+  if (t.dataset.n !== undefined) { doCheck(+t.dataset.n); return; }
+  if (t.dataset.slot) { st.active = t.dataset.slot; renderPanel(); return; }
+  if (t.dataset.key) { key(t.dataset.key); return; }
+  const a = t.dataset.act; if (!a) return;
+  if (a === 'check') doCheck();
+  else if (a === 'show') showMe();
+  else if (a === 'hint') { st.fb = { cls: 'hint', html: hintFor(cur()) }; renderPanel(); }
+  else if (a === 'clearpts') { st.pts = []; st.marks = []; st.fb = null; render(); renderPanel(); }
+  else if (a === 'clearasym') { st.asym = []; st.fb = null; render(); renderPanel(); }
+  else if (a === 'clearl') { st.lpts = []; st.lmarks = []; st.fb = null; render(); renderPanel(); }
+  else if (a === 'redo') { S.st = newState(S.Q); renderAll(); }
+  else if (a === 'next') { newQuestion(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+});
+function key(k) {
+  const st = S.st, F = fieldsFor(cur()); if (!F.length) return;
+  if (!st.active) st.active = F[0].k;
+  let v = st.vals[st.active] || '';
+  if (k === '⌫') v = v.slice(0, -1);
+  else if (k === 'Next') { const i = F.findIndex(f => f.k === st.active); if (i < F.length - 1) st.active = F[i + 1].k; else { doCheck(); return; } renderPanel(); return; }
+  else if (k === '−') v = v.startsWith('-') ? v.slice(1) : '-' + v;
+  else if (v.length < 10) v += k;
+  st.vals[st.active] = v; st.fieldMarks[st.active] = null; if (st.fb && st.fb.cls === 'bad') st.fb = null;
+  renderPanel();
+}
+document.addEventListener('keydown', e => {
+  const s = cur(); if (!['bc', 'ba', 'bb', 'tb', 'ta'].includes(s) || e.ctrlKey || e.metaKey || e.altKey) return;
+  const m = { Backspace: '⌫', '-': '−', '/': '/', '.': '.', p: 'π', P: 'π', Tab: 'Next' };
+  if (e.key === 'Enter') { e.preventDefault(); doCheck(); return; }
+  if (/^[0-9]$/.test(e.key)) { e.preventDefault(); key(e.key); return; }
+  if (m[e.key]) { e.preventDefault(); key(m[e.key]); }
+});
+let rz; new ResizeObserver(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => S.Q && render()); }).observe(svg.parentElement);
+
+newQuestion();
+</script>
+</body>
+</html>

@@ -1,0 +1,1993 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="battle-bridge.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Binomial Theorem Lab</title>
+<meta name="description" content="Expand binomials term by term, pair terms with a linear factor, use the general term for independent terms, and work through exam-style binomial questions. O-Level Additional Mathematics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+:root {
+  --paper: #f4f6fa; --card: #ffffff; --ink: #18213d; --muted: #5a6382; --line: #d8deea;
+  --accent: #2a45c4; --accent-ink: #ffffff; --accent-soft: #e6eaff; --mark: #ffe25c; --mark-soft: #fff4b8;
+  --ok: #17845a; --ok-soft: #dff4ea; --bad: #c2362e; --bad-soft: #fde7e5; --note: #c55a0f; --note-soft: #fdebdc; --hover: #eef1fb;
+  --ca: #2a45c4; --cb: #c55a0f; --cc: #7a4cc2;
+  --shadow: 0 1px 2px rgba(24,33,61,.06), 0 6px 18px rgba(24,33,61,.06);
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --math: "STIX Two Text", "Cambria Math", "Cambria", "Times New Roman", serif;
+  --r: 12px; color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #0f1424; --card: #171d31; --ink: #e5e9f6; --muted: #9aa3c0; --line: #2b3452;
+  --accent: #8ea2ff; --accent-ink: #0f1424; --accent-soft: #252f57; --mark: #7a6514; --mark-soft: #3b3416;
+  --ok: #5fd3a0; --ok-soft: #173a2e; --bad: #ff8a80; --bad-soft: #43201f; --note: #ffa463; --note-soft: #3d2715; --hover: #212945;
+  --ca: #8ea2ff; --cb: #ffa463; --cc: #c39bff;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25); color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #0f1424; --card: #171d31; --ink: #e5e9f6; --muted: #9aa3c0; --line: #2b3452;
+  --accent: #8ea2ff; --accent-ink: #0f1424; --accent-soft: #252f57; --mark: #7a6514; --mark-soft: #3b3416;
+  --ok: #5fd3a0; --ok-soft: #173a2e; --bad: #ff8a80; --bad-soft: #43201f; --note: #ffa463; --note-soft: #3d2715; --hover: #212945;
+  --ca: #8ea2ff; --cb: #ffa463; --cc: #c39bff;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25); color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5; -webkit-text-size-adjust: 100%; }
+button, input { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; }
+
+/* top bar */
+.top { position: sticky; top: 0; z-index: 20; background: var(--card); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top, 0px); }
+.top-in { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; padding: 10px max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left)); max-width: 1280px; margin: 0 auto; }
+.brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+.brand b { font-family: var(--display); font-size: 1.3rem; font-weight: 800; letter-spacing: -.01em; display: block; line-height: 1.1; }
+.brand span { font-size: .78rem; color: var(--muted); }
+.logo { width: 36px; height: 36px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; flex: none; font-family: var(--math); font-size: 1.05rem; font-style: italic; }
+.seg { display: flex; gap: 4px; background: var(--paper); padding: 4px; border-radius: 999px; border: 1px solid var(--line); max-width: 100%; overflow-x: auto; }
+.seg button { border: 0; background: none; padding: 7px 14px; border-radius: 999px; font-weight: 700; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--muted); min-height: 36px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+
+/* formula sheet */
+.fsheet { max-width: 1280px; margin: 0 auto; padding: 12px max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
+.fcard { padding: 10px 16px 12px; border-left: 4px solid var(--accent); }
+.fhead { display: flex; align-items: center; gap: 10px; }
+.fhead .tag { font-size: .72rem; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-right: auto; }
+.fbody { overflow-x: auto; padding: 4px 0 2px; }
+.fline { font-family: var(--math); font-size: 1.12rem; line-height: 2.3; }
+.fline .nw { white-space: nowrap; }
+.fline.small { font-size: 1.02rem; }
+.fgt { margin-top: 6px; padding: 6px 12px; border-radius: 10px; background: var(--mark-soft); display: inline-flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.fgt .lbl { font-family: var(--body); font-size: .8rem; font-weight: 700; color: var(--muted); }
+.fcard.min .fbody { display: none; }
+
+/* layout */
+.app { max-width: 1280px; margin: 0 auto; padding: 12px max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left)); }
+.bar { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; margin-bottom: 12px; }
+.lvl button { min-width: 74px; }
+.newq { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.bar { justify-content: flex-end; }
+.solved { font-size: .85rem; color: var(--muted); font-weight: 700; white-space: nowrap; }
+@media (max-width: 560px) { .newq { margin-left: 0; width: 100%; justify-content: space-between; } }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; align-items: start; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
+.qcard { padding: 14px 16px; margin-bottom: 12px; }
+.qcard .tag { font-size: .72rem; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.qcard .qtext { margin: 4px 0 0; font-size: 1.05rem; }
+.qpart { display: flex; gap: 10px; margin-top: 8px; padding: 6px 10px; border-radius: 10px; border: 1.5px solid transparent; }
+.qpart .pl { font-weight: 700; min-width: 26px; }
+.qpart.on { border-color: var(--accent); background: var(--accent-soft); }
+.qpart.done { opacity: .75; }
+.qpart.done .pl::after { content: " ✓"; color: var(--ok); }
+.board { padding: 14px 16px; }
+.board h4 .m, .log h4 .m { text-transform: none; letter-spacing: 0; font-size: 1.25rem; color: var(--ink); }
+.board h4, .log h4 { margin: 0 0 8px; font-size: .72rem; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-family: var(--body); }
+.widget { margin-bottom: 14px; }
+.widget:empty { display: none; }
+
+/* buttons */
+.btn { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: .9rem; cursor: pointer; min-height: 40px; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.small { padding: 4px 12px; font-size: .82rem; min-height: 34px; }
+.btn:disabled { opacity: .45; cursor: default; }
+
+/* side panel */
+.side { display: flex; flex-direction: column; gap: 12px; }
+.steps { display: flex; gap: 4px; flex-wrap: wrap; }
+.spill { font-size: .76rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); color: var(--muted); }
+.spill.now { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.spill.ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.scard { padding: 14px 16px; }
+.scard h3 { font-size: 1.08rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.scard h3 .n { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-size: .85rem; flex: none; }
+.scard .ins { margin: 6px 0 10px; }
+.acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+.acts .primary { margin-left: auto; }
+.fb { margin: 10px 0 0; padding: 9px 12px; border-radius: 10px; font-size: .93rem; }
+.fb:empty { display: none; }
+.fb.bad { background: var(--bad-soft); color: var(--ink); border-left: 4px solid var(--bad); }
+.fb.ok { background: var(--ok-soft); border-left: 4px solid var(--ok); }
+.fb.hint { background: var(--mark-soft); border-left: 4px solid var(--mark); }
+.choices { display: grid; gap: 8px; }
+.choice { text-align: left; border: 1.5px solid var(--line); background: var(--card); border-radius: 10px; padding: 10px 12px; cursor: pointer; min-height: 46px; line-height: 1.7; }
+.choice:hover { border-color: var(--accent); }
+.choice.bad { border-color: var(--bad); background: var(--bad-soft); }
+.choice.ok { border-color: var(--ok); background: var(--ok-soft); }
+.donebox .dtitle { font-family: var(--display); font-size: 1.25rem; font-weight: 800; color: var(--ok); }
+
+/* typed answers + keypad */
+.fields { display: grid; gap: 10px; }
+.fld label { display: block; font-weight: 700; margin-bottom: 4px; }
+.fld .lab { font-family: var(--math); font-size: 1.1rem; }
+.fld input { width: 100%; min-height: 46px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--paper); font-family: var(--math); font-size: 1.2rem; padding: 6px 12px; }
+.fld input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); background: var(--card); }
+.fld input.ok { border-color: var(--ok); background: var(--ok-soft); }
+.fld input.bad { border-color: var(--bad); background: var(--bad-soft); }
+.prev { min-height: 1.6em; margin-top: 3px; font-size: .95rem; color: var(--muted); }
+.prev .m { color: var(--ink); }
+.pad { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 10px; }
+.pad button { min-height: 42px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); font-family: var(--math); font-size: 1.15rem; cursor: pointer; padding: 0; }
+.pad button:active { background: var(--accent-soft); }
+.pad .fn { font-family: var(--body); font-size: .82rem; font-weight: 700; }
+.pad .w2 { grid-column: span 2; }
+.tip { font-size: .82rem; color: var(--muted); margin-top: 6px; }
+
+/* working */
+.log ol { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 6px; }
+.log li { font-size: 1rem; line-height: 2.1; overflow-x: auto; }
+.log li .pl { font-weight: 700; color: var(--muted); margin-right: 6px; font-size: .9rem; }
+.log li.sep { border-top: 1px dashed var(--line); margin-top: 4px; padding-top: 4px; }
+.log .empty { color: var(--muted); font-size: .9rem; margin: 0; }
+.log li.shown { color: var(--note); }
+
+/* rows table (expansion) */
+.rows { display: grid; gap: 6px; }
+.row { display: grid; grid-template-columns: 54px minmax(0, 1fr); align-items: center; gap: 10px; padding: 6px 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--paper); }
+.row .tn { font-family: var(--math); font-size: 1.05rem; color: var(--muted); }
+.row .tn small { display: block; font-family: var(--body); font-size: .72rem; }
+.row .bd { overflow-x: auto; font-family: var(--math); font-size: 1.1rem; line-height: 2.2; white-space: nowrap; }
+.row .res { font-weight: 500; }
+.row .res.q { color: var(--muted); }
+.row.on { border-color: var(--accent); background: var(--accent-soft); }
+.row.done { background: var(--card); }
+.row.done .res { color: var(--ok); }
+
+/* drag-to-fill boxes */
+.tray { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 10px; margin-bottom: 10px; border-radius: 12px; border: 1px dashed var(--line); }
+.tray .bl { font-size: .74rem; letter-spacing: .07em; text-transform: uppercase; font-weight: 700; color: var(--muted); width: 100%; }
+.tile { font-family: var(--math); font-size: 1.3rem; min-width: 58px; min-height: 56px; padding: 4px 16px; border-radius: 10px; border: 2px solid var(--cc); background: var(--card); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; display: inline-flex; align-items: center; justify-content: center; }
+.tile.sel { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); }
+.slot { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; min-width: 2.8em; min-height: 2.2em; padding: 0 .3em; margin: .15em; border: 1.8px dashed var(--accent); border-radius: 7px; background: var(--card); cursor: pointer; font-size: 1em; line-height: 1.2; }
+.slot.sm { min-width: 2.6em; min-height: 2em; font-size: .95em; }
+sup .slot.sm { min-width: 3em; min-height: 2.5em; font-size: 1.25em; }
+sup .slot { vertical-align: baseline; }
+.slot.full { border-style: solid; background: var(--accent-soft); }
+.slot.bad { border-color: var(--bad); background: var(--bad-soft); }
+.slot.drop { background: var(--mark-soft); border-color: var(--mark); }
+.row.gt { grid-template-columns: 1fr; }
+.row.on .bd { line-height: 3.4; padding: 6px 0; }
+@media (max-width: 520px) { .slot { min-width: 2.3em; margin: .1em; } .slot.sm { min-width: 2.1em; } sup .slot.sm { min-width: 2.3em; min-height: 2.2em; font-size: 1.1em; } .row.gt .bd { font-size: 1rem; } }
+
+/* click-to-split */
+.splitrow { line-height: 3 !important; }
+.splitbtn { font: inherit; color: inherit; background: var(--mark-soft); border: 2px dashed var(--note); border-radius: 10px; padding: 0 8px; margin: 0 3px; cursor: pointer; position: relative; line-height: 2.4; }
+.splitbtn:hover { background: var(--mark); }
+.splitbtn .cut { position: absolute; top: -.95em; left: 50%; transform: translateX(-50%); font-family: var(--body); font-size: .62rem; font-weight: 700; color: var(--note); background: var(--card); padding: 0 5px; border-radius: 6px; white-space: nowrap; line-height: 1.5; }
+.splitdone { display: inline-block; padding: 0 6px; margin: 0 3px; border-radius: 10px; background: var(--ok-soft); animation: pop .35s ease; }
+@keyframes pop { 0% { transform: scale(.85); opacity: .3; } 100% { transform: scale(1); opacity: 1; } }
+
+/* pairing board */
+.pb { display: grid; gap: 12px; }
+.brk { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 10px; border-radius: 12px; border: 1px dashed var(--line); }
+.brk .bl { font-size: .74rem; letter-spacing: .07em; text-transform: uppercase; font-weight: 700; color: var(--muted); width: 100%; }
+.chip { font-family: var(--math); font-size: 1.15rem; min-height: 46px; padding: 4px 14px; border-radius: 12px; border: 2px solid var(--ca); background: var(--card); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; line-height: 1.6; display: inline-flex; align-items: center; }
+.chip.r { border-color: var(--cb); }
+.chip.sel { box-shadow: 0 0 0 4px var(--accent-soft); background: var(--accent-soft); }
+.chip.used { border-style: solid; background: var(--ok-soft); }
+.chip.drop { background: var(--mark-soft); }
+.chip.shake { animation: shake .35s; border-color: var(--bad); }
+.dots { font-family: var(--math); font-size: 1.2rem; color: var(--muted); }
+@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.ghost { position: fixed; z-index: 99; pointer-events: none; opacity: .9; transform: translate(-50%, -60%); box-shadow: var(--shadow); }
+.pairs { display: grid; gap: 6px; }
+.pairs .pr { font-family: var(--math); font-size: 1.1rem; padding: 6px 10px; border-radius: 10px; background: var(--ok-soft); border-left: 4px solid var(--ok); line-height: 2; overflow-x: auto; white-space: nowrap; }
+.pairs .none { color: var(--muted); font-size: .9rem; }
+.target { font-size: .95rem; }
+
+/* maths */
+.m { font-family: var(--math); font-size: 1.12em; white-space: nowrap; }
+.m i, .fline i, .row i, .chip i, .pr i { font-style: italic; }
+.fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 .1em; font-size: .9em; line-height: 1.12; }
+.fr > span:first-child { border-bottom: 1.3px solid currentColor; padding: 0 .15em; }
+.fr > span:last-child { padding: 0 .15em; }
+.bc { display: inline-flex; align-items: center; vertical-align: middle; margin: 0 .05em; }
+.bc .p { font-size: 1.85em; line-height: 1; font-weight: 400; transform: scaleX(.75); display: inline-block; margin-top: -.1em; }
+.bc .s { display: inline-flex; flex-direction: column; text-align: center; line-height: 1.08; font-size: .82em; }
+sup { font-size: .72em; }
+.bp { font-size: 1.45em; line-height: 1; vertical-align: -.08em; font-weight: 400; }
+.ka { color: var(--ca); font-weight: 500; }
+.kb { color: var(--cb); font-weight: 500; }
+.kc { color: var(--cc); font-weight: 500; }
+.hl { background: var(--mark); border-radius: 4px; box-shadow: 0 0 0 2px var(--mark); }
+
+@media (max-width: 900px) {
+  .grid2 { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
+  .colL, .side { display: contents; }
+  .qcard { order: 1; margin-bottom: 0; } #board { order: 2; } .steps { order: 3; } .scard { order: 4; } #logcard { order: 5; }
+}
+.log { padding: 12px 16px; }
+@media (min-width: 901px) { .colL { display: grid; gap: 12px; align-content: start; } }
+.colL .qcard { margin-bottom: 0; }
+.widget { margin-bottom: 0; }
+#board:has(.widget:empty) { display: none; }
+.seg .sl { display: none; }
+@media (max-width: 560px) { #tabs .ll { display: none; } #tabs .sl { display: inline; } }
+@media (max-width: 560px) {
+  .brand span { display: none; }
+  .top { position: static; }
+  .top-in { gap: 8px; }
+  .seg button { padding: 6px 11px; font-size: .85rem; }
+  .qcard .qtext { font-size: 1rem; }
+  .fline { font-size: 1rem; }
+  .row { grid-template-columns: 44px minmax(0, 1fr); padding: 6px 8px; }
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">nC<sub style="font-size:.6em">r</sub></div>
+    <div><b>Binomial Theorem Lab</b><span>expand, pair, general term, exam practice</span></div>
+  </div>
+  <div class="seg" role="group" aria-label="Topic" id="tabs">
+    <button data-tab="exp" aria-pressed="true">Expand</button>
+    <button data-tab="pair" aria-pressed="false"><span class="ll">× Linear factor</span><span class="sl">× Factor</span></button>
+    <button data-tab="gen" aria-pressed="false"><span class="ll">General term</span><span class="sl">Tᵣ₊₁</span></button>
+    <button data-tab="exam" aria-pressed="false"><span class="ll">Exam-style</span><span class="sl">Exam</span></button>
+  </div>
+  <div class="seg lvl" role="group" aria-label="Level" id="levels">
+      <button data-l="easy" aria-pressed="true">Easy</button>
+      <button data-l="medium" aria-pressed="false">Medium</button>
+      <button data-l="hard" aria-pressed="false">Hard</button>
+  </div>
+
+</div></header>
+
+<div class="fsheet"><section class="card fcard" id="fcard">
+  <div class="fhead"><span class="tag">Formula sheet · Binomial expansion</span><button class="btn small" id="ftoggle" aria-expanded="true">Hide</button></div>
+  <div class="fbody" id="fbody"></div>
+</section></div>
+
+<main class="app">
+  <div class="bar">
+    <div class="newq"><span class="solved" id="solved"></span><button class="btn primary" id="next">New question ↻</button></div>
+  </div>
+  <div class="grid2">
+    <div class="colL">
+      <section class="card qcard" id="qcard"></section>
+      <section class="card board" id="board"><div class="widget" id="widget"></div></section>
+      <section class="card log" id="logcard"><h4>Working</h4><div id="log"></div></section>
+    </div>
+    <aside class="side">
+      <div class="steps" id="steps"></div>
+      <section class="card scard" id="scard"></section>
+    </aside>
+  </div>
+</main>
+<script>
+'use strict';
+/* ============ helpers ============ */
+const MINUS = '−';
+const $ = s => document.querySelector(s);
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const ri = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function nCr(n, r) { if (r < 0 || r > n) return 0; r = Math.min(r, n - r); let v = 1; for (let i = 1; i <= r; i++) v = v * (n - r + i) / i; return Math.round(v); }
+const frac = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const M = h => `<span class="m">${h}</span>`;
+const bc = (n, r) => `<span class="bc"><span class="p">(</span><span class="s"><span>${n}</span><span>${r}</span></span><span class="p">)</span></span>`;
+const X = '<i>x</i>', Rr = '<i>r</i>';
+const Tsub = s => `<i>T</i><sub>${s}</sub>`;
+const Tr1 = Tsub(`${Rr}+1`);
+
+/* ============ exact rationals [num, den] ============ */
+function rat(n, d = 1) {
+  if (!Number.isFinite(n) || !Number.isFinite(d) || d === 0) throw new PErr('That number is too big or undefined.');
+  if (d < 0) { n = -n; d = -d; }
+  const g = gcd(n, d) || 1; return [n / g, d / g];
+}
+const R0 = [0, 1], R1 = [1, 1];
+const radd = (a, b) => rat(a[0] * b[1] + b[0] * a[1], a[1] * b[1]);
+const rmul = (a, b) => { const g1 = gcd(a[0], b[1]) || 1, g2 = gcd(b[0], a[1]) || 1; return rat((a[0] / g1) * (b[0] / g2), (a[1] / g2) * (b[1] / g1)); };
+const rinv = a => rat(a[1], a[0]);
+const rdiv = (a, b) => rmul(a, rinv(b));
+const rneg = a => [-a[0], a[1]];
+const rabs = a => [Math.abs(a[0]), a[1]];
+function rpow(a, k) { if (k < 0) return rpow(rinv(a), -k); let v = R1; for (let i = 0; i < k; i++) v = rmul(v, a); return v; }
+const req = (a, b) => a[0] === b[0] && a[1] === b[1];
+const rnum = a => a[0] / a[1];
+function fromDec(t) { const [i, f = ''] = t.split('.'); return rat(Number(i + f), 10 ** f.length); }
+function ratHTML(a, signed = true) { const s = a[0] < 0 && signed ? MINUS : ''; const n = Math.abs(a[0]); return s + (a[1] === 1 ? n : frac(n, a[1])); }
+function ratTxt(a) { return (a[0] < 0 ? '-' : '') + Math.abs(a[0]) + (a[1] === 1 ? '' : '/' + a[1]); }
+
+/* ============ polynomials: arrays of terms {c: rat, pw: {var: int}} ============ */
+class PErr extends Error {}
+const pwKey = pw => Object.keys(pw).filter(v => pw[v]).sort().map(v => v + '^' + pw[v]).join(' ');
+function norm(terms) {
+  const m = new Map();
+  for (const t of terms) {
+    const pw = {}; for (const v in t.pw) if (t.pw[v]) pw[v] = t.pw[v];
+    const k = pwKey(pw), e = m.get(k);
+    if (e) e.c = radd(e.c, t.c); else m.set(k, { c: t.c, pw });
+  }
+  return [...m.values()].filter(t => t.c[0] !== 0);
+}
+const mono = (c, pw = {}) => norm([{ c: Array.isArray(c) ? c : rat(c), pw }]);
+const K = c => mono(c);
+const xt = (c, p = 0, more = {}) => mono(c, Object.assign({ x: p }, more));
+const V = (v, e = 1) => mono(1, { [v]: e });
+const padd = (...ps) => norm(ps.flat());
+const pneg = p => p.map(t => ({ c: rneg(t.c), pw: t.pw }));
+const psub = (a, b) => padd(a, pneg(b));
+const pscale = (p, r) => norm(p.map(t => ({ c: rmul(t.c, Array.isArray(r) ? r : rat(r)), pw: t.pw })));
+function pmul(...ps) {
+  return ps.reduce((a, b) => {
+    const out = [];
+    for (const s of a) for (const t of b) {
+      const pw = Object.assign({}, s.pw); for (const v in t.pw) pw[v] = (pw[v] || 0) + t.pw[v];
+      out.push({ c: rmul(s.c, t.c), pw });
+    }
+    return norm(out);
+  }, K(1));
+}
+function ppow(p, k) {
+  if (k < 0) {
+    if (p.length !== 1) throw new PErr('Negative powers only work on a single term.');
+    const t = p[0], pw = {}; for (const v in t.pw) pw[v] = t.pw[v] * k;
+    return norm([{ c: rpow(t.c, k), pw }]);
+  }
+  let v = K(1); for (let i = 0; i < k; i++) v = pmul(v, p); return v;
+}
+function peq(a, b) { const d = psub(a, b); return d.length === 0; }
+const isConst = p => p.length === 0 || (p.length === 1 && Object.keys(p[0].pw).length === 0);
+const cval = p => p.length ? p[0].c : R0;
+const xpow = (p, v = 'x') => p.length ? (p[0].pw[v] || 0) : 0;
+const pcoef = p => p.length ? p[0].c : R0;
+function coefX(p, t, v = 'x') {   // the coefficient of v^t, as a polynomial in the other letters
+  return norm(p.filter(s => (s.pw[v] || 0) === t).map(s => { const pw = Object.assign({}, s.pw); delete pw[v]; return { c: s.c, pw }; }));
+}
+function subs(p, v, val) {     // replace a letter by a number
+  return padd(...p.map(s => { const pw = Object.assign({}, s.pw); const e = pw[v] || 0; delete pw[v]; return [{ c: rmul(s.c, rpow(val, e)), pw }]; }));
+}
+const pabs = p => p.map(t => ({ c: rabs(t.c), pw: t.pw }));
+const noX = p => p.map(t => { const pw = Object.assign({}, t.pw); delete pw.x; return { c: t.c, pw }; });
+const vars = p => [...new Set(p.flatMap(t => Object.keys(t.pw)))];
+
+/* ---- HTML for polynomials, paper style: 3x/2, 448/x², 1792k²x² ---- */
+const letH = (v, e) => `<i>${v}</i>` + (e !== 1 ? `<sup>${e}</sup>` : '');
+function letters(pw, sign) {
+  return Object.keys(pw).filter(v => Math.sign(pw[v]) === sign).sort((a, b) => (a === 'x') - (b === 'x') || a.localeCompare(b)).map(v => letH(v, Math.abs(pw[v]))).join('');
+}
+let IDX = false;   // index form for a and b in the general term: −x⁻¹, ½x⁻⁶
+function idxH(p) { IDX = true; try { return polyHTML(p); } finally { IDX = false; } }
+const parI = p => brk(idxH(p));
+function monoAbsHTML(t) {
+  if (IDX) {
+    const n = Math.abs(t.c[0]), d = t.c[1];
+    const ls = Object.keys(t.pw).filter(v => t.pw[v]).sort((a, b) => (a === 'x') - (b === 'x') || a.localeCompare(b)).map(v => `<i>${v}</i>` + (t.pw[v] !== 1 ? `<sup>${t.pw[v] < 0 ? MINUS + (-t.pw[v]) : t.pw[v]}</sup>` : '')).join('');
+    return (d !== 1 ? frac(n, d) : (n === 1 && ls ? '' : n)) + ls;
+  }
+  const n = Math.abs(t.c[0]), d = t.c[1], up = letters(t.pw, 1), dn = letters(t.pw, -1);
+  const num = n === 1 && up ? up : n + up;
+  if (!dn && d === 1) return num;
+  return frac(num, (d === 1 ? '' : d) + dn);
+}
+function polyHTML(p, o = {}) {
+  if (!p.length) return '0';
+  const v = o.main || 'x', dir = o.order === 'desc' ? -1 : 1;
+  const ts = o.keep ? p : p.slice().sort((a, b) => dir * ((a.pw[v] || 0) - (b.pw[v] || 0)) || pwKey(a.pw).localeCompare(pwKey(b.pw)));
+  return ts.map((t, i) => {
+    const neg = t.c[0] < 0, body = monoAbsHTML(t);
+    return i === 0 ? (neg ? MINUS : '') + body : ` ${neg ? MINUS : '+'} ${body}`;
+  }).join('');
+}
+const PH = (p, o) => M(polyHTML(p, o));
+const brk = h => h.includes('class="fr"') ? `<span class="bp">(</span>${h}<span class="bp">)</span>` : `(${h})`;
+const par = p => brk(polyHTML(p));
+// something a student could type for this polynomial (used for tests)
+function polyTxt(p) {
+  if (!p.length) return '0';
+  return p.map((t, i) => {
+    const n = Math.abs(t.c[0]), d = t.c[1];
+    const ls = Object.keys(t.pw).sort().map(v => v + (t.pw[v] === 1 ? '' : '^' + t.pw[v])).join('');
+    let body = (n === 1 && d === 1 && ls) ? ls : (d === 1 ? n + ls : n + '/' + d + ls);
+    return (t.c[0] < 0 ? '-' : i ? '+' : '') + body;
+  }).join('');
+}
+
+/* ============ parser: what the student types -> polynomial ============ */
+function parse(src, allowed) {
+  let s = String(src).replace(/[−–—]/g, '-').replace(/[×·∙]/g, '*').replace(/²/g, '^2').replace(/³/g, '^3').replace(/⁴/g, '^4').replace(/\s+/g, '');
+  if (!s) throw new PErr('Type an answer first.');
+  const toks = []; let i = 0;
+  while (i < s.length) {
+    const ch = s[i];
+    if (/[0-9.]/.test(ch)) {
+      let j = i; while (j < s.length && /[0-9.]/.test(s[j])) j++;
+      const t = s.slice(i, j); if (!/^(\d+(\.\d+)?|\.\d+)$/.test(t)) throw new PErr(`Can't read the number “${t}”.`);
+      toks.push({ k: 'n', v: t[0] === '.' ? '0' + t : t }); i = j;
+    } else if (/[a-zA-Z]/.test(ch)) {
+      const v = ch.toLowerCase();
+      if (!allowed.includes(v)) throw new PErr(allowed.length ? `Use only ${allowed.map(a => `“${a}”`).join(', ')} as letters here.` : 'Type a number here (no letters).');
+      toks.push({ k: 'v', v }); i++;
+    } else if ('+-*/^()'.includes(ch)) { toks.push({ k: ch }); i++; }
+    else throw new PErr(`Can't read “${ch}”.`);
+  }
+  let p = 0;
+  const peek = () => toks[p], eat = k => (toks[p] && toks[p].k === k) ? (p++, true) : false;
+  function expr() {
+    let left = unary();
+    left = termRest(left);
+    while (peek() && (peek().k === '+' || peek().k === '-')) {
+      const op = toks[p++].k; const r = termRest(power());
+      left = op === '+' ? padd(left, r) : psub(left, r);
+    }
+    return left;
+  }
+  function termRest(left) {
+    for (;;) {
+      const t = peek(); if (!t) break;
+      if (t.k === '*') { p++; left = pmul(left, unary()); }
+      else if (t.k === '/') {
+        p++; const d = unary();
+        if (!d.length) throw new PErr("Can't divide by zero.");
+        if (d.length !== 1) throw new PErr("Can't divide by a bracket with two terms here.");
+        left = pmul(left, ppow(d, -1));
+      } else if (t.k === 'n' || t.k === 'v' || t.k === '(') left = pmul(left, power());
+      else break;
+    }
+    return left;
+  }
+  function unary() { if (eat('-')) return pneg(unary()); if (eat('+')) return unary(); return power(); }
+  function power() {
+    const base = atom();
+    if (eat('^')) {
+      const paren = eat('('), neg = eat('-'), t = peek();
+      if (!t || t.k !== 'n' || t.v.includes('.')) throw new PErr('Powers must be whole numbers, like x^2 or x^-3.');
+      p++; const e = Number(t.v) * (neg ? -1 : 1);
+      if (paren && !eat(')')) throw new PErr('A bracket is not closed.');
+      if (Math.abs(e) > 99) throw new PErr('That power is too big.');
+      return ppow(base, e);
+    }
+    return base;
+  }
+  function atom() {
+    const t = peek(); if (!t) throw new PErr('Something is missing at the end.');
+    p++;
+    if (t.k === 'n') return K(fromDec(t.v));
+    if (t.k === 'v') return V(t.v);
+    if (t.k === '(') { const e = expr(); if (!eat(')')) throw new PErr('A bracket is not closed.'); return e; }
+    if (t.k === '-') return pneg(power());
+    throw new PErr(`Something is missing before “${t.k}”.`);
+  }
+  const out = expr();
+  if (p < toks.length) throw new PErr(toks[p].k === ')' ? 'There is an extra “)”.' : 'Check what you typed.');
+  return out;
+}
+
+/* ============ binomials (a + b)^n with monomial a, b ============ */
+function Bin(a, b, n, o = {}) {
+  return Object.assign({ a, b, n, order: 'asc', term(r) { return pmul(K(nCr(this.n, r)), ppow(this.a, this.n - r), ppow(this.b, r)); } }, o);
+}
+// written form, e.g. (2 − kx)^8; swap writes b first
+function binW(B, nH) { const sv = IDX; IDX = false; try { return binW_(B, nH); } finally { IDX = sv; } }
+function binW_(B, nH) {
+  const [f, s] = B.swap ? [B.b, B.a] : [B.a, B.b];
+  const neg = pcoef(s)[0] < 0;
+  return `${brk(`${polyHTML(f)} ${neg ? MINUS : '+'} ${polyHTML(pabs(s))}`)}<sup>${nH ?? B.n}</sup>`;
+}
+const binM = (B, nH) => M(binW(B, nH));
+// (n r)(a)^(n−r)(b)^r with numbers in
+function subHTML(B, r) {
+  return `${bc(B.n, r)}<span class="ka">${par(B.a)}</span><sup>${B.n - r}</sup><span class="kb">${par(B.b)}</span><sup>${r}</sup>`;
+}
+function gtHTML(B) {
+  return `${bc(B.n, Rr)}<span class="ka">${parI(B.a)}</span><sup>${B.n}${MINUS}${Rr}</sup><span class="kb">${parI(B.b)}</span><sup>${Rr}</sup>`;
+}
+const expandP = (B, k) => padd(...Array.from({ length: k }, (_, r) => B.term(r)));
+const order = B => ({ order: B.order });
+
+/* ============ stage builders ============ */
+// Stage kinds: choice, input (typed fields), rows (expansion table on the board), pair (drag-to-pair board)
+const choice = o => Object.assign({ type: 'choice' }, o);
+const input = o => Object.assign({ type: 'input' }, o);
+const fPoly = (label, expect, vs, o = {}) => Object.assign({ kind: 'poly', label, expect, vars: vs }, o);
+const fNums = (label, expect, o = {}) => Object.assign({ kind: 'nums', label, expect: expect.map(e => Array.isArray(e) ? e : rat(e)) }, o);
+const fRat = (label, expect, o = {}) => Object.assign({ kind: 'rat', label, expect }, o);
+const fR = (label, expect, o = {}) => Object.assign({ kind: 'rnone', label, expect }, o);   // r, or "none"
+const fApprox = (label, expect, tol, o = {}) => Object.assign({ kind: 'approx', label, expect, tol }, o);
+const vlist = p => [...new Set(['x', ...vars(p)])];
+
+function absTxt(B) { return B.order === 'desc' ? 'descending' : 'ascending'; }
+
+// which is a, which is b (with the sign)
+function identify(B, o = {}) {
+  const nH = o.nH ?? B.n;
+  const ph = o.gt ? idxH : polyHTML;
+  const opt = (a, b) => `${M(`<i>a</i> = ${ph(a)}`)}, &nbsp;${M(`<i>b</i> = ${ph(b)}`)}, &nbsp;${M(`<i>n</i> = ${nH}`)}`;
+  const bNeg = pcoef(B.b)[0] < 0;
+  const opts = [{ h: opt(B.a, B.b), ok: true }];
+  opts.push({ h: opt(B.a, pneg(B.b)), why: bNeg ? 'The minus sign in the bracket belongs to b, so b is negative.' : 'Nothing in the bracket makes b negative here.' });
+  if (o.gt) {
+    const t = B.b[0], c = t.c;
+    if (c[1] !== 1 || Math.abs(c[0]) !== 1) {
+      const wrong = norm([{ c: rat(Math.sign(c[0]) * c[1], Math.abs(c[0])), pw: t.pw }]);
+      if (!peq(wrong, B.b)) opts.push({ h: opt(B.a, wrong), why: `Look again at the number in b: it is ${M(ratHTML(c))}, not ${M(ratHTML(pcoef(wrong)))}.` });
+    }
+    if (t.pw.x) {
+      const nx = norm([{ c: t.c, pw: Object.assign({}, t.pw, { x: 0 }) }]);
+      opts.push({ h: opt(B.a, nx), why: `b keeps its power of ${X}: it is ${PH(B.b)}.` });
+    }
+  } else {
+    opts.push({ h: opt(B.b, B.a), why: B.order === 'desc'
+      ? `For descending powers of ${X}, a is the term with the higher power of ${X}, so the powers of ${X} go down as r goes up.`
+      : `For ascending powers of ${X}, a is the term with the lower power of ${X} (the constant), so the powers of ${X} go up as r goes up.` });
+    const t = B.b[0];
+    if (Math.abs(t.c[0]) !== 1 || t.c[1] !== 1) {
+      const nb = norm([{ c: rat(Math.sign(t.c[0])), pw: t.pw }]);
+      opts.push({ h: opt(B.a, nb), why: `b is the whole second term, number included: ${PH(B.b)}.` });
+    }
+  }
+  return choice({
+    title: 'Match it to (a + b)ⁿ',
+    ask: o.ask || `Write ${binM(B, nH)} in the form ${M('(<i>a</i> + <i>b</i>)<sup><i>n</i></sup>')}. Which is right?`,
+    opts: opts.slice(0, 4), reason: o.reason || (bNeg ? `The minus sign goes with b: ${M(`<i>b</i> = ${ph(B.b)}`)}.` : '') + (o.gt && xpow(B.b) < 0 ? ` In index form, ${M(`${polyHTML(B.b)} = ${idxH(B.b)}`)}.` : ''),
+    log: `${M(`<i>a</i> = ${ph(B.a)}, &nbsp;<i>b</i> = ${ph(B.b)}, &nbsp;<i>n</i> = ${nH}`)}`,
+  });
+}
+
+// type each term of the expansion, row by row
+function rows(B, count, o = {}) {
+  const vs = vlist(padd(B.a, B.b));
+  const rs = Array.from({ length: count }, (_, r) => ({ r, expect: B.term(r) }));
+  return {
+    type: 'rows', B, rows: rs, vars: vs, title: o.title || 'Work out each term',
+    ask: o.ask || `Use ${M(`${Tr1} = ${bc('<i>n</i>', Rr)}<span class="ka"><i>a</i></span><sup><i>n</i>${MINUS}<i>r</i></sup><span class="kb"><i>b</i></span><sup><i>r</i></sup>`)} for r = 0, 1, 2, … Simplify each term.`,
+    log: o.log || (`${binM(B)} = ${PH(expandP(B, count), order(B))}` + (count <= B.n ? M(' + …') : '')),
+  };
+}
+
+function rowHint(B, r) {
+  const A = ppow(B.a, B.n - r), Bb = ppow(B.b, r);
+  return `${bc(B.n, r)} = ${nCr(B.n, r)}, &nbsp;${par(B.a)}<sup>${B.n - r}</sup> = ${polyHTML(A)}, &nbsp;${par(B.b)}<sup>${r}</sup> = ${polyHTML(Bb)}. Multiply these together.`;
+}
+function rowDiag(B, r, g) {
+  const E = B.term(r);
+  if (peq(g, pneg(E))) return `Check the sign. ${M(`${par(B.b)}<sup>${r}</sup>`)} is ${pcoef(B.b)[0] < 0 && r % 2 ? 'negative because r is odd' : 'positive'} here.`;
+  const C = nCr(B.n, r);
+  if (C > 1 && peq(pscale(g, C), E)) return `You've left out ${M(bc(B.n, r) + ' = ' + C)}.`;
+  if (g.length === 1 && E.length === 1) {
+    if (req(rabs(g[0].c), rabs(E[0].c)) && pwKey(g[0].pw) !== pwKey(E[0].pw)) return `The number is right but the letters or powers are not. ${M(`${par(B.b)}<sup>${r}</sup>`)} raises every part of b to the power ${r}.`;
+    if (pwKey(g[0].pw) === pwKey(E[0].pw)) {
+      const bc0 = pcoef(B.b);
+      if (r > 1 && peq(g, pmul(K(C), ppow(B.a, B.n - r), pscale(ppow(norm([{ c: R1, pw: B.b[0].pw }]), r), bc0)))) return `Raise the number in b to the power ${r} as well: ${M(`(${ratHTML(bc0)})<sup>${r}</sup> = ${ratHTML(rpow(bc0, r))}`)}.`;
+      return 'The letters and powers are right. Recheck the number.';
+    }
+  }
+  return null;
+}
+
+// drag-to-pair: F = factor terms (array of monomial polys), T = expansion terms shown, t = target power of x
+function pairStage(F, T, t, o = {}) {
+  const valid = [];
+  F.forEach((f, i) => T.forEach((g, j) => { if (xpow(pmul(f, g)) === t) valid.push([i, j]); }));
+  const tH = t === 0 ? 'the constant term (no x)' : M(t === 1 ? X : `${X}<sup>${t}</sup>`);
+  const prods = valid.map(([i, j]) => pmul(F[i], T[j]));
+  const sum = padd(...prods);
+  return {
+    type: 'pair', F, T, t, valid, more: o.more !== false, fMore: o.fMore, fL: o.fL, tL: o.tL, fH: o.fH, tH: o.tH,
+    title: o.title || `Pair terms that give ${t === 0 ? 'a constant' : (t === 1 ? 'x' : 'x' + sup(t))}`,
+    ask: o.ask || `Drag a term from the first bracket onto a term in the expansion (or tap one, then the other). Find <b>every</b> pair whose product is ${t === 0 ? 'a constant' : 'a term in ' + tH}.`,
+    sum,
+    log: o.log || `${t === 0 ? 'Constant terms' : M(t === 1 ? X : `${X}<sup>${t}</sup>`) + ' terms'}: ${M(valid.map(([i, j]) => `${par(F[i])}${par(T[j])}`).join(' + ') || '0')} = ${M(prods.length ? polyHTML(prods.flat(), { keep: true }) : '0')}`,
+  };
+}
+const sup = n => String(n).replace(/-/g, '⁻').replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+const sgn = t => t < 0 ? MINUS + (-t) : String(t);
+const xPowH = t => t === 0 ? 'x⁰' : t === 1 ? X : `${X}<sup>${sgn(t)}</sup>`;
+function termsTxt(ps) { return ps.map((p, i) => (i && pcoef(p)[0] >= 0 ? ' + ' : i ? ' ' : '') + polyHTML(p).replace(/^−/, i ? '− ' : '−')).join(''); }
+
+// the sum after pairing
+function sumStage(P, o = {}) {
+  const c = coefX(P.sum, P.t);
+  const vs = o.vars || vars(c);
+  return input({
+    title: o.title || 'Add them up',
+    ask: o.ask || `Add the products you found. What is the ${P.t === 0 ? 'constant term' : 'coefficient of ' + M(xPowH(P.t))}?${vs.length ? ` (in terms of ${vs.map(v => M(`<i>${v}</i>`)).join(', ')})` : ''}`,
+    fields: [fPoly(P.t === 0 ? 'Constant term' : `Coefficient of ${xPowH(P.t)}`, c, vs)],
+    hint: `Take the numbers (coefficients) from each pair and add them. Watch the signs.`,
+    ans: PH(c),
+    log: o.log || `${P.t === 0 ? 'Constant term' : 'Coefficient of ' + M(xPowH(P.t))} = ${PH(c)}`,
+  });
+}
+
+/* ---- general term stages ---- */
+function powerExpr(B) { const p = xpow(B.a), q = xpow(B.b); return padd(K(p * B.n), mono(q - p, { r: 1 })); }
+function powerStages(B) {
+  const p = xpow(B.a), q = xpow(B.b), e = powerExpr(B), n = B.n;
+  const ca = noX(B.a), cb = noX(B.b), letA = vars(ca), letB = vars(cb);
+  const nr = `${n}${MINUS}${Rr}`, sg = k => k < 0 ? MINUS + (-k) : String(k);
+  const xP = (k, ex) => `<span class="kc">(${X}<sup>${sg(k)}</sup>)</span><sup>${ex}</sup>`;
+  const split = `${bc(n, Rr)}<span class="ka">${par(ca)}</span><sup>${nr}</sup>${xP(p, nr)}<span class="kb">${par(cb)}</span><sup>${Rr}</sup>${xP(q, Rr)}`;
+  const pa = padd(K(p * n), mono(-p, { r: 1 })), pb = mono(q, { r: 1 });
+  const negHint = q < 0 ? ` A power of ${X} on the bottom is a negative power: ${M(`${frac(1, `${X}<sup>${-q}</sup>`)} = ${X}<sup>${q}</sup>`)}.` : '';
+  const powDiag = (want, isB) => g => {
+    const v = isConst(g) ? rnum(cval(g)) : null;
+    if (v !== null && v === -want && want < 0) return `${M(polyHTML(isB ? B.b : B.a))} has ${X} on the bottom, so the power is negative: ${M(`${frac(1, `${X}<sup>${-want}</sup>`)} = ${X}<sup>${want}</sup>`)}.`;
+    if (v !== null && want === 1 && v === 0) return `${M(X)} on its own is ${M(`${X}<sup>1</sup>`)}.`;
+    return null;
+  };
+  const numDiag = (c, isB) => g => peq(g, pneg(c)) ? (isB ? 'Keep the sign with the number: b is ' + PH(B.b) + '.' : 'Check the sign.') : (peq(g, K(0)) ? `If there is no number in front, the number is 1.` : null);
+  return [
+    {
+      type: 'split', title: 'Split each bracket',
+      ask: `Click the <span class="ka">a</span> bracket and the <span class="kb">b</span> bracket in ${M(Tr1)} to split each one into <b>a number</b> and <b>a power of ${X}</b>.`,
+      pre: bc(n, Rr),
+      aWhole: `<span class="ka">${parI(B.a)}</span><sup>${nr}</sup>`, aSplit: `<span class="ka">${par(ca)}</span><sup>${nr}</sup>${xP(p, nr)}`,
+      bWhole: `<span class="kb">${parI(B.b)}</span><sup>${Rr}</sup>`, bSplit: `<span class="kb">${par(cb)}</span><sup>${Rr}</sup>${xP(q, Rr)}`,
+      aNote: `${M(`${idxH(B.a)} = ${polyHTML(ca)} × ${X}<sup>${sg(p)}</sup>`)}`, bNote: `${M(`${idxH(B.b)} = ${polyHTML(cb)} × ${X}<sup>${sg(q)}</sup>`)}`,
+      log: `${M(`${Tr1} = ${split}`)}`,
+    },
+    input({
+      title: 'Simplify the indices',
+      ask: `${M(`${Tr1} = ${split}`)}<br>Use ${M(`(${X}<sup><i>m</i></sup>)<sup><i>k</i></sup> = ${X}<sup><i>mk</i></sup>`)}. Simplify the indices: write the power of ${X} for each <span class="kc">purple</span> part, in terms of r.`,
+      fields: [fPoly(`<span class="kc">(<i>x</i><sup>${sg(p)}</sup>)<sup>${nr}</sup></span> = <span class="kc"><i>x</i></span><sup>?</sup>  &nbsp;<small>power of x:</small>`, pa, ['r'], { main: 'r', diag: g => peq(g, padd(K(p * n), mono(p, { r: 1 }))) || peq(g, padd(K(p * n), mono(-1, { r: 1 }))) && p !== 1 ? `Multiply ${p} by both parts of the bracket: ${M(`${p}(${nr}) = ${polyHTML(pa, { main: 'r' })}`)}.` : null }),
+        fPoly(`<span class="kc">(<i>x</i><sup>${sg(q)}</sup>)<sup><i>r</i></sup></span> = <span class="kc"><i>x</i></span><sup>?</sup>  &nbsp;<small>power of x:</small>`, pb, ['r'], { main: 'r' })],
+      hint: `${M(`${sg(p)}(${nr})`)} and ${M(`${sg(q)}${Rr}`)}. Expand the bracket.`,
+      ans: `${M(`${X}<sup>${polyHTML(pa, { main: 'r' })}</sup>`)} and ${M(`${X}<sup>${polyHTML(pb, { main: 'r' })}</sup>`)}`,
+      log: `${M(`(${X}<sup>${sg(p)}</sup>)<sup>${nr}</sup> = ${X}<sup>${polyHTML(pa, { main: 'r' })}</sup>, &nbsp;(${X}<sup>${sg(q)}</sup>)<sup>${Rr}</sup> = ${X}<sup>${polyHTML(pb, { main: 'r' })}</sup>`)}`,
+    }),
+    input({
+      title: 'Add the powers',
+      ask: `${M(`${X}<sup>${polyHTML(pa, { main: 'r' })}</sup> × ${X}<sup>${polyHTML(pb, { main: 'r' })}</sup>`)}. Add the powers and simplify. What is the power of ${X} in ${M(Tr1)}?`,
+      fields: [fPoly(`Power of ${X}`, e, ['r'], { order: 'asc', main: 'r' })],
+      hint: `${M(`(${polyHTML(pa, { main: 'r' })}) + (${polyHTML(pb, { main: 'r' })})`)}: collect the numbers and the r terms.`,
+      ans: PH(e, { main: 'r' }),
+      log: `${M(`${Tr1} = ${bc(n, Rr)}${par(ca)}<sup>${nr}</sup>${par(cb)}<sup>${Rr}</sup>${X}<sup>${polyHTML(e, { main: 'r' })}</sup>`)}`,
+    }),
+  ];
+}
+function rForPower(B, t) { const e = powerExpr(B); const k = cval(coefX(e, 1, 'r')), c = cval(coefX(e, 0, 'r')); return rdiv(rat(t - rnum(c)), k); }
+const rOK = (B, r) => r[1] === 1 && r[0] >= 0 && r[0] <= B.n;
+function solveRStage(B, t, o = {}) {
+  const e = powerExpr(B), r = rForPower(B, t);
+  return input({
+    title: 'Find r',
+    ask: o.ask || `${t === 0 ? 'The term independent of x has power 0.' : `You need ${M(xPowH(t))}.`} Solve ${M(`${polyHTML(e, { main: 'r' })} = ${sgn(t)}`)}.`,
+    fields: [fRat('<i>r</i>', r)],
+    hint: `Move the number across, then divide by the coefficient of r.`,
+    ans: M(`<i>r</i> = ${ratHTML(r)}`),
+    log: `${M(`${polyHTML(e, { main: 'r' })} = ${sgn(t)} &nbsp;⇒&nbsp; <i>r</i> = ${ratHTML(r)}`)}`,
+  });
+}
+function valueStages(B, r, o = {}) {
+  const r0 = r[0], n = B.n, ca = noX(B.a), cb = noX(B.b), t = xpow(B.term(r0));
+  const nC = K(nCr(n, r0)), A = ppow(ca, n - r0), Bv = ppow(cb, r0), lets = vars(padd(ca, cb));
+  const gen = `${bc(n, Rr)}<span class="ka">${par(ca)}</span><sup>${n}${MINUS}${Rr}</sup><span class="kb">${par(cb)}</span><sup>${Rr}</sup><span class="kc">${X}</span><sup>${polyHTML(powerExpr(B), { main: 'r' })}</sup>`;
+  const sub = `${bc(n, r0)}<span class="ka">${par(ca)}</span><sup>${n - r0}</sup><span class="kb">${par(cb)}</span><sup>${r0}</sup><span class="kc">${xPowH(t) === 'x⁰' ? '' : xPowH(t)}</span>`;
+  const subS = {
+    title: `Put r = ${r0} into the numbers`,
+    ask: `${M(`${Tr1} = ${gen}`)}<br>Put ${M(`<i>r</i> = ${r0}`)} into the parts that are <b>not</b> ${X}:<br>${M(`${Tsub(r0 + 1)} = ${sub}`)}. Work out each number.`,
+    fields: [fPoly(`${bc(n, r0)} =`, nC, []), fPoly(`<span class="ka">${par(ca)}<sup>${n - r0}</sup></span> =`, A, vars(ca)), fPoly(`<span class="kb">${par(cb)}<sup>${r0}</sup></span> =`, Bv, vars(cb), { diag: g => peq(g, pneg(Bv)) ? `Check the sign: ${M(`${par(cb)}<sup>${r0}</sup>`)} is ${r0 % 2 && pcoef(cb)[0] < 0 ? 'negative because the power is odd' : 'positive'}.` : null })],
+    hint: `${M(bc(n, r0))} = ${M(frac(`${n}!`, `${r0}!${n - r0}!`))}. Raise the whole number in each bracket, sign included.`,
+    ans: `${M(`${bc(n, r0)} = ${nCr(n, r0)}`)}, ${PH(A)}, ${PH(Bv)}`,
+    log: M(`${Tsub(r0 + 1)} = ${sub} = (${nCr(n, r0)})(${polyHTML(A)})(${polyHTML(Bv)})${t ? `<span class="kc">${xPowH(t)}</span>` : ''}`),
+  };
+  const v = valueStage(B, r, Object.assign({}, o, {
+    title: 'Multiply',
+    ask: `${M(`${Tsub(r0 + 1)} = (${nCr(n, r0)})(${polyHTML(A)})(${polyHTML(Bv)})${t ? `<span class="kc">${xPowH(t)}</span>` : ''}`)}. Multiply the numbers to get ${o.wantH || (o.want === 'term' ? 'the term' : 'the coefficient')}${o.want === 'term' && t ? ' (keep the ' + M(xPowH(t)) + ')' : ''}${lets.length ? ', in terms of ' + lets.map(l => M(`<i>${l}</i>`)).join(', ') : ''}.`,
+    log: o.log || M(`${Tsub(r0 + 1)} = ${polyHTML(B.term(r0))}`),
+  }));
+  return [input(subS), v];
+}
+function valueStage(B, r, o = {}) {
+  const T = B.term(r[0]), vs = vars(noX(T));
+  const isTerm = o.want === 'term';
+  const exp = isTerm ? T : coefX(T, xpow(T));
+  const wantH = o.wantH || (isTerm ? 'the term' : 'the coefficient');
+  return input({
+    title: o.title || `Put r = ${r[0]} in`,
+    ask: o.ask || `Put ${M(`<i>r</i> = ${r[0]}`)} into ${M(`${Tr1} = ${gtHTML(B)}`)}. Write down ${wantH}${vs.length ? ' in terms of ' + vs.map(v => M(`<i>${v}</i>`)).join(', ') : ''}.`,
+    fields: [fPoly(o.label || (isTerm ? `${Tsub(r[0] + 1)}` : 'Coefficient'), exp, isTerm ? vlist(T) : vs)],
+    hint: rowHint(B, r[0]),
+    ans: PH(exp),
+    log: o.log || `${M(`${Tsub(r[0] + 1)} = ${subHTML(B, r[0])} = ${polyHTML(T)}`)}`,
+    diag: g => {
+      if (isTerm && peq(g, coefX(T, xpow(T))) && xpow(T) !== 0) return `That's the coefficient. The question asks for the term, so include ${M(xPowH(xpow(T)))}.`;
+      if (!isTerm && peq(g, T) && xpow(T) !== 0) return `Just the number is needed: leave out the ${M(xPowH(xpow(T)))}.`;
+      return rowDiag(B, r[0], isTerm ? g : pmul(g, xt(1, xpow(T))));
+    },
+  });
+}
+
+/* ---- questions ---- */
+function Qn(tag, text, parts, o = {}) { return Object.assign({ tag, text, parts }, o); }
+const part = (label, text, stages) => ({ label, text, stages });
+
+/* ============ Tab 1: Expand ============ */
+const nonzero = arr => arr.filter(v => v !== 0);
+function genExpand(level) {
+  let B, count, full = false;
+  const L = level;
+  if (L === 'easy') {
+    const k = pick([0, 0, 1, 2, 3, 4]);
+    if (k === 3) { B = Bin(xt(1, 1), K(pick([1, -1, 2, -2, 3, -3])), ri(4, 7), { order: 'desc' }); count = 3; }
+    else if (k === 4) { B = Bin(K(pick([2, 3])), xt(pick([2, -2, 3, -3]), 1), ri(4, 6)); count = 3; }
+    else if (k === 0) { const n = ri(4, 7); B = Bin(K(1), xt(pick([2, 3, -2, -3, 4, -4, 5, -5]), 1), n); count = n <= 5 ? pick([3, 4]) : 3; }
+    else if (k === 1) { B = Bin(K(pick([2, 3])), xt(pick([1, -1, 2, -2]), 1), ri(4, 6)); count = 3; }
+    else { B = Bin(K(1), xt(pick([1, -1]), 1), ri(5, 9)); count = 4; }
+  } else if (L === 'medium') {
+    const k = pick([0, 1, 2, 3, 4, 5, 6]);
+    if (k === 5) { B = Bin(K(1), xt(pick([2, -2, 3, -3]), 2), ri(5, 8)); count = 3; }
+    else if (k === 6) { B = Bin(xt(pick([2, 3]), 1), K(pick([1, -1, 2, -2])), ri(5, 7), { order: 'desc' }); count = 3; }
+    else if (k === 0) { B = Bin(K(pick([1, 2, 3])), xt(rat(pick([1, -1]), pick([2, 3, 4])), 1), ri(5, 8)); count = 3; }
+    else if (k === 1) { B = Bin(xt(1, 2), xt(pick([2, -2, 3, -1]), -1), pick([5, 6, 8]), { order: 'desc' }); count = pick([3, 4]); }
+    else if (k === 2) { B = Bin(xt(pick([2, 3]), 1), xt(pick([1, -1]), -2), pick([6, 7, 8]), { order: 'desc' }); count = 3; }
+    else if (k === 3) { B = Bin(K(2), xt(pick([3, -3, 1, -1]), -1), pick([6, 7, 8]), { order: 'desc' }); count = 3; }
+    else { B = Bin(K(pick([2, 3])), xt(rat(1, pick([1, 2, 3])), 1), ri(5, 7), { swap: true }); count = 3; }
+  } else {
+    const k = pick([0, 1, 2, 3, 4, 5, 6]);
+    if (k === 4) { B = Bin(K(2), xt(pick([3, -3, 1, -1]), 1), pick([3, 4, 5])); count = B.n + 1; full = true; }
+    else if (k === 5) { B = Bin(xt(1, 2), xt(pick([2, -2, 3, -3]), -1), pick([6, 7, 8]), { order: 'desc' }); count = 4; }
+    else if (k === 6) { B = Bin(K(pick([1, 2])), xt(pick([2, -2, 3, -3]), 2), ri(5, 7)); count = 3; }
+    else if (k === 0) { B = Bin(K(pick([1, 2, 3])), xt(pick([1, -1]), 1, { k: 1 }), ri(5, 8)); count = 4; }
+    else if (k === 1) { B = Bin(V('a'), xt(-1, 2), ri(5, 7)); count = 3; }
+    else if (k === 2) { B = Bin(K(pick([2, 3])), xt(1, 1, { m: 1 }), 4); count = 5; full = true; }
+    else { B = Bin(xt(1, 2), xt(pick([1, -1]), -1, { a: 1 }), ri(6, 9), { order: 'desc' }); count = 3; }
+  }
+  const cons = vars(padd(B.a, B.b)).filter(v => v !== 'x');
+  const consTxt = cons.length ? `, where ${cons.map(v => M(`<i>${v}</i>`)).join(', ')} is a non-zero constant` : '';
+  const text = full
+    ? `Expand ${binM(B)} in ascending powers of ${X}${consTxt}, simplifying each term.`
+    : `Write down, and simplify, the first ${count} terms in the expansion of ${binM(B)} in ${absTxt(B)} powers of ${X}${consTxt}.`;
+  return Qn('Expand', text, [part('', '', [identify(B), rows(B, count)])]);
+}
+
+/* ============ Tab 2: binomial × factor ============ */
+const terms = (B, k) => Array.from({ length: k }, (_, r) => B.term(r));
+const fac = arr => arr.map(([c, p, more]) => xt(c, p, more || {}));
+function facH(F) { return brk(termsTxt(F)); }
+function genPair(level) {
+  const L = level;
+  for (let tries = 0; tries < 60; tries++) {
+    const q = L === 'easy' ? pairEasy() : L === 'medium' ? pairMedium() : pairHard();
+    if (q) return q;
+  }
+  return pairEasy();
+}
+function pairEasy() {
+  const t = pick([1, 2, 2, 2, 3]);
+  const kb = pick([0, 1, 2]);
+  const B = kb === 0 ? Bin(K(1), xt(pick([2, 3, -2, -3, 4, -4]), 1), ri(4, 7)) : kb === 1 ? Bin(K(pick([2, 3])), xt(pick([1, -1, 2, -2]), 1), ri(4, 6)) : Bin(K(1), xt(rat(pick([1, -1]), 2), 1), pick([4, 6, 8]));
+  const p = pick([1, 2, 3, -1]), qq = pick([1, 2, 3, -2, -4]);
+  const F = pick([0, 1]) ? fac([[p, 0], [qq, 1]]) : fac([[qq, 1], [p, 0]]);
+  return buildPair(B, F, t, 3);
+}
+function pairMedium() {
+  const k = pick([0, 1, 2, 3, 3]);
+  if (k === 3) return pairTwoBin();
+  if (k === 0) {   // (2 + x)^2 (1 − 3x)^n
+    const s = pick([1, 2, 3]), sg = pick([1, -1]);
+    const B = Bin(K(1), xt(pick([2, 3, -2, -3]), 1), ri(5, 7));
+    const sq = ppow(padd(K(s), xt(sg, 1)), 2);
+    const F = [...sq].sort((a, b) => xpow(a) - xpow(b)).map(t => [t]);
+    const P = pairStage(F, terms(B, 3), 2);
+    if (!coefX(P.sum, 2).length) return null;
+    const text = `(a) Write down the first three terms in the expansion of ${binM(B)} in ascending powers of ${X}.<br>(b) Hence find the coefficient of ${M(`${X}<sup>2</sup>`)} in the expansion of ${M(`(${s} ${sg < 0 ? MINUS : '+'} ${X})<sup>2</sup>${binW(B)}`)}.`;
+    return Qn('Binomial × factor', text, [
+      part('(a)', `First three terms of ${binM(B)}`, [identify(B), rows(B, 3)]),
+      part('(b)', `Coefficient of ${M(`${X}<sup>2</sup>`)}`, [
+        input({ title: 'Expand the square first', ask: `Expand ${M(`(${s} ${sg < 0 ? MINUS : '+'} ${X})<sup>2</sup>`)}.`, fields: [fPoly(`(${s} ${sg < 0 ? MINUS : '+'} x)²`, sq, ['x'])], hint: `${M(`(<i>p</i> + <i>q</i>)<sup>2</sup> = <i>p</i><sup>2</sup> + 2<i>pq</i> + <i>q</i><sup>2</sup>`)}`, ans: PH(sq), log: `${M(`(${s} ${sg < 0 ? MINUS : '+'} ${X})<sup>2</sup> = ${polyHTML(sq)}`)}` }),
+        P, sumStage(P)]),
+    ]);
+  }
+  if (k === 1) {   // (p + q/x)(a + x/c)^n, coefficient of x^t
+    const B = Bin(K(pick([1, 2])), xt(rat(pick([1, -1, 3]), pick([2, 3])), 1), ri(5, 8));
+    const F = fac([[pick([1, 2, 3, -1]), 0], [pick([2, 3, -2, 4]), -1]]);
+    return buildPair(B, F, pick([1, 2]), 4);
+  }
+  // x^3 target
+  const B = Bin(K(pick([1, 2])), xt(rat(pick([-1, 1]), pick([1, 2, 4])), 1), ri(5, 7));
+  const F = fac([[pick([2, 3, 1]), 0], [pick([3, -1, 2, -3]), 1]]);
+  return buildPair(B, F, 3, 4);
+}
+function buildPair(B, F, t, show, o = {}) {
+  const need = Math.max(...F.map(f => t - xpow(f)).filter(r => r >= 0 && r <= B.n));
+  const k = Math.max(show, need + 1);
+  const T = terms(B, Math.min(k, B.n + 1));
+  const P = pairStage(F, T, t);
+  const c = coefX(P.sum, t);
+  if (!c.length || P.valid.length < (o.minPairs || 2)) return null;
+  const text = `(a) Write down the first ${T.length} terms in the expansion of ${binM(B)} in ascending powers of ${X}.<br>(b) Hence find the ${t === 0 ? 'term independent of ' + X : 'coefficient of ' + M(xPowH(t))} in the expansion of ${M(facH(F) + binW(B))}.`;
+  return Qn('Binomial × factor', text, [
+    part('(a)', `First ${T.length} terms`, [identify(B), rows(B, T.length)]),
+    part('(b)', `${t === 0 ? 'Constant term' : 'Coefficient of ' + M(xPowH(t))}`, [P, sumStage(P)]),
+  ]);
+}
+// PLMGS 2021 / XMSS 2024 / AHS: two binomials multiplied, coefficient of x^t
+function pairTwoBin() {
+  const m = ri(3, 5), n = ri(4, 6);
+  const B1 = Bin(K(1), xt(pick([2, -2, 3, -1, 1]), 1), m), B2 = Bin(K(pick([1, 2, 3])), xt(pick([1, -1, 2, -2]), 1), n);
+  if (peq(B1.a, B2.a) && peq(B1.b, B2.b)) return null;
+  const t = pick([2, 2, 3]), k = t + 1;
+  const F = terms(B1, k), T = terms(B2, k);
+  const P = pairStage(F, T, t, { fMore: true, fL: M(binW(B1)), tL: M(binW(B2)), ask: `Drag a term from the first expansion onto a term from the second (or tap one, then the other). Find <b>every</b> pair whose product is a term in ${M(xPowH(t))}.` });
+  if (!coefX(P.sum, t).length) return null;
+  return Qn('Binomial × factor', `(a) Write down, in ascending powers of ${X}, the first ${k} terms in the expansion of ${binM(B1)}.<br>(b) Write down the first ${k} terms in the expansion of ${binM(B2)}.<br>(c) Hence find the coefficient of ${M(xPowH(t))} in the expansion of ${M(binW(B1) + binW(B2))}.`, [
+    part('(a)', `First ${k} terms of ${binM(B1)}`, [identify(B1), rows(B1, k)]),
+    part('(b)', `First ${k} terms of ${binM(B2)}`, [identify(B2), rows(B2, k)]),
+    part('(c)', `Coefficient of ${M(xPowH(t))}`, [P, sumStage(P)]),
+  ]);
+}
+// AHS / KRSS 2024: (1 + ax)^m (1 + cx)^n = p + qx² + ... (no x term)
+function pairTwoBinZero() {
+  for (let i = 0; i < 40; i++) {
+    const m = pick([3, 4, 5, 6]), n = pick([3, 4, 5, 6]), c = pick([-4, -3, -2, 2, 3, 4]);
+    if (m === n) continue;
+    const av = rat(-n * c, m); if (av[1] > 2 || Math.abs(rnum(av)) > 4) continue;
+    const B1 = Bin(K(1), xt(1, 1, { a: 1 }), m), B2 = Bin(K(1), xt(c, 1), n);
+    const T1 = terms(B1, 3), T2 = terms(B2, 3);
+    const P1 = pairStage(T1, T2, 1, { fMore: true, fL: M(binW(B1)), tL: M(binW(B2)) }), P2 = pairStage(T1, T2, 2, { fMore: true, fL: M(binW(B1)), tL: M(binW(B2)) });
+    const c1 = coefX(P1.sum, 1), c2 = coefX(P2.sum, 2), q = cval(subs(c2, 'a', av));
+    if (q[0] === 0) continue;
+    return Qn('Binomial × factor', `(a) Expand ${binM(B1)} and ${binM(B2)} in ascending powers of ${X}, up to and including the term in ${M(`${X}<sup>2</sup>`)}.<br>(b) Given that the first two terms in the expansion of ${M(binW(B1) + binW(B2))} are ${M(`<i>p</i> + <i>q</i>${X}<sup>2</sup>`)}, where ${M('<i>p</i>')} and ${M('<i>q</i>')} are constants, find the value of ${M('<i>a</i>')}, of ${M('<i>p</i>')} and of ${M('<i>q</i>')}.`, [
+      part('(a)', 'Expand both to x²', [identify(B1), rows(B1, 3), identify(B2), rows(B2, 3)]),
+      part('(b)', `Find ${M('<i>a</i>')}, ${M('<i>p</i>')}, ${M('<i>q</i>')}`, [
+        P1, sumStage(P1, { vars: ['a'] }),
+        input({ title: 'Solve for a', ask: `The expansion starts ${M(`<i>p</i> + <i>q</i>${X}<sup>2</sup>`)}: there is no ${X} term, so ${M(`${polyHTML(c1, { main: 'a', order: 'desc' })} = 0`)}. Solve for ${M('<i>a</i>')}.`, fields: [fNums('<i>a</i>', [av])], hint: 'Move the number across and divide by the coefficient of a.', ans: M(`<i>a</i> = ${ratHTML(av)}`), log: M(`${polyHTML(c1, { main: 'a', order: 'desc' })} = 0 ⇒ <i>a</i> = ${ratHTML(av)}`) }),
+        P2, input({ title: 'Find p and q', ask: `The ${M(`${X}<sup>2</sup>`)} coefficient is ${M(polyHTML(c2, { main: 'a', order: 'desc' }))}. Put ${M(`<i>a</i> = ${ratHTML(av)}`)} in to get ${M('<i>q</i>')}. The constant term gives ${M('<i>p</i>')}.`, fields: [fNums('<i>p</i>', [rat(1)]), fNums('<i>q</i>', [q])], hint: 'p is the product of the two constant terms, 1 × 1. For q, square a for the a² part.', ans: M(`<i>p</i> = 1, <i>q</i> = ${ratHTML(q)}`), log: M(`<i>p</i> = 1, &nbsp;<i>q</i> = ${polyHTML(c2, { main: 'a', order: 'desc' })} = ${ratHTML(q)}`) }),
+      ]),
+    ]);
+  }
+  return null;
+}
+// MFSS / STGSS 2021: first two non-zero terms of (1 + bx)(1 + ax)^n are 1 and cx²
+function pairNonZero() {
+  const n = pick([4, 5, 6, 8]), av = pick([rat(1), rat(2), rat(1, 2), rat(3)]);
+  const bv = rneg(rmul(rat(n), av));
+  const B = Bin(K(1), xt(1, 1, { a: 1 }), n), F = [K(1), xt(1, 1, { b: 1 })];
+  const T = terms(B, 3), P1 = pairStage(F, T, 1), P2 = pairStage(F, T, 2);
+  const c1 = coefX(P1.sum, 1), c2 = coefX(P2.sum, 2);
+  const cv = cval(subs(subs(c2, 'a', av), 'b', bv));
+  const bA = pscale(V('a'), -n), c2a = subs2(c2, 'b', bA);
+  return Qn('Binomial × factor', `The first two non-zero terms in the expansion of ${M(`(1 + <i>b</i>${X})(1 + <i>a</i>${X})<sup>${n}</sup>`)}, in ascending powers of ${X}, are 1 and ${M(`${ratHTML(cv)}${X}<sup>2</sup>`)}. Given that ${M('<i>a</i>')} is positive, find the value of ${M('<i>a</i>')} and of ${M('<i>b</i>')}.`, [part('', '', [
+    identify(B), rows(B, 3, { title: 'Expand up to x²' }),
+    P1, sumStage(P1, { vars: ['a', 'b'] }),
+    input({ title: 'No x term', ask: `The second non-zero term is in ${M(`${X}<sup>2</sup>`)}, so there is no ${X} term: ${M(`${polyHTML(c1)} = 0`)}. Write ${M('<i>b</i>')} in terms of ${M('<i>a</i>')}.`, fields: [fPoly('<i>b</i> =', bA, ['a'])], hint: 'Move the a term to the other side.', ans: M(`<i>b</i> = ${polyHTML(bA)}`), log: M(`${polyHTML(c1)} = 0 ⇒ <i>b</i> = ${polyHTML(bA)}`) }),
+    P2, sumStage(P2, { vars: ['a', 'b'] }),
+    input({ title: 'Solve for a and b', ask: `Set ${M(`${polyHTML(c2)} = ${ratHTML(cv)}`)} and replace ${M('<i>b</i>')} by ${M(polyHTML(bA))}. Solve for ${M('<i>a</i> &gt; 0')}, then find ${M('<i>b</i>')}.`, fields: [fNums('<i>a</i>', [av]), fNums('<i>b</i>', [bv])], hint: `After substituting you get ${M(`${polyHTML(c2a)} = ${ratHTML(cv)}`)}. Divide, then square root.`, ans: M(`<i>a</i> = ${ratHTML(av)}, <i>b</i> = ${ratHTML(bv)}`), log: M(`${polyHTML(c2a)} = ${ratHTML(cv)} ⇒ <i>a</i> = ${ratHTML(av)}, <i>b</i> = ${ratHTML(bv)}`) }),
+  ])]);
+}
+function subs2(p, v, q) {   // replace a letter by a polynomial
+  return padd(...p.map(t => { const e = t.pw[v] || 0; const pw = Object.assign({}, t.pw); delete pw[v]; return pmul(norm([{ c: t.c, pw }]), ppow(q, e)); }));
+}
+// MSHS 2026: (1 + p/x + q/x²)(c − bx)^n has no constant term; find b
+function pairInvQuad() {
+  for (let i = 0; i < 300; i++) {
+    const c = pick([1, 2, 3]), n = pick([5, 6, 7, 8]), p = pick([1, 2, 3, 4, 5, 6, -1, -2, -3]), q = pick([1, 2, 3, -1, -2, -3, 4]);
+    const B = Bin(K(c), xt(-1, 1, { b: 1 }), n), F = [K(1), xt(p, -1), xt(q, -2)];
+    const T = terms(B, 3), P = pairStage(F, T, 0);
+    const C = coefX(P.sum, 0), roots = solveK(C, 0, 'b');
+    if (roots.length !== 2 || roots.some(r => r[1] > 3 || r[0] === 0 || Math.abs(rnum(r)) > 5)) continue;
+    roots.sort((u, v) => rnum(u) - rnum(v));
+    const fH = brk(termsTxt(F));
+    return Qn('Binomial × factor', `(a) Find, in ascending powers of ${X}, the first three terms in the expansion of ${binM(B)}, where ${M('<i>b</i>')} is a constant.<br>(b) Given that the expansion of ${M(fH + binW(B))} has no constant term, find the possible values of ${M('<i>b</i>')}.`, [
+      part('(a)', 'First three terms', [identify(B), rows(B, 3)]),
+      part('(b)', `Find ${M('<i>b</i>')}`, [P, sumStage(P, { vars: ['b'] }),
+        input({ title: 'Solve for b', ask: `No constant term: solve ${M(`${polyHTML(C, { main: 'b', order: 'desc' })} = 0`)}. Give both values, separated by a comma.`, fields: [fNums('<i>b</i>', roots)], hint: 'It is a quadratic in b. Divide by a common factor, then factorise.', ans: M(`<i>b</i> = ${roots.map(ratHTML).join(' or ')}`), log: M(`${polyHTML(C, { main: 'b', order: 'desc' })} = 0 ⇒ <i>b</i> = ${roots.map(ratHTML).join(' or ')}`) })]),
+    ]);
+  }
+  return null;
+}
+function solveK(c, rhs, v) {   // c: polynomial in one letter v (degree ≤ 2), solve c = rhs → rational roots
+  const d = psub(c, K(rhs));
+  const A = cval(coefX(d, 2, v)), Bc = cval(coefX(d, 1, v)), C = cval(coefX(d, 0, v));
+  if (rnum(A) === 0) return Bc[0] === 0 ? [] : [rdiv(rneg(C), Bc)];
+  const D = rnum(Bc) ** 2 - 4 * rnum(A) * rnum(C);
+  if (D < -1e-12) return [];
+  const sD = Math.sqrt(Math.max(D, 0));
+  return [(-rnum(Bc) + sD) / (2 * rnum(A)), (-rnum(Bc) - sD) / (2 * rnum(A))].map(v2 => { for (let den = 1; den <= 200; den++) { const nn = Math.round(v2 * den); if (Math.abs(nn / den - v2) < 1e-9) return rat(nn, den); } return null; }).filter((v2, i, a) => v2 && a.findIndex(w => w && req(w, v2)) === i);
+}
+function pairHard() {
+  const k = pick([0, 1, 2, 3, 4, 5, 6, 7]);
+  if (k === 5) return pairTwoBinZero();
+  if (k === 6) return pairNonZero();
+  if (k === 7) return pairInvQuad();
+  if (k === 0) {   // 2022 O-Level: no term in x^2, find a
+    const p = pick([2, 3, 1]), q = pick([3, 1, 2]), c = pick([2, 1]), n = pick([5, 6]);
+    const B = Bin(K(c), xt(-1, 1, { a: 1 }), n);
+    const F = fac([[p, 0], [q, 1]]);
+    const P = pairStage(F, terms(B, 3), 2);
+    const C = coefX(P.sum, 2), roots = solveK(C, 0, 'a').filter(r => r[0] > 0);
+    if (roots.length !== 1) return null;
+    const text = `(a) Find the first three terms in the expansion of ${binM(B)} in ascending powers of ${X}, where ${M('<i>a</i>')} is a positive constant.<br>(b) Given that there is no term in ${M(`${X}<sup>2</sup>`)} in the expansion of ${M(facH(F) + binW(B))}, find the value of ${M('<i>a</i>')}.`;
+    return Qn('Binomial × factor', text, [
+      part('(a)', 'First three terms', [identify(B), rows(B, 3)]),
+      part('(b)', `No ${M(`${X}<sup>2</sup>`)} term`, [P, sumStage(P), input({ title: 'Solve for a', ask: `No term in ${M(`${X}<sup>2</sup>`)} means its coefficient is 0. Solve ${M(`${polyHTML(C, { main: 'a', order: 'desc' })} = 0`)} for the positive constant ${M('<i>a</i>')}.`, fields: [fNums('<i>a</i>', roots)], hint: 'Factorise: take out the common factor of a. a = 0 is not allowed (a is positive).', ans: M(`<i>a</i> = ${ratHTML(roots[0])}`), log: `${M(`${polyHTML(C, { main: 'a', order: 'desc' })} = 0 ⇒ <i>a</i> = ${ratHTML(roots[0])}`)}` })]),
+    ]);
+  }
+  if (k === 1) {   // Dunman 2026: (5 + 3/(kx))(2 − kx)^8, coefficient of x^2 given
+    const s = pick([5, 4, 6]), u = pick([3, 1, 2]), c = 2, n = 8, kv = pick([rat(1, 2), rat(1), rat(1, 4)]);
+    const B = Bin(K(c), xt(-1, 1, { k: 1 }), n);
+    const F = [K(s), xt(u, -1, { k: -1 })];
+    const P = pairStage(F, terms(B, 4), 2);
+    const C = coefX(P.sum, 2), val = cval(subs(C, 'k', kv));
+    const roots = solveK(C, val, 'k').filter(r => r[0] > 0);
+    if (roots.length !== 1 || val[0] === 0) return null;
+    const text = `(a) Find, in ascending powers of ${X}, the first four terms in the expansion of ${binM(B)}, where ${M('<i>k</i>')} is a positive constant.<br>(b) Given that the coefficient of ${M(`${X}<sup>2</sup>`)} in the expansion of ${M(`(${s} + ${frac(u, '<i>kx</i>')})${binW(B)}`)} is ${M(ratHTML(val))}, find the value of ${M('<i>k</i>')}.`;
+    return Qn('Binomial × factor', text, [
+      part('(a)', 'First four terms', [identify(B), rows(B, 4)]),
+      part('(b)', `Find ${M('<i>k</i>')}`, [P, sumStage(P), input({ title: 'Solve for k', ask: `Solve ${M(`${polyHTML(C, { main: 'k' })} = ${ratHTML(val)}`)}, given ${M('<i>k</i> &gt; 0')}.`, fields: [fNums('<i>k</i>', roots)], hint: 'Divide to get k² on its own, then square root. Take the positive root.', ans: M(`<i>k</i> = ${ratHTML(roots[0])}`), log: `${M(`${polyHTML(C, { main: 'k' })} = ${ratHTML(val)} ⇒ <i>k</i> = ${ratHTML(roots[0])}`)}` })]),
+    ]);
+  }
+  if (k === 2) {   // Fu Hua 2025: (p − 3x)(1 − x/4)^8, coefficient of x = coefficient of x^3
+    const d = pick([4, 2]), n = 8, u = pick([3, 2, 1]);
+    const B = Bin(K(1), xt(rat(-1, d), 1), n);
+    const F = [V('p'), xt(-u, 1)];
+    const T = terms(B, 4);
+    const P1 = pairStage(F, T, 1), P3 = pairStage(F, T, 3);
+    const c1 = coefX(P1.sum, 1), c3 = coefX(P3.sum, 3);
+    const roots = solveK(psub(c1, c3), 0, 'p');
+    if (roots.length !== 1) return null;
+    const text = `In the expansion of ${M(`(<i>p</i> ${MINUS} ${u === 1 ? '' : u}${X})${binW(B)}`)}, the coefficient of ${X} is equal to the coefficient of ${M(`${X}<sup>3</sup>`)}. Find the value of the constant ${M('<i>p</i>')}.`;
+    return Qn('Binomial × factor', text, [
+      part('', '', [identify(B), rows(B, 4, { title: 'Expand up to x³' }), P1, sumStage(P1, { vars: ['p'] }), P3, sumStage(P3, { vars: ['p'] }),
+        input({ title: 'Solve for p', ask: `Set the two coefficients equal: ${M(`${polyHTML(c1, { main: 'p', order: 'desc' })} = ${polyHTML(c3, { main: 'p', order: 'desc' })}`)}.`, fields: [fNums('<i>p</i>', roots)], hint: 'Collect the p terms on one side and the numbers on the other.', ans: M(`<i>p</i> = ${ratHTML(roots[0])}`), log: `${M(`${polyHTML(c1, { main: 'p', order: 'desc' })} = ${polyHTML(c3, { main: 'p', order: 'desc' })} ⇒ <i>p</i> = ${ratHTML(roots[0])}`)}` })]),
+    ]);
+  }
+  if (k === 3) {   // ACS(BR) 2024: (2x^2 + 17x + p)(1 − x)^12, coefficient of x^3
+    const n = pick([12, 10, 8]), a2 = pick([2, 3]), a1 = pick([17, 5, 7]), pv = pick([-25, -5, 3, 4]);
+    const B = Bin(K(1), xt(-1, 1), n);
+    const F = [xt(a2, 2), xt(a1, 1), V('p')];
+    const P = pairStage(F, terms(B, 4), 3);
+    const C = coefX(P.sum, 3), val = cval(subs(C, 'p', rat(pv)));
+    const text = `(a) Write down and simplify, in ascending powers of ${X}, the first four terms of the expansion of ${binM(B)}.<br>(b) Hence find the value of ${M('<i>p</i>')} given that the coefficient of ${M(`${X}<sup>3</sup>`)} in the expansion of ${M(`(${a2}${X}<sup>2</sup> + ${a1}${X} + <i>p</i>)${binW(B)}`)} is ${M(ratHTML(val))}.`;
+    return Qn('Binomial × factor', text, [
+      part('(a)', 'First four terms', [identify(B), rows(B, 4)]),
+      part('(b)', `Find ${M('<i>p</i>')}`, [P, sumStage(P, { vars: ['p'] }), input({ title: 'Solve for p', ask: `Solve ${M(`${polyHTML(C, { main: 'p', order: 'desc' })} = ${ratHTML(val)}`)}.`, fields: [fNums('<i>p</i>', [rat(pv)])], hint: 'Move the numbers to one side and divide by the coefficient of p.', ans: M(`<i>p</i> = ${pv < 0 ? MINUS + -pv : pv}`), log: `${M(`<i>p</i> = ${pv < 0 ? MINUS + -pv : pv}`)}` })]),
+    ]);
+  }
+  // 2018 O-Level: (1 − 4x)(2 + ax)^6 = 64 − 160x + bx^2
+  const u = pick([4, 2, 3]), c = 2, n = 6, av = pick([rat(1, 2), rat(1), rat(3, 2), rat(-1, 2)]);
+  const B = Bin(K(c), xt(1, 1, { a: 1 }), n);
+  const F = [K(1), xt(-u, 1)];
+  const T = terms(B, 3);
+  const P1 = pairStage(F, T, 1), P2 = pairStage(F, T, 2);
+  const c1 = coefX(P1.sum, 1), c2 = coefX(P2.sum, 2), v1 = cval(subs(c1, 'a', av)), bv = cval(subs(c2, 'a', av));
+  if (v1[0] === 0) return null;
+  const roots = solveK(c1, v1, 'a');
+  const text = `The first three terms in the expansion of ${M(`(1 ${MINUS} ${u}${X})(${c} + <i>a</i>${X})<sup>${n}</sup>`)} in ascending powers of ${X} are ${M(`${c ** n} ${v1[0] < 0 ? MINUS : '+'} ${ratHTML(rabs(v1))}${X} + <i>b</i>${X}<sup>2</sup>`)}. Find the value of each of the constants ${M('<i>a</i>')} and ${M('<i>b</i>')}.`;
+  return Qn('Binomial × factor', text, [
+    part('', '', [identify(B), rows(B, 3, { title: 'Expand up to x²' }), P1, sumStage(P1, { vars: ['a'] }),
+      input({ title: 'Find a', ask: `Compare with the given expansion: ${M(`${polyHTML(c1, { main: 'a', order: 'desc' })} = ${ratHTML(v1)}`)}.`, fields: [fNums('<i>a</i>', roots)], hint: 'Solve the linear equation in a.', ans: M(`<i>a</i> = ${ratHTML(av)}`), log: `${M(`${polyHTML(c1, { main: 'a', order: 'desc' })} = ${ratHTML(v1)} ⇒ <i>a</i> = ${ratHTML(av)}`)}` }),
+      P2, input({ title: 'Find b', ask: `The ${M(`${X}<sup>2</sup>`)} coefficient is ${M(polyHTML(c2, { main: 'a', order: 'desc' }))}. Put ${M(`<i>a</i> = ${ratHTML(av)}`)} in to find ${M('<i>b</i>')}.`, fields: [fNums('<i>b</i>', [bv])], hint: 'Substitute a carefully; square it for the a² term.', ans: M(`<i>b</i> = ${ratHTML(bv)}`), log: `${M(`<i>b</i> = ${polyHTML(c2, { main: 'a', order: 'desc' })} = ${ratHTML(bv)}`)}` })]),
+  ]);
+}
+
+/* ---- drag-to-fill builders: tiles go into the boxes of T_(r+1) = (n r) a^(n−r) b^r ---- */
+function tileSet(list) { const seen = new Set(), out = []; for (const h of list) if (!seen.has(h)) { seen.add(h); out.push({ h }); } return out; }
+function bDistract(B) {
+  const t = B.b[0], out = [polyHTML(pneg(B.b))];
+  if (Math.abs(t.c[0]) !== 1 || t.c[1] !== 1) out.push(polyHTML(norm([{ c: rat(Math.sign(t.c[0])), pw: t.pw }])));
+  if (t.pw.x) out.push(polyHTML(norm([{ c: t.c, pw: Object.assign({}, t.pw, { x: 0 }) }])));
+  return out;
+}
+const BUILD_WHY = [
+  'The top of the bracket is n, the power of the whole binomial.',
+  'The bottom of the bracket is r (one less than the term number).',
+  'The first bracket holds a.',
+  'a is raised to the power n − r.',
+  'The second bracket holds b, with its sign.',
+  'b is raised to the power r.',
+];
+function rowBuild(B, r) {
+  const n = B.n, aH = polyHTML(B.a), bH = polyHTML(B.b);
+  const nums = [...new Set([n, r, n - r, r + 1, n - r + 1, n - 1].filter(v => v >= 0))].sort((u, v) => u - v).map(String);
+  const tiles = shuffle(tileSet([...nums, aH, bH, ...bDistract(B)]));
+  const want = [String(n), String(r), aH, String(n - r), bH, String(r)];
+  return { tiles, want, tpl: s => `${Tsub(r + 1)} = ${bc(s[0], s[1])}<span class="ka">(${s[2]})</span><sup>${s[3]}</sup><span class="kb">(${s[4]})</span><sup>${s[5]}</sup>`, label: Tsub(r + 1) };
+}
+function gtBuild(B) {
+  IDX = true; try { return gtBuild_(B); } finally { IDX = false; }
+}
+function gtBuild_(B) {
+  const n = B.n, aH = polyHTML(B.a), bH = polyHTML(B.b);
+  const nr = `${n}${MINUS}${Rr}`;
+  const tiles = shuffle(tileSet([String(n), Rr, `${Rr}+1`, nr, `${n}${MINUS}${Rr}+1`, String(n - 1), aH, bH, ...bDistract(B)]));
+  const spec = { tiles, want: [String(n), Rr, aH, nr, bH, Rr], tpl: s => `${Tr1} = ${bc(s[0], s[1])}<span class="ka">(${s[2]})</span><sup>${s[3]}</sup><span class="kb">(${s[4]})</span><sup>${s[5]}</sup>`, label: Tr1 };
+  return {
+    type: 'build', spec, title: 'Build the general term',
+    ask: `Drag the tiles into the boxes to write ${M(Tr1)} for ${binM(B)}. A tile can be used more than once.`,
+    hint: `${M(`${Tr1} = ${bc('<i>n</i>', Rr)}<i>a</i><sup><i>n</i>${MINUS}${Rr}</sup><i>b</i><sup>${Rr}</sup>`)} with ${M(`<i>a</i> = ${aH}`)}, ${M(`<i>b</i> = ${bH}`)}, ${M(`<i>n</i> = ${n}`)}.`,
+    log: null,
+  };
+}
+
+/* term with an unknown power n: drag n, r, n − r, a, b into (n r) a^(n−r) b^r */
+function nBuild(aH, bH, r, o = {}) {
+  const nr = `${nH}${MINUS}${r}`;
+  const tiles = shuffle(tileSet([nH, String(r), String(r + 1), String(r - 1 < 0 ? 2 : r - 1), nr, `${nH}${MINUS}${r + 1}`, `${nH}+${r}`, aH, bH, ...(o.distract || [])]));
+  const want = [nH, String(r), aH, nr, bH, String(r)];
+  const lab = Tsub(r + 1);
+  const spec = { tiles, want, head: `Build ${lab} (r = ${r})`, ok: `Correct. That is ${lab}.`,
+    why: ['The top of the bracket is n, the unknown power.', `The bottom of the bracket is r = ${r}.`, 'The first bracket holds a.', `a is raised to the power n − r = n − ${r}.`, 'The second bracket holds b, with its sign.', `b is raised to the power r = ${r}.`],
+    tpl: s => `${lab} = ${bc(s[0], s[1])}<span class="ka">(${s[2]})</span><sup>${s[3]}</sup><span class="kb">(${s[4]})</span><sup>${s[5]}</sup>` };
+  const full = spec.tpl(want);
+  return { type: 'build', spec, title: o.title || `Build the ${ordTerm(r + 1)} term`,
+    ask: o.ask || `The ${ordTerm(r + 1)} term has ${M(`<i>r</i> = ${r}`)}. Drag the tiles into ${M(`${lab} = ${bc(nH, Rr)}<i>a</i><sup>${nH}${MINUS}<i>r</i></sup><i>b</i><sup><i>r</i></sup>`)} with ${M(`<i>a</i> = ${aH}`)} and ${M(`<i>b</i> = ${bH}`)}. A tile can be used more than once.`,
+    hint: `Top of the bracket: ${M(nH)}. Bottom and the power of b: ${M(String(r))}. Power of a: ${M(nr)}.`,
+    log: M(full) };
+}
+const ordTerm = k => ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh'][k] || k + 'th';
+
+/* ============ Tab 3: general term ============ */
+function gtBin(level, want) {   // want: 'int' (some r gives x^0), 'none' (no constant term), 'any'
+  const PQ = level === 'easy' ? [[1, -1], [2, -1], [1, -2], [3, -1], [2, -2], ...(want === 'any' ? [[0, 2], [0, 1]] : [])]
+    : [[1, -1], [2, -1], [1, -2], [1, -3], [2, -6], [1, -4], [3, -2], [2, -3], [3, -1], ...(want === 'any' ? [[0, 2], [0, 3]] : [])];
+  const al = level === 'easy' ? [1, 1, 2, 3] : [1, 2, 3, rat(1, 2)];
+  const be = level === 'easy' ? [1, -1, 2, -2, 3, -3] : [1, -1, 2, -2, 3, -3, rat(1, 2), rat(-1, 2), rat(-1, 4), rat(1, 3)];
+  for (let i = 0; i < 400; i++) {
+    const [p, q] = pick(PQ), n = ri(level === 'easy' ? 4 : 6, level === 'easy' ? 10 : 16);
+    const B = Bin(xt(pick(al), p), xt(pick(be), q), n);
+    const r0 = rdiv(rat(p * n), rat(p - q));
+    const okInt = rOK(B, r0) && r0[0] > 0 && r0[0] < n;
+    if (want === 'int' && !okInt) continue;
+    if (want === 'none' && r0[1] === 1) continue;
+    const big = Math.max(...Array.from({ length: n + 1 }, (_, r) => Math.abs(rnum(pcoef(B.term(r))))));
+    if (big > (level === 'easy' ? 2e5 : 5e6)) continue;
+    return B;
+  }
+  return Bin(xt(1, 2), xt(-2, -1), 6);
+}
+const tH0 = t => t === 0 ? 'the term independent of ' + X : 'the term in ' + M(xPowH(t));
+function genGeneral(level) {
+  const kinds = level === 'easy' ? ['indep', 'indep', 'coef', 'term', 'coef']
+    : level === 'medium' ? ['indep', 'none', 'parity', 'term', 'coef', 'coefk']
+    : ['findk', 'coefk', 'factor', 'factor', 'equalk', 'ratiok'];
+  const kind = pick(kinds);
+  if (kind === 'indep') {
+    const B = gtBin(level, 'int'), r = rForPower(B, 0);
+    return Qn('General term', `Find the term independent of ${X} in the expansion of ${binM(B)}.`, [part('', '', [
+      identify(B, { gt: true }), gtBuild(B), ...powerStages(B), solveRStage(B, 0), ...valueStages(B, r, { want: 'coef', wantH: 'the term independent of ' + X, label: 'Term independent of x' })])]);
+  }
+  if (kind === 'coef' || kind === 'term') {
+    const B = gtBin(level, 'any');
+    const opts = []; for (let r = 1; r < B.n; r++) { const t = xpow(B.term(r)); if (t !== 0 && Math.abs(t) <= 14) opts.push([r, t]); }
+    if (!opts.length) return genGeneral(level);
+    const [r, t] = pick(opts);
+    const isTerm = kind === 'term';
+    return Qn('General term', `${isTerm ? 'By using the general term, find the term in' : 'Find the coefficient of'} ${M(xPowH(t))} in the binomial expansion of ${binM(B)}.`, [part('', '', [
+      identify(B, { gt: true }), gtBuild(B), ...powerStages(B), solveRStage(B, t), ...valueStages(B, rat(r), { want: isTerm ? 'term' : 'coef' })])]);
+  }
+  if (kind === 'none') {
+    const B = gtBin(level, 'none'), r = rForPower(B, 0);
+    const rd = rnum(r);
+    return Qn('General term', `By considering the general term in the binomial expansion of ${binM(B)}, explain why there is no term independent of ${X}.`, [part('', '', [
+      identify(B, { gt: true }), gtBuild(B), ...powerStages(B), solveRStage(B, 0),
+      choice({ title: 'What does this r tell you?', ask: `You found ${M(`<i>r</i> = ${ratHTML(r)}`)}${r[1] !== 1 ? ` (about ${rd.toFixed(2)})` : ''}. What can you conclude?`,
+        opts: [{ h: `r must be a whole number from 0 to ${B.n}. ${M(ratHTML(r))} is not, so there is no term independent of ${X}.`, ok: true },
+          { h: `Round r to ${Math.round(rd)} and use that term.`, why: `Rounding r gives a term with a power of x that isn't 0, so it isn't independent of x.` },
+          { h: `The term independent of ${X} is 0.`, why: 'There is no such term at all. A term with coefficient 0 would still need a whole-number r.' },
+          { h: `Put ${M(`<i>r</i> = ${ratHTML(r)}`)} into ${M(bc(B.n, Rr))}.`, why: `${M(bc(B.n, Rr))} only makes sense for whole numbers r = 0, 1, …, ${B.n}.` }],
+        log: `r = ${M(ratHTML(r))} is not a whole number, so there is no term independent of ${X}.` })])]);
+  }
+  if (kind === 'parity') {
+    let B;
+    for (let i = 0; i < 200; i++) { B = gtBin(level, 'any'); const p = xpow(B.a), q = xpow(B.b); if ((p - q) % 2 === 0) break; }
+    const e = powerExpr(B), c = cval(coefX(e, 0, 'r'))[0], odd = Math.abs(c) % 2 === 1;
+    const which = odd ? 'even' : 'odd', is = odd ? 'odd' : 'even';
+    const opts = []; for (let r = 0; r <= B.n; r++) { const t = xpow(B.term(r)); if (t !== 0 && Math.abs(t) <= 14) opts.push([r, t]); }
+    const cand = opts.filter(([r1]) => r1 > 0 && r1 < B.n);
+    if (!cand.length) return genGeneral(level);
+    const [r, t] = pick(cand);
+    return Qn('General term', `(a) By considering the general term in the binomial expansion of ${binM(B)}, explain why there are no ${which} powers of ${X} in this expansion.<br>(b) Find the coefficient of ${M(xPowH(t))} in the expansion.`, [
+      part('(a)', `No ${which} powers`, [identify(B, { gt: true }), gtBuild(B), ...powerStages(B),
+        choice({ title: 'Odd or even?', ask: `The power of ${X} is ${M(polyHTML(e, { main: 'r' }))}. What can you say about it for every whole number r?`,
+          opts: shuffle([{ h: `${M(polyHTML(coefX(e, 1, 'r').length ? mono(cval(coefX(e, 1, 'r')), { r: 1 }) : K(0), { main: 'r' }))} is always even and ${M(String(Math.abs(c)))} is ${is}, so the power is always ${is}. There are no ${which} powers.`, ok: true },
+            { h: `It is ${is} only when r is ${odd ? 'odd' : 'even'}, so some powers are ${which}.`, why: `Look at the r part: a multiple of 2 times r is even whatever r is.` },
+            { h: `It depends on the value of n, not r.`, why: `n = ${B.n} is fixed. The power changes only with r.` }]),
+          log: `${M(polyHTML(e, { main: 'r' }))} = (even) ${c < 0 ? MINUS : '+'} ${Math.abs(c)} is always ${is}, so there are no ${which} powers of ${X}.` })]),
+      part('(b)', `Coefficient of ${M(xPowH(t))}`, [solveRStage(B, t), ...valueStages(B, rat(r), { want: 'coef' })]),
+    ]);
+  }
+  if (kind === 'findk') {
+    const sets = [
+      () => ({ a: xt(1, 1), b: xt(-1, -3, { k: 1 }), n: 8, kv: rat(1, 2), pos: true }),
+      () => ({ a: xt(1, 2), b: xt(1, -1, { k: 1 }), n: 12, kv: rat(2), pos: false }),
+      () => ({ a: xt(1, 1), b: xt(-1, -3, { p: 1 }), n: 12, kv: rat(pick([5, 2, 3])), pos: false, v: 'p' }),
+      () => ({ a: xt(1, 3), b: xt(-1, -1, { k: 1 }), n: 8, kv: rat(1, 2), pos: true }),
+      () => ({ a: xt(1, 1), b: xt(1, -1, { k: 1 }), n: 6, kv: rat(pick([-2, 2, 3])), pos: false }),
+      () => ({ a: xt(1, 2), b: xt(1, -1, { k: 1 }), n: pick([6, 9]), kv: rat(pick([2, -1, 3])), pos: false }),
+    ];
+    const s = pick(sets)(); const v = s.v || 'k';
+    const B = Bin(s.a, s.b, s.n), r = rForPower(B, 0);
+    const T = B.term(r[0]), C = coefX(T, 0), val = cval(subs(C, v, s.kv));
+    const roots = r[0] % 2 === 0 && !s.pos ? [s.kv, rneg(s.kv)] : [s.kv];
+    const vH = M(`<i>${v}</i>`);
+    return Qn('General term', `Given that the constant term in the binomial expansion of ${binM(B)} is ${M(ratHTML(val))}, find the ${s.pos ? 'value of the positive constant' : (roots.length > 1 ? 'possible values of the constant' : 'value of the constant')} ${vH}.`, [part('', '', [
+      identify(B, { gt: true }), gtBuild(B), ...powerStages(B), solveRStage(B, 0),
+      ...valueStages(B, r, { want: 'coef', wantH: 'the constant term', label: 'Constant term' }),
+      input({ title: `Solve for ${v}`, ask: `Set ${M(`${polyHTML(C)} = ${ratHTML(val)}`)} and solve.${roots.length > 1 ? ` (Even power: there are two answers. Separate them with a comma.)` : ''}`,
+        fields: [fNums(`<i>${v}</i>`, roots)], hint: `Divide by the number in front, then take the ${ordinal(r[0])} root.${r[0] % 2 === 0 ? (s.pos ? ` Keep the positive root.` : ' An even root gives ± answers.') : ''}`,
+        ans: M(`<i>${v}</i> = ${roots.map(x => ratHTML(x)).join(' or ')}`), log: `${M(`${polyHTML(C)} = ${ratHTML(val)} ⇒ <i>${v}</i> = ${roots.map(x => ratHTML(x)).join(' or ')}`)}` })])]);
+  }
+  if (kind === 'coefk') {   // TKSS 2022 / AMKSS 2024: coefficient of x^t is given, find k
+    for (let i = 0; i < 300; i++) {
+      const p = pick([1, 2, 1, 3]), q = pick([-1, -2, -1, 1, -3]); if (p === q) continue;
+      const n = ri(5, level === 'medium' ? 8 : 10), r = ri(1, Math.min(4, n - 1));
+      const B = Bin(xt(1, p), xt(pick([1, -1]), q, { k: 1 }), n);
+      const t = xpow(B.term(r)); if (t === 0 || Math.abs(t) > 14) continue;
+      const pos = r % 2 === 0 ? Math.random() < .5 : false;
+      const kv = r % 2 === 0 ? pick([rat(2), rat(3), rat(1, 2)]) : pick([rat(2), rat(3), rat(-2), rat(1, 2), rat(-1, 2)]);
+      const C = coefX(B.term(r), t), val = cval(subs(C, 'k', kv));
+      if (Math.abs(rnum(val)) > 2e5) continue;
+      const roots = r % 2 === 0 && !pos ? [kv, rneg(kv)] : [kv];
+      return Qn('General term', `Given that the coefficient of ${M(xPowH(t))} in the binomial expansion of ${binM(B)} is ${M(ratHTML(val))}, find the ${pos ? 'value of the positive constant' : (roots.length > 1 ? 'possible values of the constant' : 'value of the constant')} ${M('<i>k</i>')}.`, [part('', '', [
+        identify(B, { gt: true }), gtBuild(B), ...powerStages(B), solveRStage(B, t),
+        ...valueStages(B, rat(r), { want: 'coef' }),
+        input({ title: 'Solve for k', ask: `Set ${M(`${polyHTML(C)} = ${ratHTML(val)}`)} and solve.${roots.length > 1 ? ' (Even power: there are two answers. Separate them with a comma.)' : ''}`,
+          fields: [fNums('<i>k</i>', roots)], hint: `Divide by the number in front${r > 1 ? `, then take the ${ordinal(r)} root` : ''}.${r % 2 === 0 ? (pos ? ' Keep the positive root.' : ' An even root gives ± answers.') : ''}`,
+          ans: M(`<i>k</i> = ${roots.map(x => ratHTML(x)).join(' or ')}`), log: M(`${polyHTML(C)} = ${ratHTML(val)} ⇒ <i>k</i> = ${roots.map(x => ratHTML(x)).join(' or ')}`) })])]);
+    }
+    return genGeneral(level);
+  }
+  if (kind === 'ratiok') {   // XMSS 2024 / AHS: coefficient of x^t2 is m times the coefficient of x^t1
+    for (let i = 0; i < 400; i++) {
+      const n = ri(5, 10), p = pick([1, 2]), q = -pick([1, 2]);
+      const B = Bin(xt(1, p), xt(1, q, { k: 1 }), n);
+      const r1 = ri(1, n - 2), d = pick([1, 2]), r2 = r1 + d; if (r2 > n) continue;
+      const kv = pick([rat(2), rat(3), rat(1, 2), rat(1, 3)]);
+      const m = rdiv(rmul(rat(nCr(n, r2)), rpow(kv, d)), rat(nCr(n, r1)));
+      if (m[1] > 3 || req(m, rat(1)) || rnum(m) > 60) continue;
+      const t1 = xpow(B.term(r1)), t2 = xpow(B.term(r2));
+      if (Math.abs(t1) > 14 || Math.abs(t2) > 14) continue;
+      const c1 = coefX(B.term(r1), t1), c2 = coefX(B.term(r2), t2), mH = ratHTML(m);
+      return Qn('General term', `In the binomial expansion of ${binM(B)}, where ${M('<i>k</i>')} is a positive constant, the coefficient of ${M(xPowH(t2))} is ${M(mH)} times the coefficient of ${M(xPowH(t1))}. Find the value of ${M('<i>k</i>')}.`, [part('', '', [
+        identify(B, { gt: true }), gtBuild(B), ...powerStages(B),
+        input({ title: 'Find r for each power', ask: `Solve ${M(`${polyHTML(powerExpr(B), { main: 'r' })} = ${sgn(t1)}`)} and ${M(`${polyHTML(powerExpr(B), { main: 'r' })} = ${sgn(t2)}`)}.`, fields: [fRat(`r for ${xPowH(t1)}`, rat(r1)), fRat(`r for ${xPowH(t2)}`, rat(r2))], hint: 'Set the power equal to each target and solve for r.', ans: M(`<i>r</i> = ${r1} and <i>r</i> = ${r2}`), log: M(`${xPowH(t1)}: <i>r</i> = ${r1}, &nbsp; ${xPowH(t2)}: <i>r</i> = ${r2}`) }),
+        input({ title: 'Both coefficients in k', ask: `Put each r into ${M(`${Tr1} = ${gtHTML(B)}`)}. Write each coefficient in terms of ${M('<i>k</i>')}.`, fields: [fPoly(`Coefficient of ${xPowH(t1)}`, c1, ['k']), fPoly(`Coefficient of ${xPowH(t2)}`, c2, ['k'])], hint: `${rowHint(B, r1)}<br>${rowHint(B, r2)}`, ans: `${PH(c1)} and ${PH(c2)}`, log: M(`${polyHTML(c2)} = ${mH} × ${polyHTML(c1)}`) }),
+        input({ title: 'Solve for k', ask: `Solve ${M(`${polyHTML(c2)} = ${mH} × ${polyHTML(c1)}`)}, given ${M('<i>k</i> &gt; 0')}.`, fields: [fNums('<i>k</i>', [kv])], hint: `Divide both sides by ${M(`<i>k</i>${r1 > 1 ? `<sup>${r1}</sup>` : ''}`)} (k ≠ 0)${d === 2 ? ', then take the positive square root' : ''}.`, ans: M(`<i>k</i> = ${ratHTML(kv)}`), log: M(`<i>k</i> = ${ratHTML(kv)}`) })])]);
+    }
+    return genGeneral(level);
+  }
+  if (kind === 'equalk') {   // ACS(BR) 2024: coefficients of x and x^3 are the same in (x + k/x)^5
+    const n = pick([5, 7, 9]), r1 = pick([1, 2].filter(r => n - 2 * r - 2 > 0 || r === 1));
+    const B = Bin(xt(1, 1), xt(1, -1, { k: 1 }), n);
+    const t1 = n - 2 * r1, t2 = n - 2 * (r1 + 1);
+    const c1 = coefX(B.term(r1), t1), c2 = coefX(B.term(r1 + 1), t2);
+    const kv = rat(nCr(n, r1), nCr(n, r1 + 1));
+    return Qn('General term', `In the binomial expansion of ${binM(B)}, where ${M('<i>k</i>')} is a positive constant, the coefficients of ${M(xPowH(t1))} and ${M(xPowH(t2))} are the same. Find the value of ${M('<i>k</i>')}.`, [part('', '', [
+      identify(B, { gt: true }), gtBuild(B), ...powerStages(B),
+      input({ title: 'Find r for each power', ask: `Solve ${M(`${polyHTML(powerExpr(B), { main: 'r' })} = ${t1}`)} and ${M(`${polyHTML(powerExpr(B), { main: 'r' })} = ${t2}`)}.`, fields: [fRat(`r for ${xPowH(t1)}`, rat(r1)), fRat(`r for ${xPowH(t2)}`, rat(r1 + 1))], hint: 'Set the power equal to each target and solve for r.', ans: M(`<i>r</i> = ${r1} and <i>r</i> = ${r1 + 1}`), log: `${M(`${xPowH(t1)}: <i>r</i> = ${r1}, &nbsp; ${xPowH(t2)}: <i>r</i> = ${r1 + 1}`)}` }),
+      input({ title: 'Both coefficients in k', ask: `Write each coefficient in terms of ${M('<i>k</i>')}.`, fields: [fPoly(`Coefficient of ${xPowH(t1)}`, c1, ['k']), fPoly(`Coefficient of ${xPowH(t2)}`, c2, ['k'])], hint: `${rowHint(B, r1)}`, ans: `${PH(c1)} and ${PH(c2)}`, log: `${M(`${polyHTML(c1)} = ${polyHTML(c2)}`)}` }),
+      input({ title: 'Solve for k', ask: `Solve ${M(`${polyHTML(c1)} = ${polyHTML(c2)}`)}, given ${M('<i>k</i> &gt; 0')}.`, fields: [fNums('<i>k</i>', [kv])], hint: `Divide both sides by the lower power of k (k ≠ 0).`, ans: M(`<i>k</i> = ${ratHTML(kv)}`), log: M(`<i>k</i> = ${ratHTML(kv)}`) })])]);
+  }
+  // factor: (c1 x^s + c0) × binomial, term independent of x (Hua Yi 2024, Montfort 2022, AHS 2024 EOY)
+  for (let i = 0; i < 300; i++) {
+    const B = gtBin('medium', 'any');
+    const s = pick([1, 2, 3, -1, 4]), c1 = pick([1, 2, 3, -5, 4]), c0 = pick([1, 3, -1, 2]);
+    const F = s > 0 ? [xt(c0, 0), xt(c1, s)] : [xt(c1, s), xt(c0, 0)];
+    const t = pick([0, 0, 0, xpow(B.term(ri(1, B.n - 1)))]);
+    const rs = F.map(f => { const r = rForPower(B, t - xpow(f)); return rOK(B, r) ? r : null; });
+    const nValid = rs.filter(Boolean).length;
+    if (nValid === 0) continue;
+    const total = padd(...F.map((f, j) => rs[j] ? pmul(f, B.term(rs[j][0])) : []));
+    const tot = coefX(total, t);
+    if (!tot.length && Math.random() < .7) continue;
+    if (Math.abs(rnum(cval(tot))) > 5e6) continue;
+    const fH = brk(termsTxt(s > 0 ? F.slice().reverse() : F));
+    const what = t === 0 ? 'the term independent of ' + X : 'the coefficient of ' + M(xPowH(t));
+    const need = F.map(f => t - xpow(f));
+    const flds = F.map((f, j) => fR(`r for ${polyHTML(f)} (needs ${xPowH(need[j])})`, rs[j]));
+    const parts = F.map((f, j) => rs[j] ? `${M(polyHTML(f))} × ${M(`${Tsub(rs[j][0] + 1)}`)}` : null).filter(Boolean);
+    const valFields = F.map((f, j) => rs[j] ? fPoly(`${Tsub(rs[j][0] + 1)} (r = ${rs[j][0]})`, B.term(rs[j][0]), ['x']) : null).filter(Boolean);
+    return Qn('General term', `(a) Write down the general term in the binomial expansion of ${binM(B)}, and state the power of ${X} in this term.<br>(b) Hence find ${what} in the expansion of ${M(fH + binW(B))}.`, [
+      part('(a)', 'General term', [identify(B, { gt: true }), gtBuild(B), ...powerStages(B)]),
+      part('(b)', t === 0 ? 'Independent term' : 'Coefficient', [
+        input({ title: 'Which r does each term need?', ask: `Each term of ${M(fH)} needs a partner from the expansion so the product has ${t === 0 ? 'no ' + X : M(xPowH(t))}. Find r for each. If r is not a whole number from 0 to ${B.n}, type <b>none</b>.`, fields: flds, hint: `${F.map((f, j) => `${PH(f)} needs ${M(xPowH(need[j]))}: solve ${M(`${polyHTML(powerExpr(B), { main: 'r' })} = ${need[j]}`)}.`).join(' ')}`, ans: F.map((f, j) => `${PH(f)}: ${rs[j] ? M('<i>r</i> = ' + rs[j][0]) : 'none'}`).join(', '), log: F.map((f, j) => `${PH(f)} needs ${M(xPowH(need[j]))}: ${rs[j] ? M('<i>r</i> = ' + rs[j][0]) : 'no whole-number r'}`).join('; '), keys: ['none'] }),
+        input({ title: 'Work out the partner terms', ask: `Find ${valFields.length > 1 ? 'each partner term' : 'the partner term'} from ${M(`${Tr1} = ${gtHTML(B)}`)}.`, fields: valFields, hint: rs.filter(Boolean).map(r => rowHint(B, r[0])).join('<br>'), ans: rs.filter(Boolean).map(r => PH(B.term(r[0]))).join(', '), log: rs.filter(Boolean).map(r => M(`${Tsub(r[0] + 1)} = ${polyHTML(B.term(r[0]))}`)).join(', ') }),
+        input({ title: 'Multiply and add', ask: `Now ${parts.join(' + ')}. What is ${what}?`, fields: [fPoly(t === 0 ? 'Term independent of x' : `Coefficient of ${xPowH(t)}`, tot, [])], hint: 'Multiply each factor term by its partner, then add the results.', ans: PH(tot), log: `${t === 0 ? 'Term independent of ' + X : 'Coefficient of ' + M(xPowH(t))} = ${PH(tot)}` }),
+      ]),
+    ]);
+  }
+  return genGeneral('easy');
+}
+const ordinal = n => n === 2 ? 'square' : n === 3 ? 'cube' : n + 'th';
+
+/* ============ Tab 4: exam-style ============ */
+const nV = '<i>n</i>';
+const binN = (a, b, nH = nV) => binM(Bin(a, b, 0), nH);
+// choice: (n 2) and (n 3) in terms of n
+function nCrChoice(k = 2) {
+  const right = k === 2 ? frac(`${nV}(${nV} ${MINUS} 1)`, '2!') : frac(`${nV}(${nV} ${MINUS} 1)(${nV} ${MINUS} 2)`, '3!');
+  const opts = k === 2
+    ? [{ h: M(`${bc(nV, 2)} = ${right}`), ok: true }, { h: M(`${bc(nV, 2)} = ${nV}(${nV} ${MINUS} 1)`), why: 'Divide by 2! = 2 as well.' }, { h: M(`${bc(nV, 2)} = ${frac(`${nV}<sup>2</sup>`, 2)}`), why: `The top is n(n − 1): start at n and count down 2 factors.` }, { h: M(`${bc(nV, 2)} = ${frac(`(${nV} ${MINUS} 1)(${nV} ${MINUS} 2)`, 2)}`), why: 'The first factor is n itself, then n − 1.' }]
+    : [{ h: M(`${bc(nV, 3)} = ${right}`), ok: true }, { h: M(`${bc(nV, 3)} = ${frac(`${nV}(${nV} ${MINUS} 1)(${nV} ${MINUS} 2)`, 3)}`), why: 'Divide by 3! = 6, not 3.' }, { h: M(`${bc(nV, 3)} = ${frac(`${nV}(${nV} ${MINUS} 1)`, '3!')}`), why: 'Three factors on top: n(n − 1)(n − 2).' }, { h: M(`${bc(nV, 3)} = ${frac(`(${nV} ${MINUS} 1)(${nV} ${MINUS} 2)(${nV} ${MINUS} 3)`, 6)}`), why: 'Start counting down from n itself.' }];
+  return choice({ title: `Write (n ${k}) in terms of n`, ask: `From the formula sheet, ${M(`${bc(nV, Rr)} = ${frac(`${nV}(${nV} ${MINUS} 1)…(${nV} ${MINUS} <i>r</i> + 1)`, '<i>r</i>!')}`)}. Which is right?`, opts: shuffle(opts), reason: k === 2 ? `${M(`${bc(nV, 1)} = ${nV}`)} and ${M(`${bc(nV, 2)} = ${right}`)}.` : `${M(`${bc(nV, 3)} = ${right}`)}, and 3! = 6.`, log: M(`${bc(nV, k)} = ${right} = ${k === 2 ? frac(`${nV}(${nV} ${MINUS} 1)`, 2) : frac(`${nV}(${nV} ${MINUS} 1)(${nV} ${MINUS} 2)`, 6)}`) });
+}
+const nPoly = k => k === 1 ? V('n') : k === 2 ? pscale(pmul(V('n'), psub(V('n'), K(1))), rat(1, 2)) : pscale(pmul(V('n'), psub(V('n'), K(1)), psub(V('n'), K(2))), rat(1, 6));
+const nH = '<i>n</i>';
+const nf = (c, k) => { // c × (n k) as nice HTML, c rational
+  const top = k === 1 ? nH : k === 2 ? `${nH}(${nH} ${MINUS} 1)` : `${nH}(${nH} ${MINUS} 1)(${nH} ${MINUS} 2)`;
+  const den = k === 1 ? 1 : k === 2 ? 2 : 6;
+  const cc = rdiv(c, rat(den));
+  const sg = cc[0] < 0 ? MINUS : '';
+  const num = Math.abs(cc[0]) === 1 ? top : Math.abs(cc[0]) + top;
+  return sg + (cc[1] === 1 ? num : frac(num, cc[1]));
+};
+function genExam(level) {
+  const pool = level === 'easy' ? [exFirstTerms, exApprox, exFirstTerms, exPairN, exNandK, exRatioCoef]
+    : level === 'medium' ? [exJVSS, exEqualCoef, exSumZero, exTwoBin, exDiff, exRatioCoef, exNandK, exNonZeroN]
+    : [exSubst, exNorthland, exMult3, exNoConst, exEqualCoef, exFactorN, exRatioCoef, exNandK];
+  for (let i = 0; i < 30; i++) { const q = pick(pool)(level); if (q) return q; }
+  return exFirstTerms();
+}
+// Ping Yi 2021: (1 − 3x)^n = 1 − 21x + ax²...; (b) coefficient of x² in (2 + x)²(1 − 3x)^n
+function exFirstTerms() {
+  const c = pick([-3, -2, 2, 3, 4]), n = ri(5, 9);
+  const B = Bin(K(1), xt(c, 1), n);
+  const c1 = c * n, c2 = cval(coefX(B.term(2), 2));
+  const s = pick([2, 1, 3]);
+  const sq = ppow(padd(K(s), xt(1, 1)), 2), F = [...sq].sort((u, v) => xpow(u) - xpow(v)).map(t => [t]);
+  const T = terms(B, 3), P = pairStage(F, T, 2);
+  return Qn('Exam-style', `The first three terms in the expansion, in ascending powers of ${X}, of ${binN(K(1), xt(c, 1))} are ${M(`1 ${c1 < 0 ? MINUS : '+'} ${Math.abs(c1)}${X} + <i>a</i>${X}<sup>2</sup>`)}, where ${M('<i>a</i>')} is a constant and ${M('<i>n</i>')} is a positive integer.<br>(a) Find the value of ${M('<i>n</i>')} and of ${M('<i>a</i>')}.<br>(b) Using your values of ${M('<i>n</i>')} and ${M('<i>a</i>')}, find the coefficient of ${M(`${X}<sup>2</sup>`)} in the expansion of ${M(`(${s} + ${X})<sup>2</sup>${binW(B, nH)}`)}.`, [
+    part('(a)', `Find ${M(nH)} and ${M('<i>a</i>')}`, [
+      nCrChoice(2),
+      nBuild('1', polyHTML(B.b), 1),
+      input({ title: 'Coefficient of x in terms of n', ask: `${M(`${Tsub(2)} = ${bc(nH, 1)}(1)<sup>${nH}${MINUS}1</sup>(${c < 0 ? MINUS : ''}${Math.abs(c)}${X})`)}. Write the coefficient of ${X} in terms of ${M(nH)}.`, fields: [fPoly('Coefficient of x', pscale(V('n'), c), ['n'])], hint: `${M(`${bc(nH, 1)} = ${nH}`)}, and 1 to any power is 1.`, ans: PH(pscale(V('n'), c)), log: M(`${Tsub(2)} = ${bc(nH, 1)}(${c}${X}) = ${polyHTML(pscale(V('n'), c))}${X}`) }),
+      input({ title: 'Find n', ask: `Compare with the given ${M(`${c1 < 0 ? MINUS : ''}${Math.abs(c1)}${X}`)}: solve ${M(`${polyHTML(pscale(V('n'), c), { main: 'n' })} = ${c1 < 0 ? MINUS : ''}${Math.abs(c1)}`)}.`, fields: [fNums(nH, [n])], hint: `Divide both sides by ${c}.`, ans: M(`${nH} = ${n}`), log: M(`${polyHTML(pscale(V('n'), c), { main: 'n' })} = ${c1} ⇒ ${nH} = ${n}`) }),
+      input({ title: 'Find a', ask: `${M(`<i>a</i> = ${bc(nH, 2)}(${c})<sup>2</sup> = ${nf(rat(c * c), 2)}`)}. Put ${M(`${nH} = ${n}`)} in.`, fields: [fNums('<i>a</i>', [c2])], hint: `${M(bc(n, 2))} = ${nCr(n, 2)} and ${M(`(${c})<sup>2</sup> = ${c * c}`)}.`, ans: M(`<i>a</i> = ${ratHTML(c2)}`), log: M(`<i>a</i> = ${bc(n, 2)}(${c})<sup>2</sup> = ${ratHTML(c2)}`) }),
+    ]),
+    part('(b)', `Coefficient of ${M(`${X}<sup>2</sup>`)}`, [
+      input({ title: 'Expand the square', ask: `Expand ${M(`(${s} + ${X})<sup>2</sup>`)}.`, fields: [fPoly(`(${s} + x)²`, sq, ['x'])], hint: M('(<i>p</i> + <i>q</i>)<sup>2</sup> = <i>p</i><sup>2</sup> + 2<i>pq</i> + <i>q</i><sup>2</sup>'), ans: PH(sq), log: M(`(${s} + ${X})<sup>2</sup> = ${polyHTML(sq)}`) }),
+      P, sumStage(P)]),
+  ]);
+}
+// (b)-only pairing with n found from coefficient (NBSS 2021)
+function exPairN() {
+  const a = pick([2, 3, -2]), n = pick([4, 5, 6]);
+  const B = Bin(K(1), xt(a, 1), n), c1 = a * n;
+  const F = fac([[pick([2, 3]), 1], [pick([-1, 1]), 0]]);
+  const P = pairStage(F, terms(B, 3), 2);
+  return Qn('Exam-style', `The coefficient of ${X} in the expansion of ${M(`(1 + <i>a</i>${X})<sup>${n}</sup>`)} is ${c1}.<br>(a) Find the value of ${M('<i>a</i>')}.<br>(b) Hence find the coefficient of ${M(`${X}<sup>2</sup>`)} in the expansion of ${M(facH(F) + `(1 + <i>a</i>${X})<sup>${n}</sup>`)}.`, [
+    part('(a)', `Find ${M('<i>a</i>')}`, [input({ title: 'Coefficient of x', ask: `${M(`${Tsub(2)} = ${bc(n, 1)}(1)<sup>${n - 1}</sup>(<i>a</i>${X})`)}. Write the coefficient of ${X} in terms of ${M('<i>a</i>')}, then solve.`, fields: [fPoly('Coefficient of x', xt(n, 0, { a: 1 }), ['a']), fNums('<i>a</i>', [a])], hint: `${M(bc(n, 1))} = ${n}.`, ans: M(`${n}<i>a</i> = ${c1}, <i>a</i> = ${a}`), log: M(`${n}<i>a</i> = ${c1} ⇒ <i>a</i> = ${a}`) })]),
+    part('(b)', `Coefficient of ${M(`${X}<sup>2</sup>`)}`, [rows(B, 3, { title: `Expand (1 + ${a}x)^${n} to x²` }), P, sumStage(P)]),
+  ]);
+}
+// LVSS 2021: use an expansion to estimate a power
+function exApprox() {
+  const a = pick([2, 3, 1]), n = pick([5, 6, 7, 8]), sg = pick([1, -1]), h = pick([0.01, 0.02, 0.001]);
+  const B = Bin(K(a), xt(sg, 1), n);
+  const val = a + sg * h;
+  const est = [0, 1, 2].reduce((s, r) => s + rnum(pcoef(B.term(r))) * h ** r, 0);
+  const dp = h === 0.001 ? 4 : 3;
+  const valS = val.toFixed(h === 0.001 ? 3 : 2);
+  return Qn('Exam-style', `(a) Write down the first three terms in the expansion of ${binM(B)} in ascending powers of ${X}.<br>(b) Use a suitable value of ${X} and your answer to (a) to estimate ${M(`${valS}<sup>${n}</sup>`)}, correct to ${dp} decimal places.`, [
+    part('(a)', 'First three terms', [identify(B), rows(B, 3)]),
+    part('(b)', 'Estimate', [
+      choice({ title: 'Choose x', ask: `Which value of ${X} turns ${M(binW(B))} into ${M(`${valS}<sup>${n}</sup>`)}?`, opts: shuffle([{ h: M(`${X} = ${h}`), ok: true }, { h: M(`${X} = ${MINUS}${h}`), why: `${a} ${sg < 0 ? MINUS : '+'} (${MINUS}${h}) = ${(a - sg * h).toFixed(3).replace(/0+$/, '')}, not ${valS}.` }, { h: M(`${X} = ${valS}`), why: `x is the small change from ${a}, not the whole number.` }, { h: M(`${X} = ${h * 10}`), why: `${a} ${sg < 0 ? MINUS : '+'} ${h * 10} is not ${valS}.` }]), reason: `${a} ${sg < 0 ? MINUS : '+'} ${h} = ${valS}.`, log: M(`${a} ${sg < 0 ? MINUS : '+'} ${X} = ${valS} ⇒ ${X} = ${h}`) }),
+      input({ title: 'Substitute', ask: `Put ${M(`${X} = ${h}`)} into your three terms. Give the answer to ${dp} decimal places.`, fields: [fApprox(`${valS}<sup>${n}</sup> ≈`, est, 0.6 * 10 ** -dp, { dp })], hint: `Work out each term separately: the constant, then ${M(`(…)(${h})`)}, then ${M(`(…)(${h})<sup>2</sup>`)}.`, ans: M(est.toFixed(dp)), log: M(`${valS}<sup>${n}</sup> ≈ ${polyHTML(expandP(B, 3)).replace(/<i>x<\/i>/g, `(${h})`)} = ${est.toFixed(dp)}`) }),
+    ]),
+  ]);
+}
+// JVSS 2021: (1 − 3x)^n = 1 − 6px + 54x² + qx³ ...
+function exJVSS() {
+  const c = pick([-3, -2, 3, 2]), n = pick([4, 5, 6]);
+  const B = Bin(K(1), xt(c, 1), n);
+  const K2 = cval(coefX(B.term(2), 2)), q = cval(coefX(B.term(3), 3));
+  const m = 2 * c, p = rat(c * n, m);
+  const F = fac([[1, 0], [pick([2, -2, 3]), 1]]);
+  const T = terms(B, 4), P = pairStage(F, T, 3);
+  const quad = pscale(nPoly(2), c * c);
+  return Qn('Exam-style', `The binomial expansion of ${binN(K(1), xt(c, 1))}, where ${M('<i>n</i> &gt; 0')}, in ascending powers of ${X} is ${M(`1 ${m < 0 ? MINUS : '+'} ${Math.abs(m)}<i>p</i>${X} + ${ratHTML(K2)}${X}<sup>2</sup> + <i>q</i>${X}<sup>3</sup> + …`)}<br>(a) Find the values of ${M(nH)}, ${M('<i>p</i>')} and ${M('<i>q</i>')}.<br>(b) Find the coefficient of ${M(`${X}<sup>3</sup>`)} in ${M(`${binW(B, nH)}${facH(F)}`)}.`, [
+    part('(a)', 'Find n, p, q', [
+      nCrChoice(2),
+      nBuild('1', polyHTML(B.b), 2),
+      input({ title: 'Coefficient of x² in terms of n', ask: `${M(`${Tsub(3)} = ${bc(nH, 2)}(1)<sup>${nH}${MINUS}2</sup>(${c}${X})<sup>2</sup>`)}. Write the coefficient of ${M(`${X}<sup>2</sup>`)} in terms of ${M(nH)}.`, fields: [fPoly('Coefficient of x²', quad, ['n'])], hint: `${M(`(${c})<sup>2</sup> = ${c * c}`)}, so it is ${c * c} × ${M(frac(`${nH}(${nH} ${MINUS} 1)`, 2))}.`, ans: M(nf(rat(c * c), 2)), log: M(`${nf(rat(c * c), 2)} = ${ratHTML(K2)}`) }),
+      input({ title: 'Solve for n', ask: `Solve ${M(`${nf(rat(c * c), 2)} = ${ratHTML(K2)}`)}. (You get a quadratic in n: reject the negative root.)`, fields: [fNums(nH, [n])], hint: `Multiply out to get ${M(`${nH}(${nH} ${MINUS} 1) = ${n * (n - 1)}`)}, then ${M(`${nH}<sup>2</sup> ${MINUS} ${nH} ${MINUS} ${n * (n - 1)} = 0`)}. Factorise.`, ans: M(`${nH} = ${n}`), log: M(`${nH}(${nH} ${MINUS} 1) = ${n * (n - 1)} ⇒ (${nH} ${MINUS} ${n})(${nH} + ${n - 1}) = 0 ⇒ ${nH} = ${n}`) }),
+      input({ title: 'Find p and q', ask: `Coefficient of ${X}: ${M(`${bc(n, 1)}(${c}) = ${m}<i>p</i>`)}. Coefficient of ${M(`${X}<sup>3</sup>`)}: ${M(`<i>q</i> = ${bc(n, 3)}(${c})<sup>3</sup>`)}.`, fields: [fNums('<i>p</i>', [p]), fNums('<i>q</i>', [q])], hint: `${M(bc(n, 3))} = ${nCr(n, 3)}, ${M(`(${c})<sup>3</sup> = ${c ** 3}`)}.`, ans: M(`<i>p</i> = ${ratHTML(p)}, <i>q</i> = ${ratHTML(q)}`), log: M(`<i>p</i> = ${ratHTML(p)}, &nbsp;<i>q</i> = ${ratHTML(q)}`) }),
+    ]),
+    part('(b)', `Coefficient of ${M(`${X}<sup>3</sup>`)}`, [P, sumStage(P)]),
+  ]);
+}
+// NASS 2026: coefficients of x and x² equal in (a + bx)^n
+function exEqualCoef(level) {
+  let a, b, n;
+  for (let i = 0; i < 50; i++) { a = pick([3, 5, 2, 4, 7]); b = pick([1, 2, 3]); const nn = rdiv(rat(2 * a), rat(b)); if (nn[1] === 1 && nn[0] + 1 >= 3 && nn[0] + 1 <= 12) { n = nn[0] + 1; break; } }
+  if (!n) return null;
+  const aH = String(a), bH = b === 1 ? X : b + X;
+  const c1H = `${nH} × ${aH}<sup>${nH}${MINUS}1</sup> × ${b}`, c2H = `${frac(`${nH}(${nH} ${MINUS} 1)`, 2)} × ${aH}<sup>${nH}${MINUS}2</sup> × ${b}<sup>2</sup>`;
+  return Qn('Exam-style', `The coefficients of ${X} and ${M(`${X}<sup>2</sup>`)} in the binomial expansion of ${M(`(${a} + ${bH})<sup><i>n</i></sup>`)} are equal. Find the value of ${M(nH)}.`, [part('', '', [
+    nCrChoice(2),
+    nBuild(aH, polyHTML(xt(b, 1)), 1),
+    choice({ title: 'Coefficient of x', ask: `${M(`${Tsub(2)} = ${bc(nH, 1)}(${a})<sup>${nH}${MINUS}1</sup>(${bH})`)}. The coefficient of ${X} is`, opts: shuffle([{ h: M(c1H), ok: true }, { h: M(`${nH} × ${aH}<sup>${nH}</sup> × ${b}`), why: `The power of ${a} is n − r = n − 1.` }, { h: M(`${aH}<sup>${nH}${MINUS}1</sup> × ${b}`), why: `Don't forget ${M(bc(nH, 1) + ' = ' + nH)}.` }]), log: `Coefficient of ${X}: ${M(c1H)}` }),
+    nBuild(aH, polyHTML(xt(b, 1)), 2),
+    choice({ title: 'Coefficient of x²', ask: `${M(`${Tsub(3)} = ${bc(nH, 2)}(${a})<sup>${nH}${MINUS}2</sup>(${bH})<sup>2</sup>`)}. The coefficient of ${M(`${X}<sup>2</sup>`)} is`, opts: shuffle([{ h: M(c2H), ok: true }, { h: M(`${frac(`${nH}(${nH} ${MINUS} 1)`, 2)} × ${aH}<sup>${nH}${MINUS}2</sup> × ${b}`), why: `Square the ${b} too: (${b}x)² = ${b * b}x².` }, { h: M(`${nH}(${nH} ${MINUS} 1) × ${aH}<sup>${nH}${MINUS}2</sup> × ${b}<sup>2</sup>`), why: `${M(bc(nH, 2))} has a 2 underneath.` }]), log: `Coefficient of ${M(`${X}<sup>2</sup>`)}: ${M(c2H)}` }),
+    choice({ title: 'Simplify the equation', ask: `Set them equal and divide both sides by ${M(`${nH} × ${aH}<sup>${nH}${MINUS}2</sup>`)}. What is left?`, opts: shuffle([{ h: M(`${a} × ${b} = ${frac(`${nH} ${MINUS} 1`, 2)} × ${b * b}`), ok: true }, { h: M(`${b} = ${frac(`${nH} ${MINUS} 1`, 2)} × ${b * b}`), why: `${aH}<sup>n−1</sup> ÷ ${aH}<sup>n−2</sup> = ${a}, which stays on the left.` }, { h: M(`${a} × ${b} = (${nH} ${MINUS} 1) × ${b * b}`), why: 'Keep the 2 from the denominator of (n 2).' }]), reason: `${M(`${aH}<sup>${nH}${MINUS}1</sup> ÷ ${aH}<sup>${nH}${MINUS}2</sup> = ${a}`)} and ${M(`${nH}(${nH} ${MINUS} 1) ÷ ${nH} = ${nH} ${MINUS} 1`)}.`, log: M(`${a * b} = ${frac(`${b * b}(${nH} ${MINUS} 1)`, 2)}`) }),
+    input({ title: 'Solve for n', ask: `Solve ${M(`${a * b} = ${frac(`${b * b}(${nH} ${MINUS} 1)`, 2)}`)}.`, fields: [fNums(nH, [n])], hint: `Multiply both sides by 2, then divide by ${b * b}.`, ans: M(`${nH} = ${n}`), log: M(`${nH} = ${n}`) }),
+  ])]);
+}
+// Bedok View 2025 / AISS 2025: coefficient of x² is k times coefficient of x (a = 1 so it is a polynomial in n)
+function exRatioCoef() {
+  const j = pick([1, 1, 2]);
+  const c = pick([rat(1, 2), rat(2), rat(1, 3), rat(3), rat(-2), rat(3, 2)]), n = ri(j + 4, 11);
+  const B = Bin(K(1), xt(c, 1), n);
+  const c1 = cval(coefX(B.term(j), j)), c2 = cval(coefX(B.term(j + 1), j + 1)), k = rdiv(c2, c1);
+  if (k[1] !== 1 && k[1] > 4) return null;
+  if (req(k, rat(1))) return null;
+  const kH = ratHTML(k), xj = xPowH(j), xj1 = xPowH(j + 1);
+  const e1 = pscale(nPoly(j), rpow(c, j)), e2 = pscale(nPoly(j + 1), rpow(c, j + 1));
+  const lhs = nf(rpow(c, j + 1), j + 1), rhs = nf(rpow(c, j), j);
+  const bcs = j === 1 ? `${M(`${bc(nH, 1)} = ${nH}`)}, ${M(`${bc(nH, 2)} = ${frac(`${nH}(${nH} ${MINUS} 1)`, 2)}`)}` : `${M(`${bc(nH, 2)} = ${frac(`${nH}(${nH} ${MINUS} 1)`, 2)}`)}, ${M(`${bc(nH, 3)} = ${frac(`${nH}(${nH} ${MINUS} 1)(${nH} ${MINUS} 2)`, 6)}`)}`;
+  return Qn('Exam-style', `In the expansion of ${binN(K(1), xt(c, 1))}, where ${M(nH)} is a positive integer, the coefficient of ${M(xj1)} is ${M(kH)} times the coefficient of ${M(xj)}. Find the value of ${M(nH)}.`, [part('', '', [
+    nCrChoice(j + 1),
+    nBuild('1', polyHTML(B.b), j), nBuild('1', polyHTML(B.b), j + 1),
+    input({ title: 'Both coefficients in n', ask: `Simplify the two terms you built. ${bcs}, and 1 to any power is 1. Write the coefficients of ${M(xj)} and ${M(xj1)} in terms of ${M(nH)}.`, fields: [fPoly(`Coefficient of ${xj}`, e1, ['n']), fPoly(`Coefficient of ${xj1}`, e2, ['n'])], hint: `${M(`${bc(nH, j)}(${ratHTML(c)})<sup>${j}</sup>`)} and ${M(`${bc(nH, j + 1)}(${ratHTML(c)})<sup>${j + 1}</sup>`)}.`, ans: `${M(rhs)} and ${M(lhs)}`, log: M(`${lhs} = ${kH} × ${rhs}`) }),
+    input({ title: 'Solve for n', ask: `Solve ${M(`${lhs} = ${kH} × ${rhs}`)}. Divide both sides by ${M(j === 1 ? nH : `${nH}(${nH} ${MINUS} 1)`)} first.`, fields: [fNums(nH, [n])], hint: `After dividing you get a linear equation in ${M(`${nH} ${MINUS} ${j}`)}.`, ans: M(`${nH} = ${n}`), log: M(`${nH} = ${n}`) }),
+  ])]);
+}
+// Queensway 2024: sum of coefficients of second and third terms is zero
+function exSumZero() {
+  const mm = pick([5, 7, 9, 11]), n = mm + 1, c = rat(-2, mm);
+  const B = Bin(K(1), xt(c, 1), n);
+  const e1 = pscale(V('n'), c), e2 = pscale(nPoly(2), rmul(c, c));
+  const t6 = B.term(5);
+  return Qn('Exam-style', `In the binomial expansion of ${M(`(1 ${MINUS} ${frac(2 + X, mm)})<sup><i>n</i></sup>`)}, the sum of the coefficients of the second and third terms is zero. Calculate the value of ${M(nH)} and hence find the sixth term.`, [part('', '', [
+    nCrChoice(2),
+    nBuild('1', polyHTML(B.b), 1), nBuild('1', polyHTML(B.b), 2),
+    input({ title: 'Second and third terms', ask: `Simplify the two terms you built. ${M(`${bc(nH, 1)} = ${nH}`)}, ${M(`${bc(nH, 2)} = ${frac(`${nH}(${nH} ${MINUS} 1)`, 2)}`)} and 1 to any power is 1. Write their coefficients in terms of ${M(nH)}.`, fields: [fPoly('2nd coefficient', e1, ['n']), fPoly('3rd coefficient', e2, ['n'])], hint: `${M(`${bc(nH, 1)}(${MINUS}${frac(2, mm)})`)} and ${M(`${bc(nH, 2)}(${MINUS}${frac(2, mm)})<sup>2</sup>`)}.`, ans: `${M(nf(c, 1))} and ${M(nf(rmul(c, c), 2))}`, log: M(`${nf(c, 1)} + ${nf(rmul(c, c), 2)} = 0`) }),
+    input({ title: 'Solve for n', ask: `Solve ${M(`${nf(c, 1)} + ${nf(rmul(c, c), 2)} = 0`)}. Take out the common factor ${M(nH)}; n ≠ 0.`, fields: [fNums(nH, [n])], hint: `Divide by ${M(nf(c, 1).replace(MINUS, ''))} first.`, ans: M(`${nH} = ${n}`), log: M(`${nH} = ${n}`) }),
+    choice({ title: 'Which r is the sixth term?', ask: `The sixth term is ${M(Tsub(6))}. Which r is that?`, opts: shuffle([{ h: M('<i>r</i> = 5'), ok: true }, { h: M('<i>r</i> = 6'), why: `${M(Tr1)} is the (r + 1)th term, so the 6th term has r = 5.` }, { h: M('<i>r</i> = 7'), why: 'The first term has r = 0.' }]), log: `Sixth term: ${M(`${Tsub(6)}, <i>r</i> = 5`)}` }),
+    input({ title: 'The sixth term', ask: `Work out ${M(`${Tsub(6)} = ${subHTML(B, 5)}`)}.`, fields: [fPoly(Tsub(6), t6, ['x'])], hint: rowHint(B, 5), ans: PH(t6), log: M(`${Tsub(6)} = ${polyHTML(t6)}`), diag: g => rowDiag(B, 5, g) }),
+  ])]);
+}
+// 2013 O-Level: coefficient of x³ in (a − x)^5 + (2 + x)^6 is 70
+function exTwoBin() {
+  const n1 = 5, n2 = 6, av = pick([3, 2]), cc = 2;
+  const B1 = Bin(V('a'), xt(-1, 1), n1), B2 = Bin(K(cc), xt(1, 1), n2);
+  const e1 = coefX(B1.term(3), 3), e2 = coefX(B2.term(3), 3);
+  const val = cval(subs(padd(e1, e2), 'a', rat(av)));
+  const x2 = cval(subs(padd(coefX(B1.term(2), 2), coefX(B2.term(2), 2)), 'a', rat(av)));
+  return Qn('Exam-style', `The coefficient of ${M(`${X}<sup>3</sup>`)} in the expansion of ${M(`${binW(B1)} + ${binW(B2)}`)} is ${M(ratHTML(val))}.<br>(a) Find the value of the positive constant ${M('<i>a</i>')}.<br>(b) Hence calculate the coefficient of ${M(`${X}<sup>2</sup>`)} in the expansion of ${M(`${binW(B1)} + ${binW(B2)}`)}.`, [
+    part('(a)', `Find ${M('<i>a</i>')}`, [
+      input({ title: 'x³ from each expansion', ask: `Use r = 3 in each. Write the coefficient of ${M(`${X}<sup>3</sup>`)} from each bracket.`, fields: [fPoly(`From (a − x)^${n1}`, e1, ['a']), fPoly(`From (${cc} + x)^${n2}`, e2, [])], hint: `${M(`${bc(n1, 3)}<i>a</i><sup>2</sup>(${MINUS}1)<sup>3</sup>`)} and ${M(`${bc(n2, 3)}(${cc})<sup>3</sup>`)}.`, ans: `${PH(e1)} and ${PH(e2)}`, log: M(`${polyHTML(e1)} + ${polyHTML(e2)} = ${ratHTML(val)}`) }),
+      input({ title: 'Solve for a', ask: `Solve ${M(`${polyHTML(e1)} + ${polyHTML(e2)} = ${ratHTML(val)}`)} for the positive constant ${M('<i>a</i>')}.`, fields: [fNums('<i>a</i>', [av])], hint: 'Get a² on its own, then take the positive square root.', ans: M(`<i>a</i> = ${av}`), log: M(`<i>a</i> = ${av}`) }),
+    ]),
+    part('(b)', `Coefficient of ${M(`${X}<sup>2</sup>`)}`, [input({ title: 'x² from each, then add', ask: `Use r = 2 in each expansion with ${M(`<i>a</i> = ${av}`)}.`, fields: [fNums('Coefficient of x²', [x2])], hint: `${M(`${bc(n1, 2)}(${av})<sup>3</sup>(${MINUS}1)<sup>2</sup> + ${bc(n2, 2)}(${cc})<sup>4</sup>`)}`, ans: M(ratHTML(x2)), log: M(`${bc(n1, 2)}(${av})<sup>3</sup> + ${bc(n2, 2)}(${cc})<sup>4</sup> = ${ratHTML(x2)}`) })]),
+  ]);
+}
+// OPSS 2024: (x + c/x)^4 − (x − c/x)^4 = ax² + b/x²
+function exDiff() {
+  const c = pick([1, 2, 3]), n = 4;
+  const B = Bin(xt(1, 1), xt(c, -1), n, { order: 'desc' });
+  const B2 = Bin(xt(1, 1), xt(-c, -1), n, { order: 'desc' });
+  const D = psub(expandP(B, 5), expandP(B2, 5));
+  const a = cval(coefX(D, 2)), b = cval(coefX(D, -2));
+  return Qn('Exam-style', `(a) Expand ${binM(B)} in descending powers of ${X}.<br>(b) Hence, given that ${M(`${binW(B)} ${MINUS} ${binW(B2)} = <i>a</i>${X}<sup>2</sup> + ${frac('<i>b</i>', `${X}<sup>2</sup>`)}`)}, find the value of ${M('<i>a</i>')} and of ${M('<i>b</i>')}.`, [
+    part('(a)', 'Expand', [identify(B), rows(B, 5)]),
+    part('(b)', 'Find a and b', [
+      choice({ title: 'What changes when b changes sign?', ask: `${M(binW(B2))} has ${M(`<i>b</i> = ${polyHTML(B2.b)}`)} instead of ${M(polyHTML(B.b))}. Which terms change sign?`, opts: shuffle([{ h: 'The terms with odd r (r = 1, 3), because (−b)ʳ = −bʳ when r is odd.', ok: true }, { h: 'Every term changes sign.', why: 'Terms with even r have (−b)ʳ = bʳ, so they stay the same.' }, { h: 'Only the last term.', why: 'Check r = 1 as well: (−b)¹ = −b.' }]), reason: 'So the even-r terms cancel and the odd-r terms double.', log: 'Even-r terms cancel; odd-r terms double.' }),
+      input({ title: 'Find a and b', ask: `Double the r = 1 and r = 3 terms of your expansion in (a).`, fields: [fNums('<i>a</i>', [a]), fNums('<i>b</i>', [b])], hint: `${M(`2 × ${polyHTML(B.term(1))}`)} and ${M(`2 × ${polyHTML(B.term(3))}`)}.`, ans: M(`<i>a</i> = ${ratHTML(a)}, <i>b</i> = ${ratHTML(b)}`), log: M(`${polyHTML(D, { order: 'desc' })} ⇒ <i>a</i> = ${ratHTML(a)}, <i>b</i> = ${ratHTML(b)}`) }),
+    ]),
+  ]);
+}
+// 2015 O-Level: replace x by z − z²
+function exSubst() {
+  const n = pick([5, 6, 7]), c = pick([-1, 1, 2, -2]);
+  const B = Bin(K(1), xt(1, 1), n);
+  const sub = padd(V('z'), mono(c, { z: 2 }));
+  const contrib = [1, 2, 3].map(r => cval(coefX(pmul(K(nCr(n, r)), ppow(sub, r)), 3, 'z')));
+  const tot = contrib.reduce((s, v) => radd(s, v), R0);
+  const zs = `<i>z</i> ${c < 0 ? MINUS : '+'} ${Math.abs(c) === 1 ? '' : Math.abs(c)}<i>z</i><sup>2</sup>`;
+  return Qn('Exam-style', `(a) Write down, and simplify, the first 4 terms in the expansion of ${binM(B)} in ascending powers of ${X}.<br>(b) By replacing ${X} by ${M(zs)}, determine the coefficient of ${M('<i>z</i><sup>3</sup>')} in the expansion of ${M(`(1 + ${zs})<sup>${n}</sup>`)}.`, [
+    part('(a)', 'First 4 terms', [identify(B), rows(B, 4)]),
+    part('(b)', `Coefficient of ${M('<i>z</i><sup>3</sup>')}`, [
+      choice({ title: 'Which terms can give z³?', ask: `Each ${M(`${X}<sup><i>r</i></sup>`)} becomes ${M(`(${zs})<sup><i>r</i></sup>`)}, whose lowest power is ${M('<i>z</i><sup><i>r</i></sup>')} and highest is ${M('<i>z</i><sup>2<i>r</i></sup>')}. Which terms can contain ${M('<i>z</i><sup>3</sup>')}?`, opts: shuffle([{ h: `The ${M(`${X}<sup>2</sup>`)} and ${M(`${X}<sup>3</sup>`)} terms`, ok: true }, { h: `Only the ${M(`${X}<sup>3</sup>`)} term`, why: `${M(`(${zs})<sup>2</sup>`)} = z² + … + z⁴ includes a z³ term too.` }, { h: `The ${X}, ${M(`${X}<sup>2</sup>`)} and ${M(`${X}<sup>3</sup>`)} terms`, why: `${M(`(${zs})`)} only has z and z², so no z³.` }]), log: `${M('<i>z</i><sup>3</sup>')} comes from the ${M(`${X}<sup>2</sup>`)} and ${M(`${X}<sup>3</sup>`)} terms.` }),
+      input({ title: 'z³ from each', ask: `Find the ${M('<i>z</i><sup>3</sup>')} coefficient in ${M(`${nCr(n, 2)}(${zs})<sup>2</sup>`)} and in ${M(`${nCr(n, 3)}(${zs})<sup>3</sup>`)}.`, fields: [fNums(`From ${nCr(n, 2)}x²`, [contrib[1]]), fNums(`From ${nCr(n, 3)}x³`, [contrib[2]])], hint: `${M(`(${zs})<sup>2</sup> = <i>z</i><sup>2</sup> ${c < 0 ? MINUS : '+'} ${Math.abs(2 * c)}<i>z</i><sup>3</sup> + …`)} and ${M(`(${zs})<sup>3</sup> = <i>z</i><sup>3</sup> + …`)}.`, ans: M(`${ratHTML(contrib[1])} and ${ratHTML(contrib[2])}`), log: M(`${nCr(n, 2)}(${2 * c}) + ${nCr(n, 3)}(1) = ${ratHTML(contrib[1])} + ${ratHTML(contrib[2])}`) }),
+      input({ title: 'Add', ask: `What is the coefficient of ${M('<i>z</i><sup>3</sup>')}?`, fields: [fNums('Coefficient of z³', [tot])], hint: 'Add the two contributions.', ans: M(ratHTML(tot)), log: `Coefficient of ${M('<i>z</i><sup>3</sup>')} = ${M(ratHTML(tot))}` }),
+    ]),
+  ]);
+}
+// Northland 2024: (1 + ax)(1 + x/2)^n = 1 + x − 5x² + ...
+function exNorthland() {
+  for (let i = 0; i < 60; i++) {
+    const d = pick([2, 2, 3]), n = pick([6, 8, 9, 10, 12]), a = pick([-3, -2, -1, 1, 2, 3, -4]);
+    const s = rat(a * d + n, d);   // a + n/d
+    const tt = radd(rat(a * n, d), rmul(rat(n * (n - 1), 2), rat(1, d * d)));
+    if (s[1] !== 1 || tt[1] !== 1 || s[0] === 0) continue;
+    // n² coefficient etc: solve for n from a = s − n/d
+    const nv = 'n';
+    const aExpr = psub(K(s), pscale(V(nv), rat(1, d)));
+    const x2 = padd(pmul(aExpr, pscale(V(nv), rat(1, d))), pscale(nPoly(2), rat(1, d * d)));
+    const roots = solveK(x2, tt, nv).filter(r => r[1] === 1 && r[0] > 0);
+    if (roots.length !== 1 || roots[0][0] !== n) continue;
+    const c1 = pscale(V('n'), rat(1, d)), c2 = pscale(nPoly(2), rat(1, d * d));
+    return Qn('Exam-style', `The first three terms in the expansion of ${M(`(1 + <i>a</i>${X})(1 + ${frac(X, d)})<sup><i>n</i></sup>`)}, in ascending powers of ${X}, are ${M(`1 ${s[0] < 0 ? MINUS : '+'} ${Math.abs(s[0]) === 1 ? '' : Math.abs(s[0])}${X} ${tt[0] < 0 ? MINUS : '+'} ${Math.abs(tt[0])}${X}<sup>2</sup>`)}. Find the value of each of the constants ${M('<i>a</i>')} and ${M(nH)}.`, [part('', '', [
+      nCrChoice(2),
+      nBuild('1', polyHTML(xt(rat(1, d), 1)), 1), nBuild('1', polyHTML(xt(rat(1, d), 1)), 2),
+      input({ title: `Expand (1 + x/${d})ⁿ to x²`, ask: `Write the coefficients of ${X} and ${M(`${X}<sup>2</sup>`)} in ${M(`(1 + ${frac(X, d)})<sup><i>n</i></sup>`)} in terms of ${M(nH)}.`, fields: [fPoly('Coefficient of x', c1, ['n']), fPoly('Coefficient of x²', c2, ['n'])], hint: `${M(`${bc(nH, 1)}(${frac(1, d)})`)} and ${M(`${bc(nH, 2)}(${frac(1, d)})<sup>2</sup>`)}.`, ans: `${M(nf(rat(1, d), 1))} and ${M(nf(rat(1, d * d), 2))}`, log: M(`(1 + ${frac(X, d)})<sup><i>n</i></sup> = 1 + ${nf(rat(1, d), 1)}${X} + ${nf(rat(1, d * d), 2)}${X}<sup>2</sup> + …`) }),
+      input({ title: 'Multiply by (1 + ax)', ask: `Multiply by ${M(`(1 + <i>a</i>${X})`)}. Write the coefficients of ${X} and ${M(`${X}<sup>2</sup>`)} in terms of ${M('<i>a</i>')} and ${M(nH)}.`, fields: [fPoly('Coefficient of x', padd(V('a'), c1), ['a', 'n']), fPoly('Coefficient of x²', padd(pmul(V('a'), c1), c2), ['a', 'n'])], hint: `x: 1 × (x term) + ax × 1. x²: 1 × (x² term) + ax × (x term).`, ans: `${M(`<i>a</i> + ${nf(rat(1, d), 1)}`)} and ${M(`${nf(rat(1, d), 1).replace(nH, '<i>an</i>')} + ${nf(rat(1, d * d), 2)}`)}`, log: M(`<i>a</i> + ${nf(rat(1, d), 1)} = ${ratHTML(s)}, &nbsp; ${nf(rat(1, d), 1).replace(nH, '<i>an</i>')} + ${nf(rat(1, d * d), 2)} = ${ratHTML(tt)}`) }),
+      input({ title: 'Solve', ask: `From the ${X} equation, ${M(`<i>a</i> = ${ratHTML(s)} ${MINUS} ${nf(rat(1, d), 1)}`)}. Substitute into the ${M(`${X}<sup>2</sup>`)} equation and solve for ${M(nH)} (a positive integer), then find ${M('<i>a</i>')}.`, fields: [fNums(nH, [n]), fNums('<i>a</i>', [a])], hint: `Multiply through by ${2 * d * d} to clear fractions. You get a quadratic in n.`, ans: M(`${nH} = ${n}, <i>a</i> = ${a}`), log: M(`${nH} = ${n}, &nbsp;<i>a</i> = ${a}`) }),
+    ])]);
+  }
+  return null;
+}
+// HGS 2023: first two non-zero terms of (1 − ux)(1 + x/d)^n are 1 and kx²
+function exNonZeroN() {
+  for (let i = 0; i < 40; i++) {
+    const d = pick([2, 3, 4]), u = pick([1, 2, 3]), n = u * d, sg = pick([1, -1]);
+    if (n < 3 || n > 12) continue;
+    const c = rat(sg, d), B = Bin(K(1), xt(c, 1), n);
+    const e1 = pscale(V('n'), c), e2 = pscale(nPoly(2), rmul(c, c));
+    const xco = padd(e1, K(-sg * u));
+    const kv = radd(cval(coefX(B.term(2), 2)), rmul(rat(-sg * u), rmul(rat(n), c)));
+    if (kv[0] === 0) continue;
+    const fH = `(1 ${sg > 0 ? MINUS : '+'} ${u === 1 ? '' : u}${X})`;
+    return Qn('Exam-style', `The first two non-zero terms in the expansion of ${M(`${fH}${binW(B, nH)}`)}, in ascending powers of ${X}, are ${M(`1 + <i>k</i>${X}<sup>2</sup>`)}, where ${M(nH)} is a positive integer and ${M('<i>k</i>')} is a constant. Find the value of ${M(nH)} and of ${M('<i>k</i>')}.`, [part('', '', [
+      nCrChoice(2),
+      nBuild('1', polyHTML(B.b), 1), nBuild('1', polyHTML(B.b), 2),
+      input({ title: 'Coefficients in terms of n', ask: `Simplify the two terms you built. ${M(`${bc(nH, 1)} = ${nH}`)}, ${M(`${bc(nH, 2)} = ${frac(`${nH}(${nH} ${MINUS} 1)`, 2)}`)} and 1 to any power is 1. Write the coefficients of ${X} and ${M(`${X}<sup>2</sup>`)} in ${M(binW(B, nH))}.`, fields: [fPoly('Coefficient of x', e1, ['n']), fPoly('Coefficient of x²', e2, ['n'])], hint: `${M(`${bc(nH, 1)}(${ratHTML(c)})`)} and ${M(`${bc(nH, 2)}(${ratHTML(c)})<sup>2</sup>`)}.`, ans: `${M(nf(c, 1))} and ${M(nf(rmul(c, c), 2))}`, log: M(`${binW(B, nH)} = 1 + ${nf(c, 1)}${X} + ${nf(rmul(c, c), 2)}${X}<sup>2</sup> + …`) }),
+      input({ title: 'No x term', ask: `Multiply by ${M(fH)}. The ${X} terms are ${M(`1 × (${nf(c, 1)}${X})`)} and ${M(`(${sg > 0 ? MINUS : ''}${u === 1 ? '' : u}${X}) × 1`)}. There is no ${X} term, so their sum is 0. Write the coefficient of ${X}, then solve for ${M(nH)}.`, fields: [fPoly('Coefficient of x', xco, ['n']), fNums(nH, [n])], hint: `Set ${M(`${polyHTML(xco, { main: 'n' })} = 0`)}.`, ans: M(`${polyHTML(xco, { main: 'n' })} = 0 ⇒ ${nH} = ${n}`), log: M(`${polyHTML(xco, { main: 'n' })} = 0 ⇒ ${nH} = ${n}`) }),
+      input({ title: 'Find k', ask: `The ${M(`${X}<sup>2</sup>`)} terms: ${M(`1 × (${nf(rmul(c, c), 2)}${X}<sup>2</sup>)`)} and ${M(`(${sg > 0 ? MINUS : ''}${u === 1 ? '' : u}${X}) × (${nf(c, 1)}${X})`)}. Put ${M(`${nH} = ${n}`)} in and add.`, fields: [fNums('<i>k</i>', [kv])], hint: `${M(bc(n, 2))} = ${nCr(n, 2)}. Work out each product, then add.`, ans: M(`<i>k</i> = ${ratHTML(kv)}`), log: M(`<i>k</i> = ${ratHTML(kv)}`) }),
+    ])]);
+  }
+  return null;
+}
+// AHS: (1 + kx)^n = 1 + Ax + Bx² + ... ; find n and k
+function exNandK() {
+  for (let i = 0; i < 60; i++) {
+    const n = ri(4, 10), kv = pick([rat(2), rat(3), rat(-2), rat(-3), rat(4), rat(-4), rat(1, 2), rat(-1, 2), rat(5), rat(-5)]);
+    const A = rmul(rat(n), kv), Bq = rmul(rat(nCr(n, 2)), rmul(kv, kv));
+    if (A[1] !== 1 || Bq[1] !== 1) continue;
+    const kx = xt(1, 1, { k: 1 }), e1 = pmul(V('n'), V('k')), e2 = pmul(nPoly(2), V('k', 2));
+    return Qn('Exam-style', `The first three terms in the expansion of ${M(`(1 + <i>k</i>${X})<sup><i>n</i></sup>`)}, in ascending powers of ${X}, are ${M(`1 ${A[0] < 0 ? MINUS : '+'} ${Math.abs(A[0])}${X} + ${Bq[0]}${X}<sup>2</sup>`)}, where ${M(nH)} is a positive integer and ${M('<i>k</i>')} is a constant. Find the value of ${M(nH)} and of ${M('<i>k</i>')}.`, [part('', '', [
+      nCrChoice(2),
+      nBuild('1', polyHTML(kx), 1), nBuild('1', polyHTML(kx), 2),
+      input({ title: 'Two equations', ask: `Simplify the two terms you built. ${M(`${bc(nH, 1)} = ${nH}`)}, ${M(`${bc(nH, 2)} = ${frac(`${nH}(${nH} ${MINUS} 1)`, 2)}`)} and 1 to any power is 1. Write the coefficients of ${X} and ${M(`${X}<sup>2</sup>`)} in terms of ${M(nH)} and ${M('<i>k</i>')}.`, fields: [fPoly('Coefficient of x', e1, ['n', 'k']), fPoly('Coefficient of x²', e2, ['n', 'k'])], hint: `${M(`${bc(nH, 1)}(<i>k</i>)`)} and ${M(`${bc(nH, 2)}(<i>k</i>)<sup>2</sup>`)}.`, ans: M(`<i>nk</i> = ${ratHTML(A)}, &nbsp;${frac(`${nH}(${nH} ${MINUS} 1)`, 2)}<i>k</i><sup>2</sup> = ${Bq[0]}`), log: M(`<i>nk</i> = ${ratHTML(A)}, &nbsp;${frac(`${nH}(${nH} ${MINUS} 1)`, 2)}<i>k</i><sup>2</sup> = ${Bq[0]}`) }),
+      choice({ title: 'Get rid of k', ask: `From ${M(`<i>nk</i> = ${ratHTML(A)}`)}, what is the best next step?`, opts: shuffle([{ h: `Write ${M(`<i>k</i> = ${frac(ratHTML(A), nH)}`)} and substitute into the second equation.`, ok: true }, { h: `Guess n = 2.`, why: 'Use algebra: make k the subject of the first equation.' }, { h: `Add the two equations.`, why: 'Adding does not remove k. Substitute k = A/n instead.' }]), log: M(`<i>k</i> = ${frac(ratHTML(A), nH)}`) }),
+      input({ title: 'Solve for n, then k', ask: `Substitute: ${M(`${frac(`${nH}(${nH} ${MINUS} 1)`, 2)} × ${frac(`${A[0] * A[0]}`, `${nH}<sup>2</sup>`)} = ${Bq[0]}`)}. Cancel an ${M(nH)} and solve, then find ${M('<i>k</i>')}.`, fields: [fNums(nH, [n]), fNums('<i>k</i>', [kv])], hint: `You get ${M(`${A[0] * A[0]}(${nH} ${MINUS} 1) = ${2 * Bq[0]}${nH}`)}, a linear equation in n.`, ans: M(`${nH} = ${n}, <i>k</i> = ${ratHTML(kv)}`), log: M(`${nH} = ${n}, &nbsp;<i>k</i> = ${ratHTML(kv)}`) }),
+    ])]);
+  }
+  return null;
+}
+// WDL 2021: (a − x)(1 + cx)^n = A + px + Qx² + ...
+function exFactorN() {
+  for (let i = 0; i < 80; i++) {
+    const av = pick([2, 3]), c = pick([2, 3, 5, -2]), n = ri(4, 8);
+    const Q = av * nCr(n, 2) * c * c - n * c, p = av * n * c - 1;
+    if (Q <= 0) continue;
+    const quad = padd(pscale(nPoly(2), rat(av * c * c)), pscale(V('n'), -c));
+    const roots = solveK(quad, rat(Q), 'n').filter(r => r[0] > 0 && r[1] === 1);
+    if (roots.length !== 1) continue;
+    const B = Bin(K(1), xt(c, 1), n);
+    return Qn('Exam-style', `The expansion of ${M(`(<i>a</i> ${MINUS} ${X})${binW(B, nH)}`)} in ascending powers of ${X} is ${M(`${av} + <i>p</i>${X} + ${Q}${X}<sup>2</sup> + …`)}, where ${M('<i>a</i>')} and ${M('<i>p</i>')} are constants and ${M(nH)} is a positive integer. Find the value of ${M('<i>a</i>')}, of ${M(nH)} and of ${M('<i>p</i>')}.`, [part('', '', [
+      input({ title: 'Constant term', ask: `The constant term of the product is ${M('<i>a</i> × 1')}. Compare with the given expansion.`, fields: [fNums('<i>a</i>', [rat(av)])], hint: `Every term of ${M(binW(B, nH))} after the first has an ${X}, so the constant is a × 1.`, ans: M(`<i>a</i> = ${av}`), log: M(`<i>a</i> = ${av}`) }),
+      nCrChoice(2),
+      nBuild('1', polyHTML(B.b), 1), nBuild('1', polyHTML(B.b), 2),
+      input({ title: 'Coefficients in terms of n', ask: `Simplify the two terms you built. ${M(`${bc(nH, 1)} = ${nH}`)} and ${M(`${bc(nH, 2)} = ${frac(`${nH}(${nH} ${MINUS} 1)`, 2)}`)}. Write the coefficients of ${X} and ${M(`${X}<sup>2</sup>`)} in ${M(binW(B, nH))}.`, fields: [fPoly('Coefficient of x', pscale(V('n'), c), ['n']), fPoly('Coefficient of x²', pscale(nPoly(2), rat(c * c)), ['n'])], hint: `${M(`${bc(nH, 1)}(${c})`)} and ${M(`${bc(nH, 2)}(${c})<sup>2</sup>`)}.`, ans: `${M(nf(rat(c), 1))} and ${M(nf(rat(c * c), 2))}`, log: M(`${binW(B, nH)} = 1 + ${nf(rat(c), 1)}${X} + ${nf(rat(c * c), 2)}${X}<sup>2</sup> + …`) }),
+      input({ title: 'x² in the product', ask: `${M(`(${av} ${MINUS} ${X})(1 + ${nf(rat(c), 1)}${X} + ${nf(rat(c * c), 2)}${X}<sup>2</sup> + …)`)}. The ${M(`${X}<sup>2</sup>`)} terms come from ${M(`${av} × ${X}<sup>2</sup> term`)} and ${M(`${MINUS}${X} × ${X} term`)}. Write the coefficient of ${M(`${X}<sup>2</sup>`)} in terms of ${M(nH)}, then solve it equal to ${Q}.`, fields: [fPoly('Coefficient of x²', quad, ['n']), fNums(nH, [n])], hint: `It is a quadratic in n. Multiply out, bring ${Q} across and factorise. n must be a positive integer.`, ans: M(`${polyHTML(quad, { main: 'n' })} = ${Q} ⇒ ${nH} = ${n}`), log: M(`${polyHTML(quad, { main: 'n' })} = ${Q} ⇒ ${nH} = ${n}`) }),
+      input({ title: 'Find p', ask: `The ${X} terms come from ${M(`${av} × (${nf(rat(c), 1)}${X})`)} and ${M(`${MINUS}${X} × 1`)}. Put ${M(`${nH} = ${n}`)} in.`, fields: [fNums('<i>p</i>', [rat(p)])], hint: `${av} × ${c} × ${n} − 1.`, ans: M(`<i>p</i> = ${p}`), log: M(`<i>p</i> = ${av}(${c})(${n}) ${MINUS} 1 = ${p}`) }),
+    ])]);
+  }
+  return null;
+}
+// SCSS 2024: explain why n is a multiple of 3, then a ratio of coefficients
+function exMult3() {
+  const c = pick([3, 2, 1]), d = pick([2, 1, 3]), n = 9;
+  const B = Bin(xt(c, 1), xt(-d, -2), n);
+  const r0 = 3, t2 = -6, r2 = 5;
+  const k0 = pcoef(B.term(r0)), k2 = pcoef(B.term(r2)), ratio = rdiv(k0, k2);
+  const e = padd(V('n'), mono(-3, { r: 1 }));
+  return Qn('Exam-style', `(a) The expansion of ${M(`(${c === 1 ? '' : c}${X} ${MINUS} ${frac(d, `${X}<sup>2</sup>`)})<sup><i>n</i></sup>`)} has a term independent of ${X}. By considering the general term, explain why ${M(nH)} is a multiple of 3.<br>(b) It is given that ${M(`${nH} = 9`)}. Find the value of ${M(frac('coefficient of the term independent of <i>x</i>', `coefficient of ${frac(1, `${X}<sup>6</sup>`)}`))}.`, [
+    part('(a)', 'Why n is a multiple of 3', [
+      input({ title: 'Power of x', ask: `${M(`${Tr1} = ${bc(nH, Rr)}(${c === 1 ? '' : c}${X})<sup>${nH}${MINUS}${Rr}</sup>(${MINUS}${frac(d, `${X}<sup>2</sup>`)})<sup>${Rr}</sup>`)}. What is the power of ${X}, in terms of ${M(nH)} and ${M('<i>r</i>')}?`, fields: [fPoly('Power of x', e, ['n', 'r'])], hint: `${M(`${X}<sup>${nH}${MINUS}${Rr}</sup>`)} times ${M(`${X}<sup>${MINUS}2${Rr}</sup>`)}.`, ans: M(`${nH} ${MINUS} 3${Rr}`), log: M(`Power of ${X}: ${nH} ${MINUS} 3${Rr}`) }),
+      choice({ title: 'Explain', ask: `The term independent of ${X} has ${M(`${nH} ${MINUS} 3${Rr} = 0`)}. Why must ${M(nH)} be a multiple of 3?`, opts: shuffle([{ h: `${M(`${nH} = 3${Rr}`)} and r is a whole number, so n is 3 times a whole number.`, ok: true }, { h: `Because the power of ${X} in ${M(frac(d, `${X}<sup>2</sup>`))} is 2, and 2 + 1 = 3.`, why: 'That is not a reason. Use the equation n − 3r = 0.' }, { h: `Because there are 3 terms in the expansion.`, why: 'There are n + 1 terms. Use the equation n − 3r = 0.' }]), log: `${M(`${nH} ${MINUS} 3${Rr} = 0 ⇒ ${nH} = 3${Rr}`)}, a multiple of 3 since r is a whole number.` }),
+    ]),
+    part('(b)', 'Ratio of coefficients', [
+      input({ title: 'Find each r', ask: `With ${M(`${nH} = 9`)} the power is ${M(`9 ${MINUS} 3${Rr}`)}. Find r for the constant term and for ${M(frac(1, `${X}<sup>6</sup>`))} (power ${MINUS}6).`, fields: [fRat('r for constant', rat(r0)), fRat('r for x⁻⁶', rat(r2))], hint: `Solve 9 − 3r = 0 and 9 − 3r = −6.`, ans: M(`<i>r</i> = 3 and <i>r</i> = 5`), log: M(`<i>r</i> = 3 and <i>r</i> = 5`) }),
+      input({ title: 'Coefficients and ratio', ask: `Work out both coefficients, then divide.`, fields: [fNums('Constant term coefficient', [k0]), fNums('Coefficient of 1/x⁶', [k2]), fNums('Ratio', [ratio])], hint: `${rowHint(B, r0)}<br>${rowHint(B, r2)}`, ans: M(`${ratHTML(k0)}, ${ratHTML(k2)}, ratio ${ratHTML(ratio)}`), log: M(`${frac(ratHTML(k0), ratHTML(k2))} = ${ratHTML(ratio)}`) }),
+    ]),
+  ]);
+}
+// Dunman 2025 / CGSS 2023 / STC 2022: find k from the constant term, then show no constant term in a product
+function exNoConst() {
+  const sets = [
+    { a: xt(1, 1), b: xt(-1, -3, { k: 1 }), n: 8, kv: rat(1, 2), F: [K(1), xt(1, 4)], pos: true },
+    { a: xt(1, 1), b: xt(1, -1, { k: 1 }), n: 6, kv: rat(-2), F: [xt(2, 2), K(3)], pos: false },
+  ];
+  // build one that really cancels
+  const s = pick(sets);
+  const B = Bin(s.a, s.b, s.n), r = rForPower(B, 0), C = coefX(B.term(r[0]), 0), val = cval(subs(C, 'k', s.kv));
+  const Bk = Bin(s.a, subs(s.b, 'k', s.kv), s.n);
+  const rs = s.F.map(f => { const rr = rForPower(Bk, -xpow(f)); return rOK(Bk, rr) ? rr : null; });
+  const contrib = s.F.map((f, j) => rs[j] ? cval(coefX(pmul(f, Bk.term(rs[j][0])), 0)) : R0);
+  const tot = contrib.reduce(radd, R0);
+  const fH = brk(termsTxt(s.F));
+  const kQ = s.pos ? 'the positive constant ' + M('<i>k</i>') : 'the constant ' + M('<i>k</i>');
+  return Qn('Exam-style', `(a) Given that the constant term in the binomial expansion of ${binM(B)} is ${M(ratHTML(val))}, find the value of ${kQ}.<br>(b) Using the value of ${M('<i>k</i>')} found in part (a), show that there is no constant term in the expansion of ${M(fH + binW(B))}.`, [
+    part('(a)', `Find ${M('<i>k</i>')}`, [identify(B, { gt: true }), gtBuild(B), ...powerStages(B), solveRStage(B, 0), ...valueStages(B, r, { want: 'coef', wantH: 'the constant term', label: 'Constant term' }),
+      input({ title: 'Solve for k', ask: `Solve ${M(`${polyHTML(C)} = ${ratHTML(val)}`)}${s.pos ? ', given k > 0' : ''}.`, fields: [fNums('<i>k</i>', [s.kv])], hint: `Divide by the number in front, then take the ${ordinal(r[0])} root.`, ans: M(`<i>k</i> = ${ratHTML(s.kv)}`), log: M(`<i>k</i> = ${ratHTML(s.kv)}`) })]),
+    part('(b)', 'Show no constant term', [
+      input({ title: 'Which r does each term need?', ask: `For ${M(fH)}: find r so each product has no ${X}. Type <b>none</b> if there is no whole-number r.`, fields: s.F.map((f, j) => fR(`r for ${polyHTML(f)}`, rs[j])), hint: s.F.map(f => `${PH(f)} needs ${M(xPowH(-xpow(f)))}: solve ${M(`${polyHTML(powerExpr(B), { main: 'r' })} = ${-xpow(f)}`)}.`).join(' '), ans: s.F.map((f, j) => `${PH(f)}: ${rs[j] ? 'r = ' + rs[j][0] : 'none'}`).join(', '), log: s.F.map((f, j) => `${PH(f)}: ${rs[j] ? M('<i>r</i> = ' + rs[j][0]) : 'none'}`).join('; '), keys: ['none'] }),
+      input({ title: 'The two constant contributions', ask: `Multiply each factor term by its partner term (with ${M(`<i>k</i> = ${ratHTML(s.kv)}`)}). What constant does each give?`, fields: s.F.map((f, j) => fNums(`From ${polyHTML(f)}`, [contrib[j]])), hint: s.F.map((f, j) => rs[j] ? rowHint(Bk, rs[j][0]) : '').join('<br>'), ans: M(contrib.map(ratHTML).join(' and ')), log: M(`${contrib.map(v => ratHTML(v)).join(' + ')} = ${ratHTML(tot)}`) }),
+      choice({ title: 'Conclude', ask: `The two contributions add to ${M(ratHTML(tot))}. So…`, opts: shuffle([{ h: `the constant terms cancel, so there is no constant term.`, ok: true }, { h: `the constant term is ${M(ratHTML(contrib[0]))}.`, why: 'Both factor terms give a constant; you must add them.' }, { h: `k must be wrong.`, why: 'Nothing is wrong: the two contributions cancel exactly.' }]), log: 'They cancel, so there is no constant term.' }),
+    ]),
+  ]);
+}
+
+/* ============ app state ============ */
+const GENS = { exp: genExpand, pair: genPair, gen: genGeneral, exam: genExam };
+const TAB_NAMES = { exp: 'Expand', pair: 'Binomial × linear factor', gen: 'General term', exam: 'Exam-style' };
+const S = { tab: 'exp', level: 'easy', Q: null, pi: 0, si: 0, wrong: 0, log: [], row: 0, found: [], sel: null, passed: false, done: false, active: null, phase: 'build', fill: {}, bad: [], bsel: null, bspec: null };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('binlab-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('binlab-' + k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } },
+};
+const coarse = () => window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+const part_ = () => S.Q.parts[S.pi];
+const stage = () => part_() && part_().stages[S.si];
+
+/* ============ formula sheet ============ */
+function renderFormula() {
+  const n = '<i>n</i>', a = '<i>a</i>', b = '<i>b</i>';
+  let h = `<div class="fline">(${a} + ${b})<sup>${n}</sup> = ${a}<sup>${n}</sup> + ${bc(n, 1)}${a}<sup>${n}${MINUS}1</sup>${b} + ${bc(n, 2)}${a}<sup>${n}${MINUS}2</sup>${b}<sup>2</sup> + … + ${bc(n, Rr)}${a}<sup>${n}${MINUS}${Rr}</sup>${b}<sup>${Rr}</sup> + … + ${b}<sup>${n}</sup>,</div>
+  <div class="fline small">where ${n} is a positive integer and ${bc(n, Rr)} = ${frac(`${n}!`, `${Rr}!(${n} ${MINUS} ${Rr})!`)} = ${frac(`${n}(${n} ${MINUS} 1)…(${n} ${MINUS} ${Rr} + 1)`, `${Rr}!`)}</div>`;
+  if (S.tab === 'gen' || S.tab === 'exam') h += `<div class="fgt"><span class="lbl">General term (not on the formula sheet)</span><span class="fline">${Tr1} = ${bc(n, Rr)}<span class="ka">${a}</span><sup>${n}${MINUS}${Rr}</sup><span class="kb">${b}</span><sup>${Rr}</sup>, &nbsp; ${Rr} = 0, 1, 2, …, ${n}</span></div>`;
+  $('#fbody').innerHTML = h;
+}
+$('#ftoggle').addEventListener('click', () => {
+  const min = !$('#fcard').classList.contains('min');
+  $('#fcard').classList.toggle('min', min); $('#ftoggle').textContent = min ? 'Show' : 'Hide'; $('#ftoggle').setAttribute('aria-expanded', String(!min));
+  store.set('fmin', min);
+});
+
+/* ============ new question ============ */
+function newQuestion() {
+  S.Q = GENS[S.tab](S.level);
+  Object.assign(S, { pi: 0, si: 0, wrong: 0, log: [], row: 0, found: [], sel: null, passed: false, done: false, shown: false });
+  resetBuild();
+  renderAll();
+}
+function renderAll() { renderFormula(); renderQ(); renderSteps(); renderWidget(); renderLog(); renderStage(); renderSolved(); }
+function renderSolved() { const c = store.get('solved', {}); const n = (c[S.tab] || {})[S.level] || 0; $('#solved').textContent = n ? `Solved here: ${n}` : ''; }
+function markSolved() { const c = store.get('solved', {}); c[S.tab] = c[S.tab] || {}; c[S.tab][S.level] = (c[S.tab][S.level] || 0) + 1; store.set('solved', c); renderSolved(); }
+
+function renderQ() {
+  const Q = S.Q;
+  const lvl = S.level[0].toUpperCase() + S.level.slice(1);
+  let h = `<div class="tag">${TAB_NAMES[S.tab]} · ${lvl}</div><div class="qtext">${Q.text}</div>`;
+  if (Q.parts.length > 1) h += Q.parts.map((p, i) => `<div class="qpart ${i === S.pi && !S.done ? 'on' : ''} ${i < S.pi || S.done ? 'done' : ''}"><span class="pl">${p.label}</span><span>${p.text}</span></div>`).join('');
+  $('#qcard').innerHTML = h;
+}
+function renderSteps() {
+  if (S.done) { $('#steps').innerHTML = ''; return; }
+  const P = part_();
+  $('#steps').innerHTML = (S.Q.parts.length > 1 ? `<span class="spill now">${P.label}</span>` : '') + P.stages.map((st, i) => `<span class="spill ${i < S.si ? 'ok' : i === S.si ? 'now' : ''}">${i + 1}. ${st.title}</span>`).join('');
+}
+function renderLog() {
+  if (!S.log.length) { $('#log').innerHTML = '<p class="empty">Your working builds up here as you go.</p>'; return; }
+  let last = null;
+  $('#log').innerHTML = '<ol>' + S.log.map(e => { const lab = e.part && e.part !== last ? `<span class="pl">${e.part}</span>` : ''; const sep = e.part !== last && last !== null ? ' sep' : ''; last = e.part; return `<li class="${e.shown ? 'shown' : ''}${sep}">${lab}${e.h}</li>`; }).join('') + '</ol>';
+}
+function addLog(h, shown) { if (!h) return; S.log.push({ h: typeof h === 'function' ? h() : h, part: part_().label, shown }); }
+
+/* ============ drag-to-fill boxes ============ */
+function resetBuild() { S.phase = 'build'; S.fill = {}; S.bad = []; S.bsel = null; S.bspec = null; S.sa = false; S.sb = false; }
+function doSplit(w) { const st = stage(); if (!st || st.type !== 'split' || S.passed) return; S[w === 'a' ? 'sa' : 'sb'] = true; renderWidget(); fb('ok', (S.sa ? st.aNote : '') + (S.sa && S.sb ? '<br>' : '') + (S.sb ? st.bNote : '')); if (S.sa && S.sb) pass(st.log, false, `${st.aNote}<br>${st.bNote}<br>Now each bracket is a number and a power of ${X}.`); }
+function buildSpec() {
+  const st = !S.done && stage(); if (!st) return null;
+  if (st.type === 'build') return S.phase === 'build' ? st.spec : null;
+  if (st.type === 'rows' && S.phase === 'build' && !S.passed) {
+    if (!S.bspec || S.bspec.row !== S.row) S.bspec = Object.assign(rowBuild(st.B, st.rows[S.row].r), { row: S.row });
+    return S.bspec;
+  }
+  return null;
+}
+function slotsHTML(sp) {
+  return sp.want.map((w, i) => { const f = S.fill[i]; const sm = i % 2 === 1 || i === 3 || i === 5 ? ' sm' : ''; return `<span class="slot${sm}${f != null ? ' full' : ''}${S.bad.includes(i) ? ' bad' : ''}" data-s="${i}">${f != null ? sp.tiles[f].h : ''}</span>`; });
+}
+function trayHTML(sp) { return `<div class="tray"><span class="bl">Tiles · drag into the boxes (or tap a tile, then a box)</span>${sp.tiles.map((t, i) => `<button class="tile ${S.bsel === i ? 'sel' : ''}" data-t="${i}"><span>${t.h}</span></button>`).join('')}</div>`; }
+function placeTile(t, s) { S.fill[s] = t; S.bad = S.bad.filter(x => x !== s); S.bsel = null; renderWidget(); }
+function buildCheck() {
+  const sp = buildSpec(); if (!sp) return;
+  const empty = sp.want.findIndex((w, i) => S.fill[i] == null);
+  if (empty >= 0) { fb('bad', 'Fill every box first.'); return; }
+  S.bad = sp.want.map((w, i) => sp.tiles[S.fill[i]].h === w ? -1 : i).filter(i => i >= 0);
+  if (S.bad.length) { S.wrong++; renderWidget(); fb('bad', `${S.bad.length === 1 ? 'One box is' : S.bad.length + ' boxes are'} not right (marked red). ${(sp.why || BUILD_WHY)[S.bad[0]]}`); renderActs(); return; }
+  buildDone(false);
+}
+function buildDone(shown) {
+  const st = stage();
+  if (shown) S.shown = true;
+  if (st.type === 'build') { S.phase = 'type'; return pass(st.log, shown, shown ? `${M(st.spec.tpl(st.spec.want))}` : (st.spec.ok || 'Correct. That is the general term.')); }
+  S.phase = 'type'; S.wrong = 0; S.bad = [];
+  renderWidget(); renderStage();
+  fb(shown ? 'hint' : 'ok', `${shown ? 'Here it is' : 'Built'}: ${M(subHTML(st.B, st.rows[S.row].r))}. Now simplify it.`);
+}
+
+/* ============ board widgets ============ */
+function renderWidget() {
+  const st = !S.done && stage(), w = $('#widget');
+  if (!st || !['rows', 'pair', 'build', 'split'].includes(st.type)) { w.innerHTML = ''; return; }
+  if (st.type === 'split') {
+    const part = (k, whole, sp) => S[k] ? `<span class="splitdone">${sp}</span>` : `<button class="splitbtn" data-split="${k === 'sa' ? 'a' : 'b'}" title="Click to split">${whole}<span class="cut">✂ split</span></button>`;
+    w.innerHTML = `<h4>Click a bracket to split it</h4><div class="rows"><div class="row on gt"><span class="bd splitrow">${Tr1} = ${st.pre}${part('sa', st.aWhole, st.aSplit)}${part('sb', st.bWhole, st.bSplit)}</span></div></div>`;
+    return;
+  }
+  if (st.type === 'build') {
+    const sp = st.spec, done = S.phase !== 'build';
+    w.innerHTML = `<h4>${sp.head || 'Build the general term'}</h4>${done ? '' : trayHTML(sp)}<div class="rows"><div class="row ${done ? 'done' : 'on'} gt"><span class="bd">${sp.tpl(done ? sp.want : slotsHTML(sp))}</span></div></div>`;
+    return;
+  }
+  if (st.type === 'rows') {
+    const sp = buildSpec();
+    w.innerHTML = `<h4>Term by term: ${binM(st.B)}</h4>${sp ? trayHTML(sp) : ''}<div class="rows">` + st.rows.map((row, i) => {
+      if (i === S.row && sp) return `<div class="row on"><span class="tn">${Tsub(row.r + 1)}<small>r = ${row.r}</small></span><span class="bd">${sp.tpl(slotsHTML(sp)).replace(/^.*? = /, '')} = <span class="res q">?</span></span></div>`;
+      if (i > S.row && !S.passed) return `<div class="row"><span class="tn">${Tsub(row.r + 1)}<small>r = ${row.r}</small></span><span class="bd"><span class="res q">…</span></span></div>`;
+      const cls = i < S.row ? 'done' : i === S.row && !S.passed ? 'on' : (S.passed ? 'done' : '');
+      const res = i < S.row || S.passed ? `<span class="res">${polyHTML(row.expect)}</span>` : `<span class="res q">?</span>`;
+      return `<div class="row ${cls}"><span class="tn">${Tsub(row.r + 1)}<small>r = ${row.r}</small></span><span class="bd">${subHTML(st.B, row.r)} = ${res}</span></div>`;
+    }).join('') + '</div>';
+    return;
+  }
+  const chip = (p, side, i) => {
+    const used = S.found.some(k => k.split(',')[side === 'l' ? 0 : 1] == i);
+    const sel = S.sel && S.sel.side === side && S.sel.i === i;
+    return `<button class="chip ${side === 'r' ? 'r' : ''} ${used ? 'used' : ''} ${sel ? 'sel' : ''}" data-side="${side}" data-i="${i}"><span>${polyHTML(p)}</span></button>`;
+  };
+  const pairs = S.found.map(k => { const [i, j] = k.split(',').map(Number); return `<div class="pr">${par(st.F[i])} × ${par(st.T[j])} = ${polyHTML(pmul(st.F[i], st.T[j]))}</div>`; }).join('');
+  w.innerHTML = `<h4>Target: ${st.t === 0 ? 'terms with no ' + X : 'terms in ' + M(xPowH(st.t))}</h4><div class="pb">
+    <div class="brk"><span class="bl">${st.fL || 'Factor'}</span>${st.F.map((p, i) => chip(p, 'l', i)).join('')}${st.fMore ? '<span class="dots">+ …</span>' : ''}</div>
+    <div class="brk"><span class="bl">${st.tL || 'Expansion'}</span>${st.T.map((p, i) => chip(p, 'r', i)).join('')}${st.more ? '<span class="dots">+ …</span>' : ''}</div>
+    <div class="pairs">${pairs || '<span class="none">Pairs you find appear here.</span>'}</div></div>`;
+}
+
+/* drag (pointer events) with a tap-tap fallback */
+let drag = null;
+$('#widget').addEventListener('click', e => { const b = e.target.closest('[data-split]'); if (b) doSplit(b.dataset.split); });
+$('#widget').addEventListener('pointerdown', e => {
+  const tl = e.target.closest('.tile');
+  if (tl) { drag = { tile: true, el: tl, i: +tl.dataset.t, x: e.clientX, y: e.clientY, moved: false, ghost: null, over: null }; tl.setPointerCapture && tl.setPointerCapture(e.pointerId); return; }
+  const sl = e.target.closest('.slot');
+  if (sl) { const s = +sl.dataset.s; if (S.bsel != null) placeTile(S.bsel, s); else if (S.fill[s] != null) { delete S.fill[s]; renderWidget(); } return; }
+  const c = e.target.closest('.chip'); if (!c || S.passed) return;
+  drag = { el: c, side: c.dataset.side, i: +c.dataset.i, x: e.clientX, y: e.clientY, moved: false, ghost: null, over: null };
+  c.setPointerCapture && c.setPointerCapture(e.pointerId);
+});
+$('#widget').addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) {
+    drag.moved = true; drag.ghost = drag.el.cloneNode(true); drag.ghost.classList.add('ghost'); document.body.appendChild(drag.ghost);
+  }
+  if (!drag.moved) return;
+  drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
+  const t = document.elementFromPoint(e.clientX, e.clientY), c = t && t.closest(drag.tile ? '.slot' : '.chip');
+  if (drag.over && drag.over !== c) drag.over.classList.remove('drop');
+  drag.over = c && (drag.tile || c.dataset.side !== drag.side) ? c : null;
+  if (drag.over) drag.over.classList.add('drop');
+});
+function endDrag(e, cancel) {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (d.ghost) d.ghost.remove();
+  if (d.over) d.over.classList.remove('drop');
+  if (cancel) return;
+  if (d.tile) {
+    if (d.moved) { const t = document.elementFromPoint(e.clientX, e.clientY), sl = t && t.closest('.slot'); if (sl) placeTile(d.i, +sl.dataset.s); }
+    else { S.bsel = S.bsel === d.i ? null : d.i; renderWidget(); }
+    return;
+  }
+  if (d.moved) {
+    const t = document.elementFromPoint(e.clientX, e.clientY), c = t && t.closest('.chip');
+    if (c && c.dataset.side !== d.side) { const o = +c.dataset.i; pairAttempt(d.side === 'l' ? d.i : o, d.side === 'l' ? o : d.i); }
+    return;
+  }
+  if (S.sel && S.sel.side !== d.side) { const o = S.sel.i; S.sel = null; pairAttempt(d.side === 'l' ? d.i : o, d.side === 'l' ? o : d.i); return; }
+  S.sel = S.sel && S.sel.side === d.side && S.sel.i === d.i ? null : { side: d.side, i: d.i };
+  renderWidget();
+}
+$('#widget').addEventListener('pointerup', e => endDrag(e));
+$('#widget').addEventListener('pointercancel', e => endDrag(e, true));
+
+function pairAttempt(i, j) {
+  const st = stage(); if (!st || st.type !== 'pair' || S.passed) return;
+  const key = i + ',' + j, prod = pmul(st.F[i], st.T[j]);
+  if (S.found.includes(key)) { fb('hint', 'You already have that pair.'); return; }
+  if (xpow(prod) === st.t) {
+    S.found.push(key); renderWidget();
+    const left = st.valid.length - S.found.length;
+    fb('ok', `${M(`${par(st.F[i])} × ${par(st.T[j])} = ${polyHTML(prod)}`)}. Good pair.${left ? '' : ' Press <b>That’s all the pairs</b> when you think you have them all.'}`);
+  } else {
+    S.wrong++;
+    document.querySelectorAll(`.chip[data-side="l"][data-i="${i}"], .chip[data-side="r"][data-i="${j}"]`).forEach(c => { c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); });
+    fb('bad', `${M(`${par(st.F[i])} × ${par(st.T[j])} = ${polyHTML(prod)}`)}, which is ${xpow(prod) === 0 ? 'a constant' : 'in ' + M(xPowH(xpow(prod)))}, not ${st.t === 0 ? 'a constant' : M(xPowH(st.t))}. ${hintPair(st, i)}`);
+    renderActs();
+  }
+}
+function hintPair(st, i) {
+  const need = st.t - xpow(st.F[i]);
+  return `${PH(st.F[i])} needs a partner in ${M(xPowH(need))}${st.T.some(g => xpow(g) === need) ? '.' : ', and there isn’t one shown, so it has no partner.'}`;
+}
+function pairDone() {
+  const st = stage(), missing = st.valid.filter(([i, j]) => !S.found.includes(i + ',' + j));
+  if (!missing.length) return pass(st.log);
+  S.wrong++;
+  fb('bad', `Not yet: there ${missing.length === 1 ? 'is 1 more pair' : `are ${missing.length} more pairs`} to find. Look at ${PH(st.F[missing[0][0]])}: which term in the expansion makes ${st.t === 0 ? 'a constant' : M(xPowH(st.t))} with it?`);
+  renderActs();
+}
+
+/* ============ checking typed answers ============ */
+function stripEq(s) { return s.includes('=') ? s.slice(s.lastIndexOf('=') + 1) : s; }
+function genericDiag(E, g) {
+  if (peq(g, pneg(E))) return 'Check the sign.';
+  if (E.length === 1 && g.length === 1) {
+    const e = E[0], t = g[0];
+    if (xpow(E) !== 0 && isConst(g) && req(t.c, e.c)) return `That's the number only. Include the ${M(xPowH(xpow(E)))}.`;
+    if (pwKey(e.pw) === pwKey(t.pw)) return 'The letters and powers are right. Recheck the number.';
+    if (req(rabs(e.c), rabs(t.c))) return 'The number is right. Check the letters and powers.';
+  }
+  return null;
+}
+function checkField(f, raw) {
+  let s = String(raw || '').trim();
+  if (!s) return { ok: false, msg: 'Type an answer first.' };
+  try {
+    if (f.kind === 'rnone') {
+      if (/^(none|no|nil|n\/a)$/i.test(s)) return f.expect === null ? { ok: true } : { ok: false, msg: 'This one does have a whole-number r. Solve for it.' };
+      const v = cval(parse(stripEq(s), []));
+      if (f.expect === null) {
+        if (v[1] !== 1) return { ok: false, msg: `r = ${ratHTML(v)} is not a whole number, so there is no partner here. Type <b>none</b>.` };
+        return { ok: false, msg: 'Check your equation for r. If there is no whole-number r from 0 to n, type none.' };
+      }
+      return req(v, f.expect) ? { ok: true } : { ok: false, msg: 'Not that r. Set the power of x equal to the power you need.' };
+    }
+    if (f.kind === 'rat') {
+      const v = cval(parse(stripEq(s), []));
+      if (req(v, f.expect)) return { ok: true };
+      if (f.expect[1] !== 1 && Math.abs(rnum(v) - rnum(f.expect)) < 0.006) return { ok: true };
+      return { ok: false, msg: 'Not quite. Move the number across first, then divide by the coefficient of r.' };
+    }
+    if (f.kind === 'approx') {
+      const v = rnum(cval(parse(stripEq(s), [])));
+      return Math.abs(v - f.expect) <= f.tol ? { ok: true } : { ok: false, msg: `Not quite. Check each term after substituting${f.dp ? `, and round to ${f.dp} decimal places` : ''}.` };
+    }
+    if (f.kind === 'nums') {
+      const vs = s.split(/,|;|\bor\b|\band\b/i).map(t => t.trim()).filter(Boolean).map(t => cval(parse(stripEq(t), [])));
+      const want = f.expect;
+      const hit = want.filter(w => vs.some(v => req(v, w))).length, extra = vs.filter(v => !want.some(w => req(v, w))).length;
+      if (hit === want.length && !extra) return { ok: true };
+      if (want.length > 1 && hit && hit < want.length && !extra) return { ok: false, msg: `That's one of them. There ${want.length === 2 ? 'is another value' : 'are more values'}: separate them with commas.` };
+      if (hit === want.length && extra) return { ok: false, msg: 'You have an extra value that does not fit the conditions in the question.' };
+      return { ok: false, msg: 'Not quite. Check your working.' };
+    }
+    const g = parse(stripEq(s), f.vars || []);
+    if (peq(g, f.expect)) return { ok: true };
+    return { ok: false, msg: (f.diag && f.diag(g)) || genericDiag(f.expect, g) || 'Not quite.' };
+  } catch (e) {
+    if (e instanceof PErr) return { ok: false, msg: e.message };
+    throw e;
+  }
+}
+function previewHTML(f, raw) {
+  const s = String(raw || '').trim(); if (!s) return '';
+  try {
+    if (f.kind === 'rnone' && /^(none|no)$/i.test(s)) return 'none';
+    if (f.kind === 'nums') return s.split(/,|;|\bor\b|\band\b/i).map(t => t.trim()).filter(Boolean).map(t => PH(parse(stripEq(t), []))).join(', ');
+    const g = parse(stripEq(s), f.kind === 'poly' ? (f.vars || []) : []);
+    return PH(g, f.main ? { main: f.main } : { order: 'desc' });
+  } catch (e) { return e instanceof PErr ? `<span>${e.message}</span>` : ''; }
+}
+
+/* ============ the stage card ============ */
+function fb(cls, h) { const el = $('#fb'); if (!el) return; el.className = 'fb ' + cls; el.innerHTML = h; }
+function stageFields(st) {
+  if (st.type === 'rows') { const row = st.rows[S.row]; return [{ kind: 'poly', label: `${Tsub(row.r + 1)}`, vars: st.vars, expect: row.expect, diag: g => rowDiag(st.B, row.r, g) || genericDiag(row.expect, g) || 'Not quite. Press <b>Hint</b> to see the three parts worked out.' }]; }
+  return st.fields || [];
+}
+function keypad(fields, st) {
+  const vs = [...new Set(fields.flatMap(f => f.kind === 'poly' ? (f.vars || []) : []))];
+  const extra = [...new Set(fields.flatMap(f => f.kind === 'nums' && f.expect.length > 1 ? [','] : f.kind === 'approx' ? ['.'] : []))];
+  const none = fields.some(f => f.kind === 'rnone');
+  const keys = ['7', '8', '9', '+', MINUS, '⌫', '4', '5', '6', '/', '^', '(', '1', '2', '3', '0', '.', ')', ...vs, ...extra.filter(k => k !== '.'), ...(none ? ['none'] : [])];
+  return `<div class="pad">${keys.map(k => `<button type="button" data-k="${k}" class="${k.length > 1 && k !== '⌫' ? 'fn' : ''}">${/^[a-z]$/.test(k) ? `<i>${k}</i>` : k}</button>`).join('')}</div>`;
+}
+function renderStage() {
+  const sc = $('#scard');
+  if (S.done) {
+    sc.innerHTML = `<div class="donebox"><div class="dtitle">Question complete ✓</div><p>${S.shown ? 'You used <b>Show me</b> on at least one step. Try another one to practise that step on your own.' : 'Every step done on your own. Nice work.'}</p><div class="acts"><button class="btn primary" data-act="new">Next question ↻</button></div></div>`;
+    return;
+  }
+  const st = stage(), num = S.si + 1;
+  let h = `<h3><span class="n">${num}</span>${st.title}</h3>`;
+  if (st.type === 'choice') {
+    h += `<div class="ins">${st.ask}</div><div class="choices">${st.opts.map((o, i) => `<button class="choice" data-opt="${i}">${o.h}</button>`).join('')}</div>`;
+  } else if (st.type === 'pair' || st.type === 'split' || buildSpec()) {
+    h += `<div class="ins">${st.type === 'rows' ? `<b>Term ${S.row + 1} of ${st.rows.length}.</b> Drag the tiles into the boxes to write ${M(`${Tsub(st.rows[S.row].r + 1)}`)} as ${M(`${bc('<i>n</i>', Rr)}<i>a</i><sup><i>n</i>${MINUS}${Rr}</sup><i>b</i><sup>${Rr}</sup>`)} with r = ${st.rows[S.row].r}. A tile can be used more than once.` : st.ask}</div>`;
+  } else {
+    let ask = st.ask;
+    if (st.type === 'rows') { const row = st.rows[S.row]; ask = `${st.ask}<br><b>Now:</b> ${M(`${Tsub(row.r + 1)} = ${subHTML(st.B, row.r)}`)}. Simplify it.`; }
+    const fields = stageFields(st);
+    h += `<div class="ins">${ask}</div><div class="fields">${fields.map((f, i) => `<div class="fld"><label for="in${i}"><span class="lab">${f.label}</span>${f.kind === 'poly' || f.kind === 'rnone' ? '' : ''}</label><input id="in${i}" data-f="${i}" autocomplete="off" autocapitalize="off" spellcheck="false" ${coarse() ? 'inputmode="none"' : ''}><div class="prev" id="pv${i}"></div></div>`).join('')}</div>${keypad(fields, st)}<div class="tip">Type ^ for powers (x^2) and / for fractions (3/x). Use brackets when you need them.</div>`;
+  }
+  h += `<div class="acts" id="acts"></div><div class="fb" id="fb"></div>`;
+  sc.innerHTML = h;
+  renderActs();
+  const first = sc.querySelector('input'); if (first) { S.active = first; if (!coarse()) first.focus({ preventScroll: true }); }
+}
+function renderActs() {
+  const st = stage(), a = $('#acts'); if (!a || !st) return;
+  if (S.passed) { a.innerHTML = `<button class="btn primary" data-act="cont">Continue →</button>`; return; }
+  let h = '';
+  if (st.hint || st.type === 'rows' || st.type === 'pair') h += `<button class="btn small" data-act="hint">Hint</button>`;
+  if (S.wrong >= 2) h += `<button class="btn small" data-act="show">Show me</button>`;
+  if (st.type === 'split') { a.innerHTML = ''; return; }
+  if (st.type === 'pair') h += `<button class="btn primary" data-act="pairdone">That’s all the pairs</button>`;
+  else if (buildSpec()) h += `<button class="btn primary" data-act="check">Check boxes</button>`;
+  else if (st.type !== 'choice') h += `<button class="btn primary" data-act="check">Check</button>`;
+  a.innerHTML = h;
+}
+function hintFor(st) {
+  if (buildSpec()) { const sp = buildSpec(); const miss = sp.want.findIndex((w, i) => S.fill[i] == null || sp.tiles[S.fill[i]].h !== w); return miss < 0 ? 'All the boxes look right. Press Check boxes.' : BUILD_WHY[miss]; }
+  if (st.type === 'rows') return rowHint(st.B, st.rows[S.row].r);
+  if (st.type === 'pair') { const miss = st.valid.find(([i, j]) => !S.found.includes(i + ',' + j)); return miss ? hintPair(st, miss[0]) : 'You have found them all. Press the button.'; }
+  return st.hint;
+}
+function showMe(st) {
+  S.shown = true;
+  if (buildSpec()) { const sp = buildSpec(); sp.want.forEach((w, i) => { S.fill[i] = sp.tiles.findIndex(t => t.h === w); }); return buildDone(true); }
+  if (st.type === 'choice') { const i = st.opts.findIndex(o => o.ok); document.querySelectorAll('.choice')[i].classList.add('ok'); return pass(st.log, true, st.reason); }
+  if (st.type === 'rows') {
+    const row = st.rows[S.row];
+    const inp = $('#in0'); if (inp) { inp.value = polyTxt(row.expect); inp.classList.add('ok'); }
+    fb('hint', `${M(`${Tsub(row.r + 1)} = ${polyHTML(row.expect)}`)}`);
+    return rowNext(true);
+  }
+  if (st.type === 'pair') { S.found = st.valid.map(([i, j]) => i + ',' + j); renderWidget(); return pass(st.log, true, 'All the pairs are now on the board.'); }
+  return pass(st.log, true, `Answer: ${st.ans}`);
+}
+function pass(log, shown, msg) {
+  addLog(log, shown); renderLog();
+  S.passed = true; S.wrong = 0;
+  fb(shown ? 'hint' : 'ok', msg || 'Correct.');
+  renderActs(); renderWidget();
+  const c = document.querySelector('[data-act="cont"]'); if (c && !coarse()) c.focus({ preventScroll: true });
+}
+function rowNext(shown) {
+  const st = stage();
+  if (S.row < st.rows.length - 1) {
+    S.row++; S.wrong = 0; if (shown) S.shown = true; resetBuild();
+    const keep = $('#fb').innerHTML, cls = $('#fb').className;
+    renderWidget(); renderStage(); $('#fb').className = cls; $('#fb').innerHTML = keep;
+    return;
+  }
+  pass(st.log, shown, 'All the terms are done.');
+}
+function doCheck() {
+  const st = stage(); if (S.passed) return;
+  if (buildSpec()) return buildCheck();
+  const fields = stageFields(st);
+  let all = true, msg = '';
+  fields.forEach((f, i) => {
+    const inp = $('#in' + i), r = checkField(f, inp.value);
+    inp.classList.toggle('ok', r.ok); inp.classList.toggle('bad', !r.ok);
+    if (!r.ok) { all = false; if (!msg) msg = (fields.length > 1 ? `<b>${f.label}:</b> ` : '') + r.msg; }
+  });
+  if (!all) { S.wrong++; fb('bad', msg); renderActs(); return; }
+  if (st.type === 'rows') { fb('ok', `${M(`${Tsub(st.rows[S.row].r + 1)} = ${polyHTML(st.rows[S.row].expect)}`)} ✓`); return rowNext(false); }
+  pass(st.log);
+}
+function advance() {
+  const P = part_();
+  S.passed = false; S.wrong = 0; S.row = 0; S.found = []; S.sel = null; resetBuild();
+  if (S.si < P.stages.length - 1) S.si++;
+  else if (S.pi < S.Q.parts.length - 1) { S.pi++; S.si = 0; }
+  else { S.done = true; markSolved(); }
+  renderQ(); renderSteps(); renderWidget(); renderStage();
+}
+
+/* ============ events ============ */
+$('#scard').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const st = stage();
+  if (b.dataset.act === 'new') return newQuestion();
+  if (b.dataset.act === 'cont') return advance();
+  if (b.dataset.act === 'check') return doCheck();
+  if (b.dataset.act === 'pairdone') return pairDone();
+  if (b.dataset.act === 'hint') return fb('hint', hintFor(st));
+  if (b.dataset.act === 'show') return showMe(st);
+  if (b.dataset.opt != null && st.type === 'choice' && !S.passed) {
+    const o = st.opts[+b.dataset.opt];
+    if (o.ok) { b.classList.add('ok'); return pass(st.log, false, st.reason ? `Yes. ${st.reason}` : 'Yes.'); }
+    b.classList.add('bad'); S.wrong++; fb('bad', o.why || 'Not this one.'); renderActs();
+    return;
+  }
+  if (b.dataset.k) {
+    const inp = S.active || $('#in0'); if (!inp) return;
+    const k = b.dataset.k, s0 = inp.selectionStart ?? inp.value.length, s1 = inp.selectionEnd ?? s0;
+    if (k === '⌫') { const a = s0 === s1 ? Math.max(0, s0 - 1) : s0; inp.value = inp.value.slice(0, a) + inp.value.slice(s1); inp.setSelectionRange(a, a); }
+    else { const ins = k === MINUS ? '-' : k; inp.value = inp.value.slice(0, s0) + ins + inp.value.slice(s1); const p = s0 + ins.length; inp.setSelectionRange(p, p); }
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+    if (!coarse()) inp.focus();
+  }
+});
+$('#scard').addEventListener('focusin', e => { if (e.target.matches('input')) S.active = e.target; });
+$('#scard').addEventListener('input', e => {
+  const inp = e.target; if (!inp.matches('input')) return;
+  inp.classList.remove('ok', 'bad');
+  const f = stageFields(stage())[+inp.dataset.f];
+  $('#pv' + inp.dataset.f).innerHTML = previewHTML(f, inp.value) ? `reads as ${previewHTML(f, inp.value)}` : '';
+});
+$('#scard').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  if (S.passed) return advance();
+  if (e.target.matches('input')) doCheck();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && S.passed && !e.target.closest('#scard')) advance(); });
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.tab = b.dataset.tab; store.set('tab', S.tab);
+  document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  newQuestion();
+});
+$('#levels').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.level = b.dataset.l; store.set('level', S.level);
+  document.querySelectorAll('#levels button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  newQuestion();
+});
+$('#next').addEventListener('click', newQuestion);
+
+/* test hook: answer the current stage with the expected answer */
+function fieldAnswer(f) {
+  if (f.kind === 'poly') return polyTxt(f.expect);
+  if (f.kind === 'nums') return f.expect.map(ratTxt).join(', ');
+  if (f.kind === 'rat') return ratTxt(f.expect);
+  if (f.kind === 'rnone') return f.expect ? ratTxt(f.expect) : 'none';
+  if (f.kind === 'approx') return f.expect.toFixed(f.dp || 4);
+}
+window.__bt = {
+  S, newQuestion, parse, polyHTML,
+  auto() {
+    if (S.done) return 'done';
+    const st = stage();
+    if (S.passed) { advance(); return 'adv'; }
+    if (st.type === 'choice') { document.querySelectorAll('.choice')[st.opts.findIndex(o => o.ok)].click(); return S.passed ? 'ok' : 'FAIL choice'; }
+    if (st.type === 'split') { doSplit('a'); doSplit('b'); return S.passed ? 'ok' : 'FAIL split'; }
+    if (buildSpec()) { const sp = buildSpec(); sp.want.forEach((w, i) => { S.fill[i] = sp.tiles.findIndex(t => t.h === w); }); buildCheck(); return S.phase === 'type' ? 'ok' : 'FAIL build ' + $('#fb').textContent; }
+    if (st.type === 'pair') { st.valid.forEach(([i, j]) => pairAttempt(i, j)); pairDone(); return S.passed ? 'ok' : 'FAIL pair'; }
+    const fields = stageFields(st);
+    fields.forEach((f, i) => { $('#in' + i).value = fieldAnswer(f); });
+    const before = S.row; doCheck();
+    return (S.passed || S.row !== before) ? 'ok' : 'FAIL input: ' + $('#fb').textContent + ' | ' + fields.map(fieldAnswer).join(' ; ');
+  },
+};
+
+/* ============ start ============ */
+(function init() {
+  S.tab = store.get('tab', 'exp'); S.level = store.get('level', 'easy');
+  if (!GENS[S.tab]) S.tab = 'exp';
+  document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.tab === S.tab)));
+  document.querySelectorAll('#levels button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.l === S.level)));
+  if (store.get('fmin', false)) { $('#fcard').classList.add('min'); $('#ftoggle').textContent = 'Show'; $('#ftoggle').setAttribute('aria-expanded', 'false'); }
+  newQuestion();
+})();
+</script>
+</body>
+</html>
