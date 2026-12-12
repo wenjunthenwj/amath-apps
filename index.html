@@ -10,28 +10,16 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&display=swap">
 <style>
 :root {
-  --paper: #f2f7f6; --card: #ffffff; --ink: #11302c; --muted: #52716c; --line: #d2e3df;
-  --accent: #0d7468; --accent-ink: #ffffff; --accent-soft: #d8f1ec; --mark: #ffd166; --mark-soft: #fff2cc;
-  --ok: #3a7d1c; --ok-soft: #e4f3d9; --bad: #c2362e; --bad-soft: #fde7e5; --mid: #b7791f; --mid-soft: #fdf0d5;
-  --none: #e3ece9; --hover: #eef5f3;
+  --paper: #f5f7fb; --card: #ffffff; --ink: #1b2440; --muted: #5b6684; --line: #dde3ef;
+  --accent: #2f5bd3; --accent-ink: #ffffff; --accent-soft: #e5ecfd; --mark: #ffc94d; --mark-soft: #fff4d6;
+  --ok: #2e7d32; --ok-soft: #e3f3e4; --bad: #c62828; --bad-soft: #fde8e8; --mid: #b26a00; --mid-soft: #fff0d9;
+  --none: #e8ecf4; --hover: #eef2fb;
   --shadow: 0 1px 2px rgba(24,33,61,.06), 0 6px 18px rgba(24,33,61,.06);
   --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
   --math: "STIX Two Text", "Cambria Math", "Cambria", "Times New Roman", serif;
   --r: 12px; color-scheme: light;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --paper: #0c1a19; --card: #132624; --ink: #e2f2ef; --muted: #93b3ae; --line: #284340;
-  --accent: #5fd4c3; --accent-ink: #0c1a19; --accent-soft: #1d403c; --mark: #7a6514; --mark-soft: #3b3416;
-  --ok: #9bdc6e; --ok-soft: #22361a; --bad: #ff8a80; --bad-soft: #43201f; --mid: #f0c060; --mid-soft: #3b3115;
-  --none: #1d3331; --hover: #1a302d;
-  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25); color-scheme: dark; } }
-:root[data-theme="dark"] {
-  --paper: #0c1a19; --card: #132624; --ink: #e2f2ef; --muted: #93b3ae; --line: #284340;
-  --accent: #5fd4c3; --accent-ink: #0c1a19; --accent-soft: #1d403c; --mark: #7a6514; --mark-soft: #3b3416;
-  --ok: #9bdc6e; --ok-soft: #22361a; --bad: #ff8a80; --bad-soft: #43201f; --mid: #f0c060; --mid-soft: #3b3115;
-  --none: #1d3331; --hover: #1a302d;
-  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25); color-scheme: dark; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; }
@@ -74,12 +62,18 @@ main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 60px; }
 .stat { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
 .stat b { font-family: var(--display); font-size: 1.5rem; font-weight: 800; display: block; line-height: 1.15; }
 .stat span { font-size: .8rem; color: var(--muted); }
-.mapwrap { margin-top: 14px; }
+.mapwrap { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 14px; }
 .mapwrap h3 { font-size: .95rem; margin-bottom: 6px; }
-.map { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 5px; }
-.cell { border: 0; border-radius: 8px; padding: 6px 2px; cursor: pointer; font-weight: 800; font-family: var(--display); font-size: .85rem; background: var(--none); color: var(--ink); min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
-.cell small { font-family: var(--body); font-weight: 400; font-size: .66rem; color: inherit; opacity: .85; }
-.cell:hover { outline: 2px solid var(--accent); }
+.map { display: flex; flex-direction: column; gap: 2px; }
+.mrow { display: grid; grid-template-columns: 78px minmax(0, 1.3fr) minmax(120px, 2fr) 84px; align-items: center; gap: 10px; border: 0; background: none; padding: 6px 8px; border-radius: 8px; cursor: pointer; text-align: left; min-height: 40px; }
+.mrow:hover { background: var(--hover); }
+.mrow .chip { min-width: 0; white-space: nowrap; }
+.mrow + .mrow { border-top: 1px solid var(--line); border-radius: 0; }
+.mrow .nm { font-weight: 700; font-size: .9rem; line-height: 1.25; }
+.mrow .nm small { display: block; font-weight: 400; color: var(--muted); font-size: .76rem; }
+.mrow .bar { height: 9px; }
+.mrow .pc { font-family: var(--display); font-weight: 800; font-size: .9rem; text-align: right; white-space: nowrap; }
+.mrow .pc.dim { color: var(--muted); font-family: var(--body); font-weight: 400; font-size: .76rem; }
 .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: .78rem; color: var(--muted); margin-top: 8px; }
 .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
 .s-none { background: var(--none); }
@@ -123,6 +117,20 @@ th { color: var(--muted); font-weight: 700; }
 .empty { color: var(--muted); font-size: .84rem; margin: 0; }
 .extra .chip { background: var(--mark-soft); color: var(--ink); }
 
+.who { display: flex; align-items: center; gap: 8px; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px 4px 4px 4px; }
+.who .av { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 800; font-family: var(--display); font-size: .9rem; }
+.who b { display: block; font-size: .88rem; line-height: 1.1; }
+.who small { display: block; font-size: .74rem; color: var(--muted); line-height: 1.1; }
+.signin { padding: 16px 18px; margin-bottom: 16px; display: flex; gap: 14px 24px; align-items: flex-end; flex-wrap: wrap; border-top: 5px solid var(--accent); }
+.si-txt { flex: 1 1 280px; }
+.si-txt h2 { font-size: 1.2rem; }
+.si-txt p { margin: 4px 0 0; color: var(--muted); font-size: .9rem; }
+.si-form { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: end; flex: 2 1 420px; }
+.si-form label { flex: 1 1 140px; display: flex; flex-direction: column; gap: 3px; font-size: .8rem; font-weight: 700; color: var(--muted); }
+.si-form input { border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 1rem; background: var(--card); min-height: 40px; color: var(--ink); }
+.si-form input:focus { border-color: var(--accent); outline: none; }
+.si-form .btn { min-height: 40px; justify-content: center; }
+.greet { font-family: var(--display); font-size: 1.15rem; font-weight: 700; margin: 0 0 12px; }
 .foot { margin-top: 30px; padding: 16px; font-size: .88rem; color: var(--muted); }
 .foot h2 { font-size: 1rem; color: var(--ink); margin-bottom: 4px; }
 .foot .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
@@ -131,7 +139,11 @@ th { color: var(--muted); font-weight: 700; }
 @media (max-width: 760px) {
   .over { grid-template-columns: 1fr; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .map { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .mrow { grid-template-columns: 70px minmax(0, 1fr) 64px; gap: 8px; }
+  .mrow .pc { grid-column: 3; grid-row: 1; }
+  .mrow .bar { grid-column: 2 / 4; grid-row: 2; }
+  .mrow .chip { grid-row: 1 / 3; align-self: center; }
+
   .grid { grid-template-columns: 1fr; }
   .ring { width: 160px; height: 160px; }
 }
@@ -144,7 +156,7 @@ th { color: var(--muted); font-weight: 700; }
       <div class="logo" aria-hidden="true">f(x)</div>
       <div><b>A Math Revision Hub</b><span>Sec 3 &amp; 4 Additional Mathematics · interactive apps for every topic</span></div>
     </div>
-    <button class="btn" id="bTheme" type="button" aria-label="Switch light or dark theme">◐ Theme</button>
+    <div class="who" id="whoChip" hidden><span class="av" id="whoAv" aria-hidden="true"></span><span><b id="whoName"></b><small id="whoCls"></small></span><button class="btn small" id="bWhoEdit" type="button">Change</button></div>
   </div>
 </header>
 
@@ -167,6 +179,20 @@ th { color: var(--muted); font-weight: 700; }
 </nav>
 
 <main>
+  <section class="card signin" id="signin" hidden aria-labelledby="siH">
+    <div class="si-txt">
+      <h2 id="siH">Sign in</h2>
+      <p>Type your name and class. No password needed. They fill in by themselves whenever you start a Test yourself in any app.</p>
+    </div>
+    <form id="siForm" class="si-form" autocomplete="on">
+      <label>Name<input id="siName" name="name" maxlength="40" required autocomplete="name" placeholder="e.g. Tan Wei Ling"></label>
+      <label>Class<input id="siCls" name="class" maxlength="20" required placeholder="e.g. 4E1"></label>
+      <button class="btn primary" id="siGo" type="submit" disabled>Sign in</button>
+      <button class="btn" id="siCancel" type="button" hidden>Cancel</button>
+      <button class="btn" id="siOut" type="button" hidden>Sign out</button>
+    </form>
+  </section>
+
   <section class="card over" aria-label="My progress">
     <div class="ring" id="ring">
       <svg viewBox="0 0 120 120" aria-hidden="true">
@@ -182,9 +208,10 @@ th { color: var(--muted); font-weight: 700; }
         <div class="stat"><b id="stChecks">0</b><span>answers checked</span></div>
         <div class="stat"><b id="stTime">0 min</b><span>time spent</span></div>
       </div>
-      <div class="mapwrap">
+    </div>
+    <div class="mapwrap">
         <h3>Topic map <span style="font-weight:400;color:var(--muted);font-size:.82rem">(tap a topic to jump to it)</span></h3>
-        <div class="map" id="map"></div>
+        <div class="map" id="map" role="list"></div>
         <div class="legend">
           <span><i class="s-none"></i>Not started</span>
           <span><i class="s-seen"></i>Practised, no test yet</span>
@@ -192,7 +219,6 @@ th { color: var(--muted); font-weight: 700; }
           <span><i class="s-mid"></i>50% to 79%</span>
           <span><i class="s-high"></i>80% and above</span>
         </div>
-      </div>
     </div>
   </section>
 
@@ -200,13 +226,6 @@ th { color: var(--muted); font-weight: 700; }
 
   <div id="topics"></div>
 
-  <div class="sec-h"><h2>Class game</h2></div>
-  <div class="grid">
-    <article class="card topic extra">
-      <div class="t-head"><div class="chip">Game</div><div><h3>A Math Battles</h3><p>Walk around a pixel town and duel classmates on questions from these apps. Your teacher hosts a game code.</p></div></div>
-      <div class="t-foot"><a class="btn primary" href="amath/battles/">Open</a></div>
-    </article>
-  </div>
 
   <section class="card foot" aria-label="About your progress">
     <h2>Where is my progress saved?</h2>
@@ -218,6 +237,14 @@ th { color: var(--muted); font-weight: 700; }
       <button class="btn" id="bReset" type="button">Reset all progress</button>
     </div>
   </section>
+
+  <div class="sec-h"><h2>Class game</h2></div>
+  <div class="grid">
+    <article class="card topic extra">
+      <div class="t-head"><div class="chip">Game</div><div><h3>A Math Battles</h3><p>Walk around a pixel town and duel classmates on questions from these apps. Your teacher hosts a game code.</p></div></div>
+      <div class="t-foot"><a class="btn primary" href="amath/battles/">Open</a></div>
+    </article>
+  </div>
 </main>
 
 <div class="toast" id="toast" hidden></div>
@@ -339,10 +366,15 @@ th { color: var(--muted); font-weight: 700; }
     $('ringPct').textContent = mastery + '%';
     var C = 2 * Math.PI * 52;
     $('ringArc').setAttribute('stroke-dasharray', (C * mastery / 100).toFixed(1) + ' ' + C.toFixed(1));
+    $('ringArc').style.display = mastery ? '' : 'none';
     $('ring').setAttribute('aria-label', 'Overall mastery ' + mastery + ' percent');
     // map
     $('map').innerHTML = all.map(function (x) {
-      return '<button type="button" class="cell s-' + x.I.state + '" data-go="' + x.T.id + '" title="Chapter ' + x.T.ch + ': ' + esc(x.T.title) + (x.I.best !== null ? ' · best ' + x.I.best + '%' : '') + '">' + x.T.ch + '<small>' + (x.I.best !== null ? x.I.best + '%' : x.I.state === 'seen' ? 'tried' : '') + '</small></button>';
+      var w = x.I.best !== null ? x.I.best : x.I.state === 'seen' ? 100 : 0;
+      var pc = x.I.best !== null ? '<span class="pc" style="color:' + colour(x.I.state) + '">' + x.I.best + '%</span>' : '<span class="pc dim">' + (x.I.state === 'seen' ? 'no test' : 'not started') + '</span>';
+      return '<button type="button" role="listitem" class="mrow" data-go="' + x.T.id + '" aria-label="Chapter ' + x.T.ch + ' ' + esc(x.T.title) + (x.I.best !== null ? ', best ' + x.I.best + ' percent' : '') + '">' +
+        '<span class="chip">Ch ' + x.T.ch + '</span><span class="nm">' + esc(x.T.title) + '</span>' +
+        '<span class="bar"><i style="width:' + w + '%;background:' + (x.I.state === 'seen' ? 'var(--accent-soft)' : colour(x.I.state)) + '"></i></span>' + pc + '</button>';
     }).join('');
     suggest(d);
     // topics
@@ -383,14 +415,7 @@ th { color: var(--muted); font-weight: 700; }
   });
   $('sort').addEventListener('change', function () { sort = this.value; render(); });
 
-  // theme (shared key with nothing else; apps follow the system theme)
-  var th = localStorage.getItem('mathhub.theme');
-  if (th) document.documentElement.dataset.theme = th;
-  $('bTheme').addEventListener('click', function () {
-    var dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-    var next = dark ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next; localStorage.setItem('mathhub.theme', next);
-  });
+
 
   // backup / restore / reset
   $('bExport').addEventListener('click', function () {
@@ -426,6 +451,39 @@ th { color: var(--muted); font-weight: 700; }
     if (!resetArm) { resetArm = 1; b.textContent = 'Click again to erase everything'; setTimeout(function () { resetArm = 0; b.textContent = 'Reset all progress'; }, 4000); return; }
     resetArm = 0; localStorage.removeItem(KEY); b.textContent = 'Reset all progress'; render(); toast('Progress reset');
   });
+
+  // sign-in (name and class only; read by progress.js inside every app)
+  var PKEY = 'mathhub.profile';
+  function getProfile() { try { var p = JSON.parse(localStorage.getItem(PKEY)); if (p && p.name) return p; } catch (e) {} return null; }
+  function showWho() {
+    var p = getProfile();
+    $('signin').hidden = !!p && !editing;
+    $('whoChip').hidden = !p || editing;
+    if (p) {
+      $('whoName').textContent = p.name; $('whoCls').textContent = 'Class ' + p.cls;
+      $('whoAv').textContent = p.name.trim().charAt(0).toUpperCase();
+    }
+    $('siCancel').hidden = !p; $('siOut').hidden = !p;
+  }
+  var editing = false;
+  function siReady() { $('siGo').disabled = !($('siName').value.trim() && $('siCls').value.trim()); }
+  $('siName').addEventListener('input', siReady); $('siCls').addEventListener('input', siReady);
+  $('siForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = $('siName').value.trim().replace(/\s+/g, ' '), cls = $('siCls').value.trim().toUpperCase();
+    if (!name || !cls) return;
+    localStorage.setItem(PKEY, JSON.stringify({ name: name, cls: cls }));
+    editing = false; showWho(); toast('Signed in as ' + name + ' (' + cls + ')');
+  });
+  $('bWhoEdit').addEventListener('click', function () {
+    var p = getProfile() || {}; editing = true;
+    $('siName').value = p.name || ''; $('siCls').value = p.cls || ''; siReady(); showWho();
+    $('siName').focus(); $('signin').scrollIntoView({ block: 'nearest' });
+  });
+  $('siCancel').addEventListener('click', function () { editing = false; showWho(); });
+  $('siOut').addEventListener('click', function () { localStorage.removeItem(PKEY); editing = false; $('siName').value = ''; $('siCls').value = ''; siReady(); showWho(); toast('Signed out'); });
+  showWho();
+  if (!getProfile()) setTimeout(function () { $('siName').focus(); }, 50);
 
   // refresh when coming back from an app tab
   addEventListener('pageshow', render);

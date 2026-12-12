@@ -58,7 +58,50 @@
     else if (/^(new question|next question|new)\b/.test(t)) update(function (a) { a.newq++; });
   }, true);
 
+  // Light mode everywhere (the apps' dark styles only apply without data-theme="light")
+  var root = document.documentElement;
+  if (!root.dataset.theme) root.dataset.theme = 'light';
+  root.style.colorScheme = 'light';
+
+  // Name and class from the hub sign-in: fill every Test yourself name/class box
+  // each time one appears, so students never have to type them in an app.
+  var PROFILE_KEY = 'mathhub.profile';
+  function profile() {
+    try { var p = JSON.parse(localStorage.getItem(PROFILE_KEY)); if (p && p.name) return p; } catch (e) {}
+    return null;
+  }
+  var NAME_IDS = ['tName', 'tname', 'tyName', 'rc-tname', 't-name'];
+  var CLASS_IDS = ['tClass', 'tclass', 'tcls', 'tyCls', 'tyClass', 'rc-tclass', 't-cls'];
+  var filled = typeof WeakSet === 'function' ? new WeakSet() : null;
+  function visible(el) { return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length); }
+  function put(el, v) {
+    if (!el || !filled || el.tagName !== 'INPUT') return;
+    if (!visible(el)) { filled.delete(el); return; }
+    if (filled.has(el)) return;
+    filled.add(el);
+    if (el.value === v) return;
+    el.value = v;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  var queued = false;
+  function fillWho() {
+    queued = false;
+    var p = profile(); if (!p) return;
+    NAME_IDS.forEach(function (id) { put(document.getElementById(id), p.name); });
+    CLASS_IDS.forEach(function (id) { put(document.getElementById(id), p.cls || ''); });
+  }
+  function queue() { if (!queued) { queued = true; requestAnimationFrame(fillWho); } }
+  function watch() {
+    if (!document.body) return;
+    new MutationObserver(queue).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'class', 'style', 'open'] });
+    document.addEventListener('click', function () { setTimeout(queue, 60); }, true);
+    queue();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+
   window.HubProgress = {
+    profile: profile,
     id: ID,
     /* Called by an app when a Test yourself is submitted.
        score and max in marks (each question is worth 10), part = which test, if the app has several. */
