@@ -21,7 +21,6 @@ Interactive revision apps for Singapore O-Level Additional Mathematics (Sec 3 an
 | `amath/linear-law/` | Ch 8 Linear Law Lab |
 | `amath/trigonometry/` | Ch 9–10 Trigo Master |
 | `amath/calculus/` | Ch 11–16 Calculus Step by Step |
-| `amath/rates-of-change/` | Ch 13 Connected Rates Lab |
 | `amath/plane-geometry/` | Ch 17 Circle Theorems and Proofs |
 | `amath/battles/` | A Math Battles class game (Firebase; see its SETUP.md) |
 

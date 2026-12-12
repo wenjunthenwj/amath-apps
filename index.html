@@ -203,7 +203,7 @@ th { color: var(--muted); font-weight: 700; }
     </div>
     <div>
       <div class="stats">
-        <div class="stat"><b id="stTopics">0 / 13</b><span>topics started</span></div>
+        <div class="stat"><b id="stTopics">0 / 12</b><span>topics started</span></div>
         <div class="stat"><b id="stTests">0</b><span>tests taken</span></div>
         <div class="stat"><b id="stChecks">0</b><span>answers checked</span></div>
         <div class="stat"><b id="stTime">0 min</b><span>time spent</span></div>
@@ -263,9 +263,8 @@ th { color: var(--muted); font-weight: 700; }
     { id: 'amath/logarithms', ch: '6', sec: 3, title: 'Exponentials and Logarithms', app: 'Logarithms Lab', blurb: 'Laws of logs, solving equations, graphs and word problems.' },
     { id: 'amath/coordinate-geometry', ch: '7', sec: 3, title: 'Coordinate Geometry (Lines and Circles)', app: 'Coordinate Geometry Explorer', blurb: 'Gradients, perpendicular bisectors, areas and equations of circles.' },
     { id: 'amath/linear-law', ch: '8', sec: 3, title: 'Linear Law', app: 'Linear Law Lab', blurb: 'Turning curves into straight lines and reading off constants.' },
-    { id: 'amath/trigonometry', ch: '9–10', sec: 4, title: 'Trigonometric Graphs, Identities and Equations', app: 'Trigo Master', blurb: 'Graphs, identities, solving equations and R-formulae.' },
+    { id: 'amath/trigonometry', ch: '9–10', sec: 3, title: 'Trigonometric Graphs, Identities and Equations', app: 'Trigo Master', blurb: 'Graphs, identities, solving equations and R-formulae.' },
     { id: 'amath/calculus', ch: '11–16', sec: 4, title: 'Differentiation and Integration', app: 'Calculus Step by Step', blurb: 'Rules, tangents, stationary points, rates, integration, area and kinematics.' },
-    { id: 'amath/rates-of-change', ch: '13', sec: 4, title: 'Connected Rates of Change', app: 'Connected Rates Lab', blurb: 'Chain rule with real shapes that change over time.' },
     { id: 'amath/plane-geometry', ch: '17', sec: 4, title: 'Proofs in Plane Geometry', app: 'Circle Theorems and Proofs', blurb: 'Circle theorems, then step-by-step geometric proofs.' }
   ];
   var CONF = ['Not yet', 'Shaky', 'OK', 'Exam ready'];
@@ -386,7 +385,7 @@ th { color: var(--muted); font-weight: 700; }
       [3, 4].forEach(function (s) {
         var g = shown.filter(function (x) { return x.T.sec === s; });
         if (!g.length) return;
-        html += '<div class="sec-h"><h2>' + (s === 3 ? 'Sec 3' : 'Sec 4') + '</h2><span>' + (s === 3 ? 'Chapters 1 to 8' : 'Chapters 9 to 17') + '</span></div><div class="grid">' + g.map(function (x) { return card(x.T, x.I); }).join('') + '</div>';
+        html += '<div class="sec-h"><h2>' + (s === 3 ? 'Sec 3' : 'Sec 4') + '</h2><span>' + (s === 3 ? 'Chapters 1 to 10' : 'Chapters 11 to 17') + '</span></div><div class="grid">' + g.map(function (x) { return card(x.T, x.I); }).join('') + '</div>';
       });
     } else if (shown.length) {
       html = '<div class="sec-h"><h2>' + (sort === 'weak' ? 'Weakest first' : 'Recently used') + '</h2></div><div class="grid">' + shown.map(function (x) { return card(x.T, x.I); }).join('') + '</div>';
