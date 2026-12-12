@@ -2,7 +2,7 @@
 
 Interactive revision apps for Singapore O-Level Additional Mathematics (Sec 3 and 4), with a hub that tracks progress across every topic.
 
-**Live site:** https://wenjunthenwj.github.io/math-apps/
+**Live site:** https://wenjunthenwj.github.io/amath-apps/
 
 ## What's here
 
