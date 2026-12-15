@@ -50,6 +50,11 @@ Google Apps Script in `stars-sync.gs`. The script writes the stars in the studen
 is there. Names that are not in the sheet, and chapters with no column, are skipped. Every attempt is listed
 on a `Stars log` tab.
 
+The same script also takes G1 Computing stars from the G1 Computing hub on the personal website
+(`wenjunthenwj.github.io/g1-computing`). Those arrive with `subject: "G1 Comp"` and a column such as `PHONEBILL`
+(a Mark My Sheet homework) or `Theory Excel` (a Theory Tester topic tab), and go to the `S4 G1 Comp data` tab
+whatever class the student typed.
+
 Setup: open the sheet, Extensions > Apps Script, paste `stars-sync.gs`, Deploy > New deployment > Web app,
 Execute as Me, Who has access Anyone. Put the `/exec` URL in `STARS_URL` near the top of the stars section in `progress.js`.
 

@@ -13,6 +13,12 @@
  * header row containing that column (e.g. 11A) and the student's row by name,
  * and writes the stars only if they beat what is already there (best score kept).
  * If the name or the column is not found, nothing is changed.
+ *
+ * The G1 Computing hub (wenjunthenwj.github.io/g1-computing) sends the same thing plus
+ *   subject: "G1 Comp", and col is the homework's column header: a Mark My Sheet exercise
+ *   such as "PHONEBILL", or a Theory Tester topic tab such as "Theory Excel".
+ * With a subject, only the " data" tabs whose name contains it are searched ("S4 G1 Comp data"),
+ * whatever class the student typed.
  */
 
 var HEADER_SEARCH_ROWS = 10;   // header row ("Name", "11A", ...) is within the first 10 rows
@@ -39,10 +45,11 @@ function norm_(s) {
 }
 
 function recordStars_(b) {
-  var col = String(b.col || '').trim().toUpperCase();
+  var col = String(b.col || '').trim().replace(/\s+/g, ' ').toUpperCase();
+  var subject = String(b.subject || '').trim().slice(0, 30);
   var stars = Number(b.stars);
   var name = norm_(b.name);
-  if (!/^\d{1,2}A$/.test(col)) return { ok: false, error: 'bad column' };
+  if (subject ? !/^[A-Z0-9][A-Z0-9_ ]{1,39}$/.test(col) : !/^\d{1,2}A$/.test(col)) return { ok: false, error: 'bad column' };
   if (!(stars >= 1 && stars <= 3) || Math.floor(stars) !== stars) return { ok: false, error: 'bad stars' };
   if (!name) return { ok: false, error: 'no name' };
 
@@ -55,9 +62,10 @@ function recordStars_(b) {
     var sheets = ss.getSheets().filter(function (sh) {
       var nm = sh.getName();
       if (!/ data$/i.test(nm)) return false;
+      if (subject) return nm.toLowerCase().indexOf(subject.toLowerCase()) >= 0;
       return !level || new RegExp('^S' + level + '(\\D|$)', 'i').test(nm.trim());
     });
-    if (!sheets.length) result.reason = 'no Sec ' + level + ' data tab';
+    if (!sheets.length) result.reason = subject ? 'no ' + subject + ' data tab' : 'no Sec ' + level + ' data tab';
     for (var i = 0; i < sheets.length; i++) {
       var sh = sheets[i];
       if (!/ data$/i.test(sh.getName())) continue;
@@ -67,7 +75,7 @@ function recordStars_(b) {
       var hr = -1, cc = -1, nc = 0;
       for (var r = 0; r < head.length && hr < 0; r++) {
         for (var c = 0; c < head[r].length; c++) {
-          if (String(head[r][c]).trim().toUpperCase() === col) { hr = r; cc = c; break; }
+          if (String(head[r][c]).trim().replace(/\s+/g, ' ').toUpperCase() === col) { hr = r; cc = c; break; }
         }
       }
       if (hr < 0) continue;
@@ -121,6 +129,11 @@ function log_(ss, b, result) {
       Number(b.pct) || '', String(b.app || '').slice(0, 60), String(b.part || '').slice(0, 60),
       result.written ? 'Saved to ' + result.sheet + ' ' + result.cell : (result.reason || result.error || '')]);
   } catch (e) {}
+}
+
+/** Run from the editor to check the G1 Computing route (writes nothing unless "Test Student" is in the G1 Comp data tab). */
+function testRecordG1() {
+  Logger.log(JSON.stringify(recordStars_({ name: 'Test Student', cls: '4A', subject: 'G1 Comp', col: 'PHONEBILL', stars: 2, pct: 70, app: 'g1/mark-my-sheet', part: 'PHONEBILL' })));
 }
 
 /** Run this once from the editor to check it works (writes nothing unless "Test Student" is in a data tab). */
