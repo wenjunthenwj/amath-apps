@@ -14,6 +14,9 @@
  * and writes the stars only if they beat what is already there (best score kept).
  * If the name or the column is not found, nothing is changed.
  *
+ * The E Math hub sends the same, except that Sec 4 E Math topics use col "E1" to "E6"
+ * (the S4 tab is shared with A Math, whose chapters use 1A, 2A, ...). Sec 1 to 3 E Math use 1A, 2A, ...
+ *
  * The G1 Computing hub (wenjunthenwj.github.io/g1-computing) sends the same thing plus
  *   subject: "G1 Comp", and col is the homework's column header: a Mark My Sheet exercise
  *   such as "PHONEBILL", or a Theory Tester topic tab such as "Theory Excel".
@@ -49,7 +52,7 @@ function recordStars_(b) {
   var subject = String(b.subject || '').trim().slice(0, 30);
   var stars = Number(b.stars);
   var name = norm_(b.name);
-  if (subject ? !/^[A-Z0-9][A-Z0-9_ ]{1,39}$/.test(col) : !/^\d{1,2}A$/.test(col)) return { ok: false, error: 'bad column' };
+  if (subject ? !/^[A-Z0-9][A-Z0-9_ ]{1,39}$/.test(col) : !/^(\d{1,2}A|E\d{1,2})$/.test(col)) return { ok: false, error: 'bad column' };
   if (!(stars >= 1 && stars <= 3) || Math.floor(stars) !== stars) return { ok: false, error: 'bad stars' };
   if (!name) return { ok: false, error: 'no name' };
 
@@ -125,7 +128,7 @@ function log_(ss, b, result) {
       lg.appendRow(['Time', 'Name typed', 'Class typed', 'Column', 'Stars', '%', 'App', 'Test', 'Result']);
       lg.setFrozenRows(1);
     }
-    lg.appendRow([new Date(), String(b.name || '').slice(0, 80), String(b.cls || '').slice(0, 20), String(b.col || ''), Number(b.stars) || '',
+    lg.appendRow([new Date(), String(b.name || '').slice(0, 80), "'" + String(b.cls || '').slice(0, 20), String(b.col || ''), Number(b.stars) || '',
       Number(b.pct) || '', String(b.app || '').slice(0, 60), String(b.part || '').slice(0, 60),
       result.written ? 'Saved to ' + result.sheet + ' ' + result.cell : (result.reason || result.error || '')]);
   } catch (e) {}
