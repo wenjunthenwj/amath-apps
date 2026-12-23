@@ -61,6 +61,15 @@
   }, true);
 
   // Light mode everywhere (the apps' dark styles only apply without data-theme="light")
+  // Ignore the computer's dark mode: any script asking (prefers-color-scheme: dark) is told no
+  try {
+    var mm = window.matchMedia;
+    if (mm) window.matchMedia = function (q) {
+      if (/prefers-color-scheme\s*:\s*dark/i.test(String(q))) return mm.call(window, 'not all');
+      if (/prefers-color-scheme\s*:\s*light/i.test(String(q))) return mm.call(window, 'all');
+      return mm.call(window, q);
+    };
+  } catch (e) {}
   var root = document.documentElement;
   if (!root.dataset.theme) root.dataset.theme = 'light';
   root.style.colorScheme = 'light';
@@ -101,6 +110,57 @@
     queue();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+
+  // Square roots written as √(...) in an app's text: draw a real radical with a bar over the whole expression
+  function radHTML(h) {
+    var out = '', i = 0, changed = false;
+    while (i < h.length) {
+      var k = h.indexOf('\u221a(', i);
+      if (k < 0) { out += h.slice(i); break; }
+      // find the matching ")" counting only brackets outside tags
+      var depth = 0, j = k + 1, inTag = false, end = -1;
+      for (; j < h.length; j++) {
+        var c = h[j];
+        if (c === '<') inTag = true; else if (c === '>') inTag = false;
+        else if (!inTag && c === '(') depth++;
+        else if (!inTag && c === ')') { depth--; if (depth === 0) { end = j; break; } }
+      }
+      if (end < 0) { out += h.slice(i); break; }
+      out += h.slice(i, k) + '<span class="hubrad"><span class="hubrs">\u221a</span><span class="hubrb">' + radHTML(h.slice(k + 2, end)) + '</span></span>';
+      i = end + 1; changed = true;
+    }
+    return changed ? out : h;
+  }
+  var SKIP = 'script,style,textarea,code,pre,svg,math-field,[contenteditable]';
+  function fixRoots() {
+    if (!document.body || document.body.innerHTML.indexOf('\u221a(') < 0) return;
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { return n.nodeValue.indexOf('\u221a') >= 0 ? 1 : 3; } });
+    var els = [], n;
+    while ((n = w.nextNode())) {
+      var e = n.parentElement;
+      if (!e || e.closest(SKIP)) continue;
+      // climb until the bracket closes inside the element (at most 4 levels)
+      for (var up = 0; up < 4 && e && e !== document.body; up++) {
+        if (e.innerHTML.indexOf('\u221a(') >= 0 && radHTML(e.innerHTML) !== e.innerHTML) break;
+        e = e.parentElement;
+      }
+      if (!e || e === document.body || els.indexOf(e) >= 0) continue;
+      if (e.querySelector('input,button,select,textarea,math-field,canvas,iframe,[contenteditable]')) continue;
+      els.push(e);
+    }
+    els.forEach(function (e) { var h = radHTML(e.innerHTML); if (h !== e.innerHTML) e.innerHTML = h; });
+  }
+  var rq = false;
+  function queueRoots() { if (!rq) { rq = true; setTimeout(function () { rq = false; try { fixRoots(); } catch (e) {} }, 30); } }
+  function watchRoots() {
+    if (!document.body) return;
+    var st = document.createElement('style');
+    st.textContent = '.hubrad{white-space:nowrap}.hubrs{display:inline-block;transform:scaleY(1.12);transform-origin:bottom}.hubrb{display:inline-block;border-top:.075em solid currentColor;padding:.1em .12em 0 .04em;margin-left:-.02em;line-height:1.05}';
+    document.head.appendChild(st);
+    new MutationObserver(queueRoots).observe(document.body, { subtree: true, childList: true, characterData: true });
+    queueRoots();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchRoots); else watchRoots();
 
   // Owner mode: name WONJON (spaces ignored) with class axolotl
   function isOwner(p) { return !!p && String(p.name).replace(/\s+/g, '').toLowerCase() === 'wonjon' && String(p.cls).trim().toLowerCase() === 'axolotl'; }

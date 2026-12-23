@@ -98,11 +98,17 @@ td .stars { font-size: .85rem; }
 .next p { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
 
 /* topics */
+.mgrp { border-left: 4px solid var(--sec); padding-left: 8px; margin-top: 10px; display: flex; flex-direction: column; }
+.mgh { display: flex; align-items: baseline; gap: 10px; padding: 2px 8px 4px; }
+.mgh b { font-family: var(--display); color: var(--sec); font-size: .95rem; }
+.mgh span { color: var(--muted); font-size: .8rem; }
+.sec3 { --sec: #d9730d; } .sec4 { --sec: #2d6fc4; }
+.sec3 .chip, .sec4 .chip { background: color-mix(in srgb, var(--sec) 12%, #fff); color: var(--sec); }
 .sec-h { display: flex; align-items: baseline; gap: 10px; margin: 26px 0 10px; }
-.sec-h h2 { font-size: 1.25rem; }
+.sec-h h2 { font-size: 1.05rem; background: var(--sec, var(--accent)); color: #fff; padding: 4px 14px; border-radius: 999px; }
 .sec-h span { color: var(--muted); font-size: .88rem; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
-.topic { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 130px; transition: box-shadow .3s; }
+.topic { border-top: 4px solid var(--sec, var(--accent)); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 130px; transition: box-shadow .3s; }
 .topic.flash { box-shadow: 0 0 0 3px var(--accent); }
 .t-head { display: flex; gap: 10px; align-items: flex-start; }
 .chip { flex: none; font-family: var(--display); font-weight: 800; font-size: .78rem; background: var(--accent-soft); color: var(--accent); border-radius: 8px; padding: 4px 8px; line-height: 1.2; text-align: center; min-width: 48px; }
@@ -169,24 +175,6 @@ th { color: var(--muted); font-weight: 700; }
     <div class="who" id="whoChip" hidden><span class="av" id="whoAv" aria-hidden="true"></span><span><b id="whoName"></b><small id="whoCls"></small></span><button class="btn small" id="bWhoEdit" type="button">Change</button></div>
   </div>
 </header>
-
-<nav class="tabs" aria-label="Filter and sort topics">
-  <div class="tabs-in">
-    <div class="seg" role="group" aria-label="Show">
-      <button type="button" data-f="all" aria-pressed="true">All topics</button>
-      <button type="button" data-f="none" aria-pressed="false">Not started</button>
-      <button type="button" data-f="low" aria-pressed="false">Needs work</button>
-      <button type="button" data-f="mid" aria-pressed="false">Getting there</button>
-      <button type="button" data-f="high" aria-pressed="false">Strong</button>
-    </div>
-    <label for="sort">Sort</label>
-    <select id="sort">
-      <option value="ch">Chapter order</option>
-      <option value="weak">Weakest first</option>
-      <option value="recent">Recently used</option>
-    </select>
-  </div>
-</nav>
 
 <main>
   <section class="card signin" id="signin" hidden aria-labelledby="siH">
@@ -279,7 +267,6 @@ th { color: var(--muted); font-weight: 700; }
   ];
   var CONF = ['Not yet', 'Shaky', 'OK', 'Exam ready'];
   var $ = function (id) { return document.getElementById(id); };
-  var filter = 'all', sort = 'ch';
 
   function load() {
     try { var d = JSON.parse(localStorage.getItem(KEY)); if (d && d.apps) { d.self = d.self || {}; return d; } } catch (e) {}
@@ -391,29 +378,25 @@ th { color: var(--muted); font-weight: 700; }
     $('ringArc').style.display = mastery ? '' : 'none';
     $('ring').setAttribute('aria-label', 'Overall mastery ' + mastery + ' percent');
     // map
-    $('map').innerHTML = all.map(function (x) {
+    var mapRow = function (x) {
       var w = x.I.best !== null ? x.I.best : x.I.state === 'seen' ? 100 : 0;
       var pc = x.I.best !== null ? '<span class="pc" style="color:' + colour(x.I.state) + '">' + x.I.best + '%</span>' : '<span class="pc dim">' + (x.I.state === 'seen' ? 'no test' : 'not started') + '</span>';
       return '<button type="button" role="listitem" class="mrow" data-go="' + x.T.id + '" aria-label="Chapter ' + x.T.ch + ' ' + esc(x.T.title) + (x.I.best !== null ? ', best ' + x.I.best + ' percent' : '') + '">' +
         '<span class="chip">Ch ' + x.T.ch + '</span><span class="nm">' + esc(x.T.title) + (x.I.total ? '<small class="mst">★ ' + x.I.total + ' star' + (x.I.total === 1 ? '' : 's') + '</small>' : '') + '</span>' +
         '<span class="bar"><i style="width:' + w + '%;background:' + (x.I.state === 'seen' ? 'var(--accent-soft)' : colour(x.I.state)) + '"></i></span>' + pc + '</button>';
+    };
+    $('map').innerHTML = [3, 4].map(function (s) {
+      var g = all.filter(function (x) { return x.T.sec === s; });
+      var st = g.reduce(function (n, x) { return n + x.I.total; }, 0), done = g.filter(function (x) { return x.I.a; }).length;
+      return '<div class="mgrp sec' + s + '"><div class="mgh"><b>Sec ' + s + '</b><span>' + done + ' of ' + g.length + ' started' + (st ? ' · ★ ' + st : '') + '</span></div>' + g.map(mapRow).join('') + '</div>';
     }).join('');
     suggest(d);
     // topics
-    var shown = all.filter(function (x) { return filter === 'all' || x.I.state === filter || (filter === 'none' && x.I.state === 'none'); });
-    if (sort === 'weak') shown.sort(function (p, q) { return (p.I.best === null ? -1 : p.I.best) - (q.I.best === null ? -1 : q.I.best); });
-    if (sort === 'recent') shown.sort(function (p, q) { return q.I.last - p.I.last; });
     var html = '';
-    if (sort === 'ch') {
-      [3, 4].forEach(function (s) {
-        var g = shown.filter(function (x) { return x.T.sec === s; });
-        if (!g.length) return;
-        html += '<div class="sec-h"><h2>' + (s === 3 ? 'Sec 3' : 'Sec 4') + '</h2><span>' + (s === 3 ? 'Chapters 1 to 10' : 'Chapters 11 to 17') + '</span></div><div class="grid">' + g.map(function (x) { return card(x.T, x.I); }).join('') + '</div>';
-      });
-    } else if (shown.length) {
-      html = '<div class="sec-h"><h2>' + (sort === 'weak' ? 'Weakest first' : 'Recently used') + '</h2></div><div class="grid">' + shown.map(function (x) { return card(x.T, x.I); }).join('') + '</div>';
-    }
-    if (!shown.length) html = '<div class="sec-h"><h2>No topics here yet</h2><span>Try another filter.</span></div>';
+    [3, 4].forEach(function (s) {
+      var g = all.filter(function (x) { return x.T.sec === s; });
+      html += '<div class="sec' + s + '"><div class="sec-h"><h2>Sec ' + s + '</h2><span>' + (s === 3 ? 'Chapters 1 to 10' : 'Chapters 11 to 17') + '</span></div><div class="grid">' + g.map(function (x) { return card(x.T, x.I); }).join('') + '</div></div>';
+    });
     $('topics').innerHTML = html;
   }
 
@@ -421,21 +404,15 @@ th { color: var(--muted); font-weight: 700; }
 
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.f) {
-      filter = b.dataset.f;
-      document.querySelectorAll('[data-f]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
-      render();
-    } else if (b.dataset.conf) {
+    if (b.dataset.conf) {
       var d = load(), i = +b.dataset.conf;
       if (d.self[b.dataset.id] === i) delete d.self[b.dataset.id]; else d.self[b.dataset.id] = i;
       save(d); render();
     } else if (b.dataset.go) {
-      if (filter !== 'all') { filter = 'all'; document.querySelectorAll('[data-f]').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.f === 'all'); }); render(); }
       var el = $('t-' + b.dataset.go.replace('/', '-'));
       if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.add('flash'); setTimeout(function () { el.classList.remove('flash'); }, 1400); }
     }
   });
-  $('sort').addEventListener('change', function () { sort = this.value; render(); });
 
 
 
