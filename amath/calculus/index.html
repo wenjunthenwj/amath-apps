@@ -4521,7 +4521,7 @@ function typeHTML(){const d=G.q.diffs[G.di],v=d.wrt;
  return`<div class="tcard"><div class="ans tline"><span>${dd(d.f,v)} =</span><span class="box big" id="rc-dbox"></span></div>
   ${rows.map(r=>`<div class="keys">${r.join('')}</div>`).join('')}
   <p class="help">Type with your keyboard or use the keys. Type <b>/</b> for a fraction, <b>^</b> for a power, <b>pi</b> for π. Use ← → to move out of a fraction or power.</p>
-  <div class="row"><button type="button" class="btn primary" data-act="tcheck">Check</button><button type="button" class="btn" data-act="guided">Show me step by step</button>${G.dtries>=2?'<button type="button" class="btn" data-act="treveal">Show answer</button>':''}</div>${fbH(G.dfb)}</div>`}
+  <div class="row"><button type="button" class="btn primary" data-act="tcheck">Check</button><button type="button" class="btn" data-act="guided">Show solution step by step</button>${G.dtries>=2?'<button type="button" class="btn" data-act="treveal">Show answer</button>':''}</div>${fbH(G.dfb)}</div>`}
 function mountType(){const el=$('dbox');if(!el)return;if(!G.dm)G.dm=mRow(chs(G.dtext||''));
  const ed=new MBox(el,G.dm,{label:'Your derivative',onChange:ed=>{G.dtext=ed.text();G.dm=ed.root},onEnter:()=>checkType()});EDS.set(el,ed);G.ded=ed}
 function checkType(){const d=G.q.diffs[G.di],raw=(G.ded?G.ded.text():G.dtext||'').trim();G.dtext=raw;

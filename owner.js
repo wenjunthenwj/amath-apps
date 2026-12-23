@@ -13,7 +13,7 @@
   var ID = (window.HubProgress && HubProgress.id) || '';
   var DEFAULT = {
     tabs: '#tabs button',
-    levels: '#levels button, [data-l], [data-level], [data-lvl]:not([data-lvl="explore"]), #lv button, #diffBox button, [data-mode="easy"], [data-mode="medium"], [data-mode="hard"]',
+    levels: '#levels button:not(.kx-b), [data-l], [data-level], [data-lvl]:not([data-lvl="explore"]), #lv button, #diffBox button, [data-mode="easy"], [data-mode="medium"], [data-mode="hard"]',
     q: '#qcard .qtext, .qtext, p.stem, .prompt, #qd',
     tag: '#qcard .tag'
   };

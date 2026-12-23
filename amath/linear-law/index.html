@@ -3984,7 +3984,7 @@ function stepLine() {
         <tr><th>${I(Q.yn)}</th>${pairs.map(([, y]) => `<td>${s3(y)}</td>`).join('')}</tr>
         ${[['X', Xo], ['Y', Yo]].map(([k, o]) => `<tr class="new"><th>${k} = ${o.h}</th>${pairs.map((_, i) => `<td><input id="cv${k}${i}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${k} for point ${i + 1}"><div class="ev" id="ev${k}${i}"></div></td>`).join('')}</tr>`).join('')}
       </table></div>
-      <div class="row"><button class="btn" id="chkV">Check X and Y</button><button class="btn ghost" id="hintV">Hint</button><button class="btn ghost" id="ansV">Show me</button></div>
+      <div class="row"><button class="btn" id="chkV">Check X and Y</button><button class="btn ghost" id="hintV">Hint</button><button class="btn ghost" id="ansV">Show solution</button></div>
       <p class="fb" id="fbV" role="status"></p><div id="hintboxV" hidden class="note hint"></div>
     </div>`;
   S.lineExp = { m, c };
@@ -4179,7 +4179,7 @@ function mcScaffold(host, P, opts) {
       <div class="mform math"><span class="mfr"><span><span class="mlab">Y<sub>2</sub> − Y<sub>1</sub></span></span><span><span class="mlab">X<sub>2</sub> − X<sub>1</sub></span></span></span><span class="op">=</span>
         <span class="mfr"><span>${slot('t1', 'Y2')}<span class="op">−</span>${slot('t2', 'Y1')}</span><span>${slot('b1', 'X2')}<span class="op">−</span>${slot('b2', 'X1')}</span></span></div>
       <div class="tray math" id="gTray"></div>
-      <div class="row"><button class="btn" id="gChk">Check the gradient</button><button class="btn ghost" id="gAns">Show me</button></div>
+      <div class="row"><button class="btn" id="gChk">Check the gradient</button><button class="btn ghost" id="gAns">Show solution</button></div>
       <p class="fb" id="gFb" role="status"></p><div id="gWork"></div>
     </div>
     <div class="mcs" id="cPart" hidden>
@@ -4239,7 +4239,7 @@ function mcScaffold(host, P, opts) {
       <p>${opts.mGiven != null ? `The gradient is given, so m = ${nf(mUse)}. Put it` : 'Put your gradient'} into the equation of the line: <span class="math">Y = ${sub(mUse)}X + c</span>. Then substitute ${P.length === 1 ? 'the point' : 'one of the points'}: drag its Y value and its X value into place.</p>
       <div class="mform math">${slot('sy', 'Y value')}<span class="op">=</span><span class="op">${P_(nf(mUse))}</span><span class="op">×</span>${slot('sx', 'X value')}<span class="op">+ c</span></div>
       <div class="tray math" id="cTray"></div>
-      <div class="row"><button class="btn" id="cChk">Find c</button><button class="btn ghost" id="cAns">Show me</button></div>
+      <div class="row"><button class="btn" id="cChk">Find c</button><button class="btn ghost" id="cAns">Show solution</button></div>
       <p class="fb" id="cFb" role="status"></p><div id="cWork"></div>`;
     const C = dndBox(cb, cb.querySelector('#cTray'), cp), cFb = cb.querySelector('#cFb');
     let cFails = 0, cShown = false;

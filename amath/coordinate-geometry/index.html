@@ -852,7 +852,7 @@ class Runner {
     this.area = el('div', ''); sc.appendChild(this.area);
     this.fb = el('div', 'fb'); 
     const acts = el('div', 'acts');
-    const hb = el('button', 'btn small phelp', 'Hint'), sb = el('button', 'btn small phelp', 'Show me');
+    const hb = el('button', 'btn small phelp', 'Hint'), sb = el('button', 'btn small phelp', 'Show solution');
     hb.onclick = () => this.hint(); sb.onclick = () => this.show();
     acts.append(hb, sb);
     if (s.type !== 'choice') { const cb = el('button', 'btn primary', 'Check'); cb.onclick = () => this.check(); acts.appendChild(cb); this.cb = cb; }
@@ -2932,7 +2932,7 @@ function tFinish() {
   const tips = Object.values(agg).sort((a, b) => b.loss - a.loss).slice(0, 4).map(a => {
     const tn = tabOf(a.tab).name, lv = a.hard ? 'Hard' : 'Medium';
     if (a.notOpen) return `You did not open question ${a.k + 1}. Practise <b>${tn}</b> (${lv}) and try the test again.`;
-    if (a.shown) return `You needed the solution for <b>${a.sk}</b> (${plural(a.shown, 'step')}). Practise <b>${tn}</b> at ${lv} level, using Hint before Show me.`;
+    if (a.shown) return `You needed the solution for <b>${a.sk}</b> (${plural(a.shown, 'step')}). Practise <b>${tn}</b> at ${lv} level, using Hint before Show solution.`;
     if (a.hint) return `You used a hint for <b>${a.sk}</b> (${plural(a.hint, 'step')}). Do a few more <b>${tn}</b> questions at ${lv} level without hints.`;
     if (a.wrong) return `You made slips in <b>${a.sk}</b> (${plural(a.wrong, 'step')}). Slow down and check signs; practise <b>${tn}</b> (${lv}).`;
     return `You did not finish the steps on <b>${a.sk}</b>. Practise <b>${tn}</b> (${lv}) to build speed.`;

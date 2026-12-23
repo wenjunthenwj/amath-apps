@@ -11128,7 +11128,7 @@ const TEST_INTRO = () => !!(DOC.getElementById('tPick') && !DOC.getElementById('
 function renderPanel() {
   const Q = S.Q, st = S.st, s = cur(), n = st.i + 1;
   const fb = st.fb ? `<div class="fb ${st.fb.cls}">${st.fb.html}</div>` : '';
-  const acts = (check = true) => `<div class="acts"><button class="btn small" data-act="hint">Hint</button><button class="btn small" data-act="show">Show me</button>${check ? '<button class="btn primary big" data-act="check">Check</button>' : ''}</div>`;
+  const acts = (check = true) => `<div class="acts"><button class="btn small" data-act="hint">Hint</button><button class="btn small" data-act="show">Show solution</button>${check ? '<button class="btn primary big" data-act="check">Check</button>' : ''}</div>`;
   let h = '';
   const title = t => `<h3><span class="n">${n}</span>${String(t).replace(/^Find ([abc])$/, 'Find <i>$1</i>')}</h3>`;
   switch (s) {
