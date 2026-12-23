@@ -1,0 +1,6 @@
+main .toolbar{display:block!important}main .toolbar .qbar{margin-top:12px!important}
+body main .tabs.ktabs{margin:0!important}
+.khead .navrow:not(:has(*)){display:none}
+.qbar .newq{border-radius:10px}
+@media(max-width:640px){body .toolbox{max-height:34vh!important}}
+.tbar button.k-hint,.tbar button.k-show{margin:0!important;align-self:center}

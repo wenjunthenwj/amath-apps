@@ -1,0 +1,9 @@
+body,body[data-part]{--accent:#0B6E99;--accent-soft:#DDF0F8;--L:#0B6E99;--L-soft:#DDF0F8}
+#modeGrp,#fsBtn{display:none!important}
+#nav{background:transparent;border:0;box-shadow:none;padding:0}
+.partsw{display:flex!important;width:fit-content;gap:4px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:3px}
+.partsw button{padding:8px 16px!important;min-height:38px;border-radius:9px!important;font:600 14.5px var(--body)!important;box-shadow:none!important}
+.partsw button svg{display:none}
+.lv.klev{box-shadow:none}#lvGrp.dim{opacity:1;pointer-events:auto}#lvGrp.dim button{opacity:1}
+.khead .hbtns:not(:has(*)){display:none}
+@media(max-width:960px){.xcard{order:3}}

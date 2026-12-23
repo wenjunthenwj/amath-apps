@@ -1,0 +1,6 @@
+html:root{--sel:#DDF0F8;--sel-ink:#0B6E99;--sel-line:#9CCBE0}
+#pxseg,.lvlab{display:none!important}
+#lvgrp[hidden]{display:inline-flex!important}#lvgrp{margin-right:auto}
+.khead .topR{display:none}.khead .overall{width:100%;min-width:0}
+.tabrow .tsep{display:none}
+body .menu{border-radius:12px}
