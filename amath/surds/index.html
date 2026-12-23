@@ -3002,6 +3002,8 @@ window.__sl = {
 
 
 
+
+
 <!-- KIT -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <style>
@@ -3211,7 +3213,7 @@ window.KH = (function () {
     g.rect = function (a, b, c, d, col, op) { s += '<rect x="' + g.X(Math.min(a, c)) + '" y="' + g.Y(Math.max(b, d)) + '" width="' + Math.abs(g.X(c) - g.X(a)) + '" height="' + Math.abs(g.Y(d) - g.Y(b)) + '" fill="' + col + '" opacity="' + (op || .18) + '"/>'; return g; };
     g.dot = function (x, y, col, lab, o2) {
       o2 = o2 || {}; if (x < x0 - 1e-9 || x > x1 + 1e-9 || y < y0 - 1e-9 || y > y1 + 1e-9) return g; var X = g.X(x), Y = g.Y(y);
-      if (o2.kx || o2.ky) s += '<g class="kdrag" data-kx="' + (o2.kx || '') + '" data-ky="' + (o2.ky || '') + '"><circle cx="' + X + '" cy="' + Y + '" r="22" fill="' + (col || B) + '" opacity=".16"/><circle cx="' + X + '" cy="' + Y + '" r="9" fill="' + (col || B) + '" stroke="#fff" stroke-width="2.5"/></g>';
+      if (o2.kx || o2.ky || o2.ka) s += '<g class="kdrag" data-ka="' + (o2.ka || '') + '" data-kx="' + (o2.kx || '') + '" data-ky="' + (o2.ky || '') + '"><circle cx="' + X + '" cy="' + Y + '" r="22" fill="' + (col || B) + '" opacity=".16"/><circle cx="' + X + '" cy="' + Y + '" r="9" fill="' + (col || B) + '" stroke="#fff" stroke-width="2.5"/></g>';
       else s += '<circle cx="' + X + '" cy="' + Y + '" r="' + (o2.r || 6) + '" fill="' + (o2.open ? '#fff' : col || INK) + '" stroke="' + (col || INK) + '" stroke-width="2.4"/>';
       if (lab) g.lab(x, y, lab, col, o2.dx === undefined ? 12 : o2.dx, o2.dy === undefined ? -13 : o2.dy, o2.an); return g;
     };
@@ -3257,7 +3259,7 @@ window.KH = (function () {
       '<section class="kpane" style="padding:12px"><div class="kfig" id="kfig"></div><p class="kcap">' + M(E.cap || '') + '</p></section>';
     if (E.pre) drawPre(E); drawCtls(E); upd();
   }
-  function tabName(t) { var b = $(C.tabSel + ' button[data-tab="' + t + '"]'); if (!b) return ''; var l = $('.ll', b) || $('b', b) || b; return l.innerHTML; }
+  function tabName(t) { var b = $(C.tabSel + ' button[data-tab="' + t + '"]'); if (!b) return ''; var l = $('.ll', b) || $('b', b) || b; return l.innerHTML.replace(/<span class="kn">\d+<\/span>/, ''); }
   function drawPre(E) {
     var p = E.pre, el = $('#kpre'), k = ST.pick;
     el.innerHTML = '<div><b>Predict first.</b> ' + M(p[0]) + '</div><div class="ops">' + p[1].map(function (o, i) { return '<button type="button" data-p="' + i + '" class="' + (k === null ? '' : i === p[2] ? 'good' : i === k ? 'bad' : '') + '">' + M(o) + '</button>'; }).join('') + '</div>' + (k === null ? '' : '<div>' + (k === p[2] ? '<b>Yes.</b> ' : '<b>Not quite.</b> ') + M(p[3]) + '</div>');
@@ -3267,14 +3269,14 @@ window.KH = (function () {
     var el = $('#kctls'); el.innerHTML = '';
     (E.ctl || []).forEach(function (c) {
       if (c.when && !c.when(ST.v)) return;
-      var d = document.createElement('div');
+      var d = document.createElement('div'), lab = typeof c.l === 'function' ? c.l(ST.v) : c.l;
       if (c.opt) {
-        d.className = 'kctl'; d.innerHTML = (c.l ? '<div class="l"><span>' + M(c.l) + '</span></div>' : '') + '<div class="kchips" role="group">' + c.opt.map(function (o, i) { return '<button type="button" aria-pressed="' + (ST.v[c.k] === i) + '" data-i="' + i + '">' + M(o) + '</button>'; }).join('') + '</div>';
+        d.className = 'kctl'; d.innerHTML = (lab ? '<div class="l"><span>' + M(lab) + '</span></div>' : '') + '<div class="kchips" role="group">' + c.opt.map(function (o, i) { return '<button type="button" aria-pressed="' + (ST.v[c.k] === i) + '" data-i="' + i + '">' + M(o) + '</button>'; }).join('') + '</div>';
         $$('button', d).forEach(function (b) { b.onclick = function () { ST.v[c.k] = +b.dataset.i; if (c.set) c.set(ST.v); drawCtls(E); upd(); }; });
       } else if (c.btn) {
         d.className = 'kchips'; d.innerHTML = '<button type="button">' + M(c.btn) + '</button>'; d.firstChild.onclick = function () { c.do(ST.v); drawCtls(E); upd(); };
       } else {
-        d.className = 'kctl'; d.innerHTML = '<label class="l"><span>' + M(c.l) + '</span><span class="val"></span></label><input type="range" data-k="' + c.k + '" min="' + c.min + '" max="' + c.max + '" step="' + (c.step || 1) + '" value="' + ST.v[c.k] + '" aria-label="' + c.l.replace(/[$\\{}]/g, '') + '">';
+        d.className = 'kctl'; d.innerHTML = '<label class="l"><span>' + M(lab) + '</span><span class="val"></span></label><input type="range" data-k="' + c.k + '" min="' + c.min + '" max="' + c.max + '" step="' + (c.step || 1) + '" value="' + ST.v[c.k] + '" aria-label="' + lab.replace(/[$\\{}]/g, '') + '">';
         $('input', d).oninput = function () { ST.v[c.k] = +this.value; upd(); };
       }
       el.appendChild(d);
@@ -3288,10 +3290,11 @@ window.KH = (function () {
   }
   function drag() {
     var cur = null;
-    host.addEventListener('pointerdown', function (e) { var g = e.target.closest('.kdrag'); if (!g) return; e.preventDefault(); cur = { x: g.dataset.kx, y: g.dataset.ky }; try { host.setPointerCapture(e.pointerId); } catch (_) {} });
+    host.addEventListener('pointerdown', function (e) { var g = e.target.closest('.kdrag'); if (!g) return; e.preventDefault(); cur = { x: g.dataset.kx, y: g.dataset.ky, a: g.dataset.ka }; try { host.setPointerCapture(e.pointerId); } catch (_) {} });
     host.addEventListener('pointermove', function (e) {
       if (!cur) return; var svg = $('#kfig svg'), r = svg.getBoundingClientRect(), q = svg.dataset.sc.split(',').map(Number), W = q[5], H = q[6], m = q[4];
       var px = (e.clientX - r.left) / r.width * W, py = (e.clientY - r.top) / r.height * H, x = q[0] + (px - m) / (W - 2 * m) * (q[1] - q[0]), y = q[2] + (H - m - py) / (H - 2 * m) * (q[3] - q[2]);
+      if (cur.a) { ST.E.drag(ST.v, cur.a, x, y); upd(); return; }
       [[cur.x, x], [cur.y, y]].forEach(function (a) { if (!a[0]) return; var c = ST.E.ctl.filter(function (z) { return z.k === a[0]; })[0], st = c.step || 1; ST.v[a[0]] = r2(Math.max(c.min, Math.min(c.max, Math.round(a[1] / st) * st)), 4); });
       upd();
     });
@@ -3317,7 +3320,7 @@ window.KH = (function () {
     window.addEventListener('afterprint', done); window.print();
   }
   /* button colours: Hint yellow, Show solution pink */
-  function paint() { $$('button').forEach(function (b) { var t = b.textContent.trim(); if (/^(💡\s*)?(hint|give me a hint)\b/i.test(t) && t.length < 24) b.classList.add('k-hint'); else if (/^show (full |worked |the )?(solution|answer|rule|proof)|^show me how/i.test(t) && t.length < 28) b.classList.add('k-show'); else if (b.classList.contains('k-hint') || b.classList.contains('k-show')) b.classList.remove('k-hint', 'k-show'); }); }
+  function paint() { $$('button').forEach(function (b) { var t = b.textContent.trim(); if (/^(💡\s*)?(hint|give me a hint|show the rule|hide the rule)\b/i.test(t) && t.length < 26) b.classList.add('k-hint'); else if (/^show (full |worked |the )?(solution|answer|proof)|^show me how/i.test(t) && t.length < 28) b.classList.add('k-show'); else if (b.classList.contains('k-hint') || b.classList.contains('k-show')) b.classList.remove('k-hint', 'k-show'); }); }
   var pq = false; function queue() { if (!pq) { pq = true; requestAnimationFrame(function () { pq = false; paint(); deco(); }); } }
   /* number the tabs and keep the Explore button beside Easy, Medium, Hard */
   function deco() {

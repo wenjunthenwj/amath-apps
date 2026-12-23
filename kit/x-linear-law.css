@@ -1,0 +1,10 @@
+html:root{--paper:#F8FAFC;--pen:#0B6E99;--pen-soft:#DDF0F8}
+body .btn:not(.ghost):not(.k-hint):not(.k-show){background:var(--accent);border-color:var(--accent);color:#fff}
+.tabsbar{background:transparent!important;border:0!important;padding:0!important;display:block!important}
+.lrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}
+.lrow #next{margin-left:auto}body .lrow .klev{margin:0!important}
+.lrow #taskSeg{border:1px solid var(--line);border-radius:12px}.lrow #taskSeg button{border-radius:9px;min-height:38px;font:600 14px var(--body)}
+.lrow #taskSeg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+body.kx #taskSeg{display:none}
+.khead .controls:not(:has(*)){display:none}
+@media(max-width:640px){.lrow #next{margin-left:0}}

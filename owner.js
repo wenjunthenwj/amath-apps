@@ -13,17 +13,17 @@
   var ID = (window.HubProgress && HubProgress.id) || '';
   var DEFAULT = {
     tabs: '#tabs button',
-    levels: '#levels button:not(.kx-b), [data-l], [data-level], [data-lvl]:not([data-lvl="explore"]), #lv button, #diffBox button, [data-mode="easy"], [data-mode="medium"], [data-mode="hard"]',
+    levels: '#levels button:not(.kx-b), [data-l], [data-level], [data-lvl]:not([data-lvl="explore"]), #lv button, #diffBox button:not(.kx-b), [data-mode="easy"], [data-mode="medium"], [data-mode="hard"]',
     q: '#qcard .qtext, .qtext, p.stem, .prompt, #qd',
     tag: '#qcard .tag'
   };
   var CFG = {
     'amath/linear-law': { tabs: '.seg [data-mode]', levels: '.seg.lvl [data-level]', q: 'p.stem' },
-    'amath/calculus': { tabs: '#tabs [data-c], .dmenu [data-k], #tabs [data-m]', levels: '#lv button', q: '#qd' },
+    'amath/calculus': { tabs: '#tabs [data-c], .dmenu [data-k], #tabs [data-m]', levels: '#lv button:not(.kx-b)', q: '#qd' },
     'amath/rates-of-change': { tabs: '', levels: '.modes [data-mode]', q: '.qtext' },
     'amath/trigonometry': { tabs: '#tabs [data-tab]', levels: '.lvl [data-lvl]:not([data-lvl="explore"])', q: '.prompt, #qcard .qtext, .qtext, .qhead, .qcard h3' },
     'amath/partial-fractions': { levels: '#levels [data-l]' },
-    'amath/plane-geometry': { tabs: '#map button', levels: '#diffBox button', q: '#ask', tag: '#thmName' }
+    'amath/plane-geometry': { tabs: '#map button', levels: '#diffBox button:not(.kx-b)', q: '#ask', tag: '#thmName' }
   };
   var C = Object.assign({}, DEFAULT, CFG[ID] || {});
 

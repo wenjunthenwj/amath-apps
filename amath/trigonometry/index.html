@@ -9285,7 +9285,7 @@ function testIntro() {
   const card = ch => {
     const T = TESTS[ch], last = store.get('test:last:' + ch, null);
     return `<div class="t-card t-pick"><h3>${T.title}</h3><ol class="t-list">${T.qs.map(q => `<li>${q.name}</li>`).join('')}</ol>
-      <p class="muted">${last ? `Last time: ${tfmt(last.score)} / ${last.n} (${new Date(last.when).toLocaleDateString()}).` : 'Not taken yet.'}</p>
+      <p class="muted">${last ? `Last time: ${tfmt(last.score)} / ${last.n} (${new Date(last.when).toLocaleDateString('en-SG', { day: 'numeric', month: 'short', year: 'numeric' })}).` : 'Not taken yet.'}</p>
       <button class="btn primary" data-tstart="${ch}" disabled>Start the Chapter ${ch} test</button></div>`;
   };
   $('#testv').innerHTML = `<div class="t-intro">
@@ -9416,7 +9416,7 @@ function testResults() {
   };
   $('#testv').innerHTML = `<div class="t-res">
     <h2>Your results</h2><p class="muted" style="margin:-8px 0 0">${TESTS[trun.ch].title}</p>
-    <div class="t-card t-who"><div><span class="muted">Name</span><b>${esc(trun.name)}</b></div><div><span class="muted">Class</span><b>${esc(trun.cls)}</b></div><div><span class="muted">Date</span><b>${new Date().toLocaleDateString()}</b></div><div><span class="muted">Total</span><b class="t-score">${tfmt(total)} / ${10 * N}</b></div></div>
+    <div class="t-card t-who"><div><span class="muted">Name</span><b>${esc(trun.name)}</b></div><div><span class="muted">Class</span><b>${esc(trun.cls)}</b></div><div><span class="muted">Date</span><b>${new Date().toLocaleDateString('en-SG', { day: 'numeric', month: 'short', year: 'numeric' })}</b></div><div><span class="muted">Total</span><b class="t-score">${tfmt(total)} / ${10 * N}</b></div></div>
     ${qs.map(card).join('')}
     <div class="t-card t-rev"><h3>Revise next</h3>${rev.length ? `<ul>${rev.join('')}</ul>` : `<p style="margin:0">Full marks on every question. ${trun.ch === 9 ? 'Try the Hard graph questions next, such as rewriting with an identity before sketching.' : 'Try a Hard question in each tab next, especially the exam questions.'}</p>`}</div>
     <div class="t-row"><button class="btn primary" data-tagain>Try again</button><button class="btn" data-tback>Back to practice</button></div></div>`;

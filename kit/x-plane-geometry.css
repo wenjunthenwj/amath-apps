@@ -1,0 +1,6 @@
+html:root{--accent:#0B6E99;--accent-ink:#fff;--cheat:#DDF0F8;--cheat-ink:#0B6E99}
+.page{max-width:1280px;gap:16px}
+.khead .topR{display:none}
+.khead .overall{width:100%}
+#tabRowBox .modes{border-radius:12px}
+body:not(.kx) .page:has(#drillView[hidden]):has(#proofView[hidden]) #kblurb{display:none}
