@@ -9387,7 +9387,7 @@ function testActive() {
 function testHelp(kind) {
   const a = testActive(); if (!a) return;
   const b = kind === 'hint' ? a.hint : a.show; if (b) b.click();
-  setTimeout(() => { const w = $(`#testv .tq-q[data-q="${trun.i}"]`); const h = w && $('.msg.hint, .thint', w); if (h && h.offsetParent) h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 60);
+  setTimeout(() => { if (!trun) return; const w = $(`#testv .tq-q[data-q="${trun.i}"]`); const h = w && $('.msg.hint, .thint', w); if (h && h.offsetParent) h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 60);
   testBar();
 }
 function testDone(k) {
@@ -11772,6 +11772,11 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 
 
 
+
+
+
+
+
 <!-- KIT -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <style>
@@ -11898,6 +11903,8 @@ html body .btn{border-radius:10px}html body .kbtns .btn,html body .kbtns button{
 .kcard .warn{background:var(--k-sel-soft);border:1px solid var(--k-sel);border-radius:10px;padding:8px 12px;font-size:14.5px}
 .kcard svg{max-width:100%;height:auto;display:block;margin:0 auto}
 @media print{.kpno,.kprinting button{display:none!important}.kpup,.kprinting{position:static!important;display:block!important;background:#fff!important;padding:0!important;overflow:visible!important;max-height:none!important;height:auto!important;max-width:none!important}.kprinting *{max-height:none!important;overflow:visible!important}.ksheet .hd{position:static}}
+/* the calculator keeps its own dark casing */
+body .calc .chead{background:transparent!important}
 main .toolbar{display:block!important}main .toolbar .qbar{margin-top:12px!important}
 body main .tabs.ktabs{margin:0!important}
 .khead .navrow:not(:has(*)){display:none}

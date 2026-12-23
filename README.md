@@ -10,6 +10,7 @@ Interactive revision apps for Singapore O-Level Additional Mathematics (Sec 3 an
 |---|---|
 | `index.html` | The hub: topic map, progress, suggested next topic, backup/restore |
 | `progress.js` | Small tracker every app loads; saves visits, time, checks and Test yourself scores in the browser |
+| `kit/` | Shared house style, Explore, progress bar and cheat sheet code, built into every app |
 | `amath/quadratic/` | Ch 1 Quadratic Functions Lab |
 | `amath/discriminant/` | Ch 2 Discriminant Lab |
 | `amath/surds/` | Ch 3 Surds Manipulator |
@@ -30,6 +31,10 @@ Replace the app's `index.html` with the new version. Keep two things so the hub 
 
 1. `<script src="../../progress.js"></script>` right after `<head>`.
 2. In the Test yourself finish code, after the score is saved: `window.HubProgress && HubProgress.test(score, maxMarks, 'optional test name');`
+
+The part of each app between `<!-- KIT -->` and `<!-- /KIT -->` comes from `kit/`. Change `kit/house.js`, `kit/house.css`
+or the app's own `kit/x-<app>.js` and `kit/x-<app>.css`, then run `python3 kit/build.py` (or `python3 kit/build.py surds`).
+Do not edit that block by hand.
 
 ## Adding a new subject later
 

@@ -5479,6 +5479,9 @@ function buildCheat(){const F=fr,p=(a,b)=>`${a}<sup>${b}</sup>`,d=DX,ab='(ax + b
   'Using degrees in calculus. Set your calculator to radians.',
   'Substituting the instant value before differentiating in a rates question.'],true)];
  $('cheat').innerHTML=`<div class="chtop"><div><p class="eyebrow">Revision</p><h2>Cheat sheet</h2></div><div class="chacts"><button type="button" class="tyb2" onclick="KH.print(document.getElementById('cheat'))">Print</button> <button type="button" class="tyb2" id="chClose">Close</button></div></div><div class="chgrid">${C.join('')}</div>`;
+ // letters written side by side (nx, uv, ax) are variables, so set them in italics like single letters
+ $('cheat').querySelectorAll('.chf').forEach(el=>{const w=document.createTreeWalker(el,4),T=[];while(w.nextNode())T.push(w.currentNode);
+  T.forEach(n=>{const h=n.nodeValue.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/[A-Za-z]+/g,m=>m.length<3&&!/^(d.?|e|f|g|ln|or|at|so|is|of|in|to|if|by|on|a)$/.test(m)?`<i>${m}</i>`:m);if(/<i>/.test(h)&&!n.parentElement.closest('i,em')){const s=document.createElement('span');s.innerHTML=h;n.replaceWith(...s.childNodes)}})});
  $('chClose').onclick=()=>toggleCheat(false)}
 function toggleCheat(on){const c=$('cheat');on=on==null?c.hidden:on;if(on&&!c.innerHTML)buildCheat();c.hidden=!on;$('chBtn').setAttribute('aria-expanded',on);$('chBtn').textContent=on?'Hide cheat sheet':'Cheat sheet';if(on)c.scrollIntoView({block:'start',behavior:'smooth'})}
 $('chBtn').onclick=()=>toggleCheat();
@@ -5508,6 +5511,11 @@ $('go').onclick=()=>{if(cat==='free')start();else next()};
 ui();next();
 }
 </script>
+
+
+
+
+
 
 
 
@@ -5640,6 +5648,8 @@ html body .btn{border-radius:10px}html body .kbtns .btn,html body .kbtns button{
 .kcard .warn{background:var(--k-sel-soft);border:1px solid var(--k-sel);border-radius:10px;padding:8px 12px;font-size:14.5px}
 .kcard svg{max-width:100%;height:auto;display:block;margin:0 auto}
 @media print{.kpno,.kprinting button{display:none!important}.kpup,.kprinting{position:static!important;display:block!important;background:#fff!important;padding:0!important;overflow:visible!important;max-height:none!important;height:auto!important;max-width:none!important}.kprinting *{max-height:none!important;overflow:visible!important}.ksheet .hd{position:static}}
+/* the calculator keeps its own dark casing */
+body .calc .chead{background:transparent!important}
 html:root{--sel:#DDF0F8;--sel-ink:#0B6E99;--sel-line:#9CCBE0}
 #pxseg,.lvlab{display:none!important}
 #lvgrp[hidden]{display:inline-flex!important}#lvgrp{margin-right:auto}

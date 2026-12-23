@@ -3027,7 +3027,7 @@ function makeGuide(panel, calc, opts = {}) {
         if (b.dataset.ga === "restart") { calc.reset(); build(); draw(); }
         if (b.dataset.ga === "load") {
           const d = +panel.querySelector("#gdeg").value;
-          const vals = [...panel.querySelectorAll("[data-ci]")].map(i => { const n = parseExpr(i.value); return n ? evalE(n, {}) : 0; });
+          const vals = [...panel.querySelectorAll("[data-ci]")].map(i => { const n = parseExpr(i.value); const v = n ? evalE(n, {}) : 0; return Number.isFinite(v) ? v : 0; });
           let co2 = vals.slice(0, d + 1); while (co2.length < d + 1) co2.push(0);
           if (!co2[0]) co2[0] = 1;
           G.co = co2; calc.reset(); build(); draw();
@@ -3080,6 +3080,7 @@ function render() {
   $("#calcView").hidden = !isCalc;
   $("#practice").hidden = isCalc || (TEST && TEST.view !== "run");
   $("#next").hidden = isCalc;
+  $("#next").style.display = isCalc ? "none" : "";
   if (isCalc) { $("#levels").hidden = true; calcTab(); return; }
   const T = TABS[APP.tab];
   $("#levels").hidden = !T.levels.length;
@@ -3208,7 +3209,7 @@ function advance(shown) {
 }
 function pickChoice(i, b) {
   const st = curStage(), o = st.opts[i];
-  if (o.ok) { b.classList.add("ok"); setTimeout(() => advance(S.revealed === S.si), 350); }
+  if (o.ok) { b.classList.add("ok"); { const q0 = S.q, i0 = S.si; setTimeout(() => { if (S.q === q0 && S.si === i0) advance(S.revealed === S.si); }, 350); }; }
   else { b.classList.add("bad"); tMark("wrong"); fb(o.fb || "Not this one.", "bad"); }
 }
 function tryVal(i) {
@@ -3221,7 +3222,7 @@ function tryVal(i) {
       const rest = factorSeq(st.poly, { root: c, part: st.part, fname: st.fname, solve: S.q.stages.some(s => s.pill === "Solve") });
       S.q.stages.splice(S.si + 1, S.q.stages.length - S.si - 1, ...rest);
     }
-    renderStage(); setTimeout(() => advance(S.revealed === S.si), 600);
+    renderStage(); { const q0 = S.q, i0 = S.si; setTimeout(() => { if (S.q === q0 && S.si === i0) advance(S.revealed === S.si); }, 600); }
   } else renderStage();
 }
 function act(a) {
@@ -3295,8 +3296,8 @@ function openCalcModal(co) {
 
 /* ---------- events ---------- */
 $("#tabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (!b || TEST) return; APP.tab = b.dataset.tab; if (APP.tab === "calc") { render(); return; } newQuestion(); });
-$("#levels").addEventListener("click", e => { const b = e.target.closest("button[data-l]"); if (!b) return; APP.lvl[APP.tab] = b.dataset.l; newQuestion(); });
-$("#next").onclick = () => newQuestion();
+$("#levels").addEventListener("click", e => { const b = e.target.closest("button[data-l]"); if (!b || APP.tab === "calc") return; APP.lvl[APP.tab] = b.dataset.l; newQuestion(); });
+$("#next").onclick = () => { if (APP.tab !== "calc") newQuestion(); };
 $("#steps").addEventListener("click", e => { const b = e.target.closest(".srow.ok"); if (!b) return; const i = +b.dataset.view; S.view = S.view === i ? null : i; renderSteps(); renderLog(); });
 // long-division pop-up help counts in the test
 document.addEventListener("click", e => {
@@ -3581,6 +3582,11 @@ window.__poly = { S: () => S, APP, act, advance, render, newQuestion, makeQuesti
 
 
 
+
+
+
+
+
 <!-- KIT -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <style>
@@ -3707,6 +3713,8 @@ html body .btn{border-radius:10px}html body .kbtns .btn,html body .kbtns button{
 .kcard .warn{background:var(--k-sel-soft);border:1px solid var(--k-sel);border-radius:10px;padding:8px 12px;font-size:14.5px}
 .kcard svg{max-width:100%;height:auto;display:block;margin:0 auto}
 @media print{.kpno,.kprinting button{display:none!important}.kpup,.kprinting{position:static!important;display:block!important;background:#fff!important;padding:0!important;overflow:visible!important;max-height:none!important;height:auto!important;max-width:none!important}.kprinting *{max-height:none!important;overflow:visible!important}.ksheet .hd{position:static}}
+/* the calculator keeps its own dark casing */
+body .calc .chead{background:transparent!important}
 </style>
 <script>
 /* House kit shared by every A Math app: header, numbered tabs, Explore in every tab, progress bar, cheat sheet.
