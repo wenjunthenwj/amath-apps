@@ -7531,6 +7531,8 @@ function StageRunner(el, plan, opts) {
     if (s.type === 'sides') { const d = document.createElement('div'); d.className = 'wl wfig new'; d.innerHTML = figHTML(s.tri); wk.appendChild(d); }
     if (s.fig && (s.fig.kind === 'qtri' || Array.isArray(s.fig))) { const d = document.createElement('div'); d.className = 'wl wfig new'; d.innerHTML = figHTML(s.fig); wk.appendChild(d); } addWork(workOf(s)); if (SC && s.reason) { const d = document.createElement('div'); d.className = 'wl why new'; d.innerHTML = '<b>Why:</b> ' + mathHTML(s.reason); wk.appendChild(d); } };
   const hintHTML = s => SC && s.reason && !TP ? `<details class="why-hint"><summary>Why this step?</summary><div>${mathHTML(s.reason)}</div></details>` : '';
+  // the finished step's question, options and picture stay in the working, one tap away
+  const keepStep = () => { const h = window.HubLookBack ? HubLookBack.save(card) : ''; if (h) wk.insertAdjacentHTML('beforeend', h); };
   function next() {
     const s = plan.stages[i];
     if (!s) return finish();
@@ -7539,7 +7541,7 @@ function StageRunner(el, plan, opts) {
   }
   function good(s) {
     decisions++; if (!wrong) first++;
-    addStep(s); i++;
+    addStep(s); keepStep(); i++;
     card.classList.add('advancing');
     setTimeout(() => { card.classList.remove('advancing'); next(); }, 420);
   }
@@ -7578,7 +7580,7 @@ function StageRunner(el, plan, opts) {
     if (s.type === 'sides') return mathHTML(['opp', 'adj', 'hyp'].filter(k => s.correct[k] != null).map(k => `${TNAME_[k]} $= ${s.correct[k]}$`).join(', ')) + figHTML(s.tri);
     return '';
   }
-  function startSolve() { if (solving) return; solving = true; if (TP) { TP.shown = true; TEST.ping(); } showStep(); }
+  function startSolve() { if (solving) return; solving = true; const qh = window.HubLookBack ? HubLookBack.save(card) : ''; if (TP) { TP.shown = true; TEST.ping(); } showStep(); if (qh) wk.insertAdjacentHTML('beforeend', qh); }
   function showStep() {
     while (plan.stages[i] && plan.stages[i].type === 'note') { addWork(plan.stages[i].work); i++; }
     const s = plan.stages[i]; if (!s) return finish();

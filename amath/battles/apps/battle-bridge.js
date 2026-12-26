@@ -238,3 +238,10 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
+
+/* Look back: a finished step keeps its question, options and pictures (same lookback.js as the main apps). */
+(function () {
+  var me = document.currentScript, lb = document.createElement('script');
+  lb.src = me && me.src ? new URL('lookback.js', me.src).href : 'lookback.js'; lb.defer = true;
+  (document.head || document.documentElement).appendChild(lb);
+})();

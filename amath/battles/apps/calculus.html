@@ -1640,15 +1640,16 @@ function render(fk){let h='';
   if(x.lock!=null&&T[x.lock].i<T[x.lock].b.steps.length){h+='<div class="note lockn">Finish part (a) first. You will use its answer here.</div></div>';return}
   if(b.msg){h+=`<div class="ln">${b.start}</div><div class="msg">${b.msg}</div></div>`;return}
   h+=`<div class="rule">${b.rule}</div>`;
-  x.lines.forEach((l,j)=>{if(l.tip)h+=`<div class="how"><b>Step:</b> ${l.tip}</div>`;h+=`<div class="ln${done&&j===x.lines.length-1?' fin':''}">${l.lab}${l.h}</div>`});
+  x.lines.forEach((l,j)=>{if(l.tip)h+=`<div class="how"><b>Step:</b> ${l.tip}</div>`;h+=`<div class="ln${done&&j===x.lines.length-1?' fin':''}">${l.lab}${l.h}</div>${l.keep||''}`});
   if(!done){const st=b.steps[x.i];
    if(!st.pick&&!st.choice)h+=`<div class="ln act">${st.lab}${st.tpl(st.kinds.map((kd,i)=>boxH(i,kd)),false)}</div>`;
    if(st.hint&&st.hint!==b.rule)h+=`<div class="rule">${st.hint}</div>`;
+   if(st.choice)h+='<div class="stq">';
    h+=`<div class="pr">${st.p}</div>`;
    if(st.tiles.length)h+=`<div class="tray">${st.tiles.map(t=>`<span class="tile" data-v="${escA(t.v)}"${t.sep?' data-sep="1"':''}>${t.h}</span>`).join('')}</div>`;
    if(st.pick){h+=`<div class="idsheet">${IDS.map(([g,l])=>`<div class="idg"><h4>${g}</h4><div class="idrow">${l.map(([id,lb])=>`<button type="button" class="idpick${x.pickBad===id?' bad':''}${x.pickShow&&id===st.pick.ok?' good':''}" data-id="${id}">${lb}</button>`).join('')}</div></div>`).join('')}</div>`;
     h+=`<div class="btns">${!x.pickShow?'<button type="button" class="rev">Show me how</button>':''}</div>`;if(x.msgT)h+=`<div class="msg${x.ok?' okm':''}">${x.msgT}</div>`;h+='</div>';return}
-   if(st.choice){h+=`<div class="idrow ch">${st.choice.opts.map(([id,lb])=>`<button type="button" class="idpick${x.pickBad===id?' bad':''}${x.pickShow&&id===st.choice.ok?' good':''}" data-id="${id}">${lb}</button>`).join('')}</div>`;
+   if(st.choice){h+=`<div class="idrow ch">${st.choice.opts.map(([id,lb])=>`<button type="button" class="idpick${x.pickBad===id?' bad':''}${x.pickShow&&id===st.choice.ok?' good':''}" data-id="${id}">${lb}</button>`).join('')}</div></div>`;
     h+=`<div class="btns">${!x.pickShow?'<button type="button" class="rev">Show me how</button>':''}</div>`;if(x.msgT)h+=`<div class="msg${x.ok?' okm':''}">${x.msgT}</div>`;h+='</div>';return}
    const KS=st.kinds.every(k=>k==='exp')?EKEYS:KEYS;h+=KS.map(row=>`<div class="keys">${row.map(([l,v])=>`<button type="button" class="key" data-v="${escA(v)}">${VAR==='x'?l:l.replace(/\bx(?=<)|^x$/,VAR)}</button>`).join('')}</div>`).join('');
    h+=`<div class="btns"><button type="button" class="chk">Check</button>${x.ok?'':'<button type="button" class="rev">Show me how</button>'}</div>`;
@@ -1690,7 +1691,8 @@ function insert(el,text,sep){const ed=EDS.get(el);if(!ed)return;lastBox=el;if(te
 function targetBox(k){const c=W.querySelector(`.card[data-k="${k}"]`);if(!c)return null;if(lastBox&&c.contains(lastBox))return lastBox;const bx=[...c.querySelectorAll('.box')];return bx.find(b=>!EDS.get(b).text())||bx[0]}
 function pickId(k,id){const x=T[k],st=x.b.steps[x.i];if(!st||!(st.pick||st.choice))return;x.ok=0;const P=st.pick||st.choice;
  if(id!==P.ok){x.err++;x.pickBad=id;x.msgT='Not quite. '+(P.why[id]||P.why._||'');return render(k)}
- ST.steps++;if(!x.err&&!x.pickShow)ST.first++;x.lines.push({lab:'',h:st.pick?`<span class="idused">Using ${IDL[id]}</span>`:st.choice.line(id),tip:x.pickShow?x.tip:''});x.tip='';x.i++;x.err=0;x.msgT='';x.pickBad=null;x.pickShow=false;adv(x);saveST();render(k)}
+ const kc=st.choice&&document.querySelector(`.card[data-k="${k}"] .stq`),keep=kc&&window.HubLookBack?HubLookBack.save(kc):'';/* the options stay one tap away */
+ ST.steps++;if(!x.err&&!x.pickShow)ST.first++;x.lines.push({keep,lab:'',h:st.pick?`<span class="idused">Using ${IDL[id]}</span>`:st.choice.line(id),tip:x.pickShow?x.tip:''});x.tip='';x.i++;x.err=0;x.msgT='';x.pickBad=null;x.pickShow=false;adv(x);saveST();render(k)}
 W.addEventListener('click',e=>{if(e.target.closest('.sol')){solveAll();return}const ip=e.target.closest('.idpick');if(ip){pickId(cardOf(ip),ip.dataset.id);return}
  const rv=e.target.closest('.rev');if(rv){const k=cardOf(rv),st=T[k].b.steps[T[k].i];if(st&&(st.pick||st.choice)){T[k].pickShow=true;{const h=howOf(st);T[k].tip=stepTip(st);T[k].msgT=(h?`<b>How:</b> ${h}<br>`:'')+(st.pick?'The highlighted identity is the one to use. Click it to continue.':'The highlighted answer is the right one. Click it to continue.')}T[k].ok=1;render(k);return}}
  const t=e.target.closest('.chk,.rev,.key');if(!t)return;const k=cardOf(t);

@@ -10,6 +10,7 @@ Interactive revision apps for Singapore O-Level Additional Mathematics (Sec 3 an
 |---|---|
 | `index.html` | The hub: topic map, progress, suggested next topic, backup/restore |
 | `progress.js` | Small tracker every app loads; saves visits, time, checks and Test yourself scores in the browser |
+| `lookback.js` | Loaded by `progress.js`: a finished step keeps its question, options and pictures one click away. Same file in `amath/battles/apps/` and in emath-apps; change one, copy it to the others |
 | `kit/` | Shared house style, Explore, progress bar and cheat sheet code, built into every app |
 | `amath/quadratic/` | Ch 1 Quadratic Functions Lab |
 | `amath/discriminant/` | Ch 2 Discriminant Lab |
