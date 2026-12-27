@@ -976,13 +976,21 @@ const S = { uid: null, code: null, role: null, name: "", avatar: "0000", meta: n
 const $ = id => document.getElementById(id);
 const show = (id, on = true) => $(id).classList.toggle("hidden", !on);
 const serverNow = () => Date.now() + S.offset;
-const R_ = p => ref(db, `rooms/${S.code}/${p}`);
+const R_ = p => ref(db, `amrooms/${S.code}/${p}`);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let toastT = 0;
 function toast(msg, ms = 2600) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), ms); }
 const CODE_CH = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const newCode = () => Array.from({ length: 6 }, () => CODE_CH[Math.floor(Math.random() * CODE_CH.length)]).join("");
 const store = { get(k, d) { try { const v = localStorage.getItem("amb-" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("amb-" + k, JSON.stringify(v)); } catch (e) {} } };
+/* Turn a Firebase error into something a teacher or student can act on */
+function friendly(e) {
+  const c = String((e && (e.code || e.message)) || e);
+  if (/operation-not-allowed|admin-restricted/.test(c)) return "Anonymous sign-in is switched off. Turn it on in Firebase → Authentication → Sign-in method.";
+  if (/permission[_-]denied/i.test(c)) return "Firebase said no. Check that the newest security rules were pasted in and published.";
+  if (/network/i.test(c)) return "Can't reach the internet. Check the Wi-Fi and try again.";
+  return c;
+}
 let authReady = null;
 function signIn() {
   if (!authReady) authReady = new Promise((res, rej) => {
@@ -1019,8 +1027,8 @@ function landingBg() {
 }
 $("inCode").value = store.get("code", ""); $("inName").value = store.get("name", "");
 $("inCode").addEventListener("input", e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); });
-$("bJoin").onclick = () => joinGame().catch(e => { console.error(e); $("joinErr").textContent = "Could not join: " + (e.code || e.message); $("bJoin").disabled = false; });
-$("bHost").onclick = () => hostGame().catch(e => { console.error(e); $("hostErr").textContent = "Could not create a game: " + (e.code || e.message); $("bHost").disabled = false; });
+$("bJoin").onclick = () => joinGame().catch(e => { console.error(e); $("joinErr").textContent = "Could not join: " + friendly(e); $("bJoin").disabled = false; });
+$("bHost").onclick = () => hostGame().catch(e => { console.error(e); $("hostErr").textContent = "Could not create a game: " + friendly(e); $("bHost").disabled = false; });
 $("inName").addEventListener("keydown", e => { if (e.key === "Enter") $("bJoin").click(); });
 
 async function hostGame() {
@@ -1029,7 +1037,7 @@ async function hostGame() {
   let code = null;
   for (let k = 0; k < 6 && !code; k++) {
     const c = newCode();
-    const r = await runTransaction(ref(db, `rooms/${c}/meta`), cur => cur ? undefined : { hostUid: S.uid, createdAt: Date.now(), status: "lobby", locked: false });
+    const r = await runTransaction(ref(db, `amrooms/${c}/meta`), cur => cur ? undefined : { hostUid: S.uid, createdAt: Date.now(), status: "lobby", locked: false });
     if (r.committed) code = c;
   }
   if (!code) throw new Error("no free code");
@@ -1043,20 +1051,20 @@ async function joinGame() {
   if (!name) { $("joinErr").textContent = "Type your name."; return; }
   $("bJoin").disabled = true;
   await signIn();
-  const meta = (await get(ref(db, `rooms/${code}/meta`))).val();
+  const meta = (await get(ref(db, `amrooms/${code}/meta`))).val();
   if (!meta) { $("joinErr").textContent = "No game with that code. Check the screen."; $("bJoin").disabled = false; return; }
   if (meta.status === "ended") { $("joinErr").textContent = "That game has ended."; $("bJoin").disabled = false; return; }
-  const players = (await get(ref(db, `rooms/${code}/players`))).val() || {};
+  const players = (await get(ref(db, `amrooms/${code}/players`))).val() || {};
   const mine = players[S.uid];
   if (!mine && meta.locked) { $("joinErr").textContent = "Joining is locked. Ask your teacher."; $("bJoin").disabled = false; return; }
   if (!mine && Object.keys(players).length >= MAX_PLAYERS) { $("joinErr").textContent = "This game is full."; $("bJoin").disabled = false; return; }
   S.code = code; S.role = "player"; S.name = name; S.avatar = av;
   store.set("code", code); store.set("name", name);
-  const pr = ref(db, `rooms/${code}/players/${S.uid}`);
+  const pr = ref(db, `amrooms/${code}/players/${S.uid}`);
   if (mine) await update(pr, { name, avatar: av, online: true });
   else await set(pr, { name, avatar: av, joinedAt: Date.now(), online: true, score: 0 });
-  onDisconnect(ref(db, `rooms/${code}/players/${S.uid}/online`)).set(false);
-  onDisconnect(ref(db, `rooms/${code}/pos/${S.uid}`)).remove();
+  onDisconnect(ref(db, `amrooms/${code}/players/${S.uid}/online`)).set(false);
+  onDisconnect(ref(db, `amrooms/${code}/pos/${S.uid}`)).remove();
   const ang = Math.random() * Math.PI * 2, rr = 20 + Math.random() * 40;
   S.me.x = SPAWN.x + Math.cos(ang) * rr; S.me.y = SPAWN.y + 40 + Math.sin(ang) * 24;
   if (isSolidPx(S.me.x, S.me.y)) { S.me.x = SPAWN.x; S.me.y = SPAWN.y + 40; }
