@@ -22,8 +22,8 @@ One rules file covers both games: E Math rooms are stored under `rooms`, A Math 
 The game is served by GitHub Pages from the default branch, like the other apps. Merging a change puts it online after a minute or two. Netlify is no longer used.
 
 ## Running a lesson
-1. On the projector open https://wenjunthenwj.github.io/amath-apps/amath/battles/ and click **Host a new game**. A 6-character code appears.
-2. Students open the same site on their Chromebooks, type the code and their name, make a character and click **Join**. Up to 40 students.
+1. On the projector open https://wenjunthenwj.github.io/amath-apps/amath/battles/ and click **Create a room**. A 6-character code appears.
+2. Students open the same site on their Chromebooks, type the code and their name and click **Join**. They are in the room straight away and design their character afterwards (**👕 My character** opens it again). The designer closes when you start the game. Up to 40 students.
 3. Students can explore straight away. Click **Start game** to switch battles on (it works with 1 student or more).
 4. **Lock joining** stops late or unknown joins (anyone already in can rejoin). **End game** (click twice) shows everyone the final leaderboard.
 5. The projector shows the live map (students drawn large), the leaderboard and every live battle.
@@ -32,7 +32,7 @@ If the host tab is closed, the game keeps running. Use the same browser to come 
 
 ## How students play
 - **Walk:** arrow keys or WASD. Touch screens get an on-screen pad.
-- **Challenge:** walk up to a classmate and press **E** (or click them). Pick a mixed battle (**All Sec 3**, **All Sec 4** or **All A Math**) and a level, or a topic → a section (or ⚡ Quick-fire) → a level, then **Send**. In a mixed battle every question comes from a different topic, picked at random, the same for everyone. They have 20 seconds to Accept or Decline. Players already battling show "⚔️ In a battle".
+- **Challenge:** walk up to a classmate and press **E** (or click them). Pick a mixed battle (**All Sec 3**, **All Sec 4** or **All A Math**) and a level, or a topic → **🎲 Mixed: all sections** or one section (or ⚡ Quick-fire) → a level, then **Send**. In a mixed battle every question comes from a different topic, picked at random, the same for everyone. They have 20 seconds to Accept or Decline. Players already battling show "⚔️ In a battle".
 - **Battle:** both players see the identical question in the real app (same numbers, same steps). The progress bars show how many steps each player has done. The first to finish every step wins that question and gets **1 point**. If time runs out, nobody scores. Hints still work. "Show me / Show answer / Solve / New question / Test yourself" are switched off during battles.
 - **Out of tries:** some apps (Circle Theorems) lock a question after too many wrong tries. That player is out for that question only.
 - **Battle Arena (south-west):** 2–4 players stand in the same ring and one presses **E** to start a group battle.
@@ -54,11 +54,11 @@ Change these in `index.html` under **GAME SETTINGS** (`APP_LEVELS`, `MIX_LEVELS`
 
 ## Anti-spam cooldown
 
-Guessing is slowed down so random tapping does not pay off. After a wrong answer, the question locks for **4 s**, with a "Not quite. Read the feedback" banner and a countdown. Each further wrong answer in the same battle adds **2 s** (4, 6, 8 …), up to **15 s**. While locked, every tap, click and key press in the app is ignored. The question timer keeps running, so spamming wastes the student's own time.
+Guessing is slowed down so random tapping does not pay off. After a wrong answer, multiple choice included, the whole question locks for **5 seconds** with a countdown, then 10, 15 and 20 seconds for further wrong answers on the same question.
 
-- It only fires on a real wrong answer. Pressing Check with an empty box, or typing something the app can't read, shows the usual hint with no lock.
+- It only fires on a real wrong answer. Pressing Check with an empty box, or typing something the app can't read, shows the usual message with no lock.
 - Quick-fire does the same: the answer box and Submit are disabled for the cooldown, on top of the 3-tries limit.
-- Change it in `index.html` under **GAME SETTINGS**: `const COOLDOWN = { first: 4, add: 2, max: 15 };`. Set `first: 0` to turn it off.
+- Change it in `index.html` under **GAME SETTINGS**: `const COOLDOWN = { first: 5, add: 5, max: 20 };`. Set `first: 0` to turn it off.
 
 ## Topics
 Every A Math topic on the hub is in `topics.js`, by Sec level and chapter, with the sections of its app. Battles open the **real apps** (`../<app>/`). There are no battle copies, so when an app is updated the game has the update too.
@@ -67,7 +67,7 @@ Every A Math topic on the hub is in `topics.js`, by Sec level and chapter, with 
 
 ## Adding a new topic
 1. In `topics.js`, copy a line and change it. The topic then joins the picker and the mixed battles by itself.
-2. Open `<app>/?mb=1&seed=5&tab=<words on the tab>&mode=easy` for each section. The right question should open with no menus and no "New question" or "Show solution" buttons, and the browser console should show no "Math Battles" error.
+2. Open `<app>/?mb=1&seed=5&tab=<words on the tab>&mode=easy` for each section. The right question should open with no menus and no "New question", "Hint" or "Show solution" buttons, and the browser console should show no "Math Battles" error.
 3. Play one question to the end in a real battle and check that it scores. If the game never hears that the question is finished, the app needs an entry in `CFG` in `battle-bridge.js` that says how to read its progress. Copy a similar app's entry.
 
 ## Data layout (Realtime Database)
