@@ -5490,6 +5490,8 @@ $('chBtn').onclick=()=>toggleCheat();
 
 // ================= VIEW: practice, explore, and the rates of change tab =================
 const isRC=()=>mode==='e'&&cat==='rate';
+// Math Battles (?mb=1): battle-bridge.js opens a section and reads the progress through this
+if(window.__mbBridge)window.CalcBattle={open(m,c,l){mode=m;cat=c;lvl=l;ui();next()},isRC,cards:()=>T,over:()=>qDone};
 function applyView(){const rc=isRC()&&!TEST,ex=EXPL&&!TEST;
  $('qrow').hidden=rc||ex;$('work').hidden=rc||ex;$('err').hidden=rc||ex;
  if(ex){$('fxk').hidden=true;$('fxp').hidden=true;$('hint').hidden=true;$('exs').hidden=true}else{$('fxp').hidden=false;const f=cat==='free'&&!TEST;$('fxk').hidden=!f;$('hint').hidden=!f;$('exs').hidden=!f}
