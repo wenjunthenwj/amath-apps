@@ -2657,8 +2657,8 @@ function planBasic(sp, opt) {
       wr.push([S.b === 0.5 ? `Divide each value by 2` : `Multiply each value by ${S.b}`, `u = ${S.b === 0.5 ? v + '/2' : S.b + v}, so to get ${v} you do the opposite.`]);
       wr.push([`Nothing: these are already the values of ${v}`, `These are values of u = ${u}, not ${v}.`]);
     } else {
-      steps.push(`${S.c > 0 ? 'Subtract' : 'Add'} $${cTxt}$ to each value`);
-      wr.push([`${S.c > 0 ? 'Add' : 'Subtract'} $${cTxt}$ to each value`, `To undo ${S.c > 0 ? '+' : '−'}, you ${S.c > 0 ? 'subtract' : 'add'}.`]);
+      steps.push(`${S.c > 0 ? 'Subtract' : 'Add'} $${cTxt}$ ${S.c > 0 ? 'from' : 'to'} each value`);
+      wr.push([`${S.c > 0 ? 'Add' : 'Subtract'} $${cTxt}$ ${S.c > 0 ? 'to' : 'from'} each value`, `To undo ${S.c > 0 ? '+' : '−'}, you ${S.c > 0 ? 'subtract' : 'add'}.`]);
       wr.push([`Nothing: these are already the values of ${v}`, `These are values of u = ${u}, not ${v}.`]);
     }
     const full = S.all.length <= 6 ? S.all.map((uu, k) => {
@@ -10500,7 +10500,7 @@ function newQuestion() {
   const useGiven = S.fam === 'sc' && S.part === 'B' && Math.random() < 0.4;
   const bank = BANK[S.part][S.level].filter(x => (x.fn === 'tan') === (S.fam === 'tan') && !!x.given === useGiven);
   for (let t = 0; t < 30; t++) {
-    const seed = (Date.now() ^ Math.floor(Math.random() * 4294967295)) >>> 0;
+    const seed = Math.floor(Math.random() * 4294967295) >>> 0;
     sp = bank.length && Math.random() < 0.35 ? bank[Math.floor(Math.random() * bank.length)] : useGiven ? genGiven(S.level, seed) : genSpec(S.part, S.level, seed, S.fam);
     key = JSON.stringify(sp);
     if (!S.last.includes(key)) break;

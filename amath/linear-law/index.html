@@ -4310,6 +4310,9 @@ function estimatePart(host, kind, given, guess, intro, line, onDone) {
   const giveH = kind === 'y' ? `${x} = ${trimNum(given)}` : `${y} = ${trimNum(given)}`;
   // can the given value be turned straight into X (or Y) without knowing the other variable?
   const direct = kind === 'y' ? !dependsOn(Xo, Q.xs, Q.ys, 'y') : !dependsOn(Yo, Q.xs, Q.ys, 'x');
+  // a negative value can fit the equation too (e.g. 5.3 = 2x − 6/x): then say which one is wanted
+  const other = kind === 'x' && best > 0 ? rootNear(R(line.m, line.c), -best, -6 * hi, -1e-3) : null;
+  if (other !== null) intro = intro.replace('the value of', 'the positive value of');
   host.innerHTML = `<p>${intro}</p>
     <div class="fields"><label><span class="math">${ask}</span><input id="estv" inputmode="decimal" autocomplete="off"></label></div>
     <div class="row"><button class="btn" id="chkE">Check</button><button class="btn ghost" id="hintE">Hint</button><button class="btn ghost" id="ansE">Show working</button></div>
