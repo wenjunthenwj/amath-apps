@@ -1,28 +1,28 @@
 # A Math Battles · Slatebrook City
 
-A classroom game. Students walk around a pixel-art stone town, challenge each other, and race through the **same A Math question inside your own apps**. Whoever finishes every step first wins 1 point. You host on the projector. It is a plain website (Netlify) plus a free Firebase database. There is no server code.
+A classroom game. Students walk around a pixel-art stone town, challenge each other, and race through the **same A Math question inside your own apps**. Whoever finishes every step first wins 1 point. You host on the projector. It is a plain website (GitHub Pages) plus a free Firebase database. There is no server code.
 
-## One-time setup (about 15 minutes)
+## Firebase: switch it on (once)
+Both games (E Math and A Math) share one free Firebase project, `math-battles-50a05`. Its settings are already inside both `index.html` files.
 
-### 1. Make a Firebase project
-1. Go to https://console.firebase.google.com and click **Add project**. Call it something like `amath-battles`. You can turn Analytics off.
-2. **Build → Authentication → Get started → Sign-in method → Anonymous → Enable → Save.** (Students never make accounts.)
-3. **Build → Realtime Database → Create database.** Pick the Singapore region (asia-southeast1) and **Start in locked mode**.
-4. Open the **Rules** tab. Delete everything, paste the whole of `database.rules.json`, and click **Publish**.
-   *Paste the rules again every time this file changes.*
-5. **Project settings (gear) → General → Your apps → Web (</>)**. Register an app (no hosting needed). Copy the `firebaseConfig` block.
-6. Open `index.html` in a text editor. Near the top find `const firebaseConfig = {...}` and replace it with yours. Make sure it includes the `databaseURL` line (copy it from the Realtime Database page if it is missing). Save.
+1. Open https://console.firebase.google.com/project/math-battles-50a05/authentication/providers and make sure **Anonymous** says *Enabled*. (Students never make accounts.)
+2. Open the rules file on GitHub, https://github.com/wenjunthenwj/emath-apps/blob/main/battles/database.rules.json, and click the **Copy raw file** button.
+3. Open https://console.firebase.google.com/project/math-battles-50a05/database/math-battles-50a05-default-rtdb/rules, delete everything, paste, and click **Publish**.
 
-### 2. Put it online with Netlify
-1. Go to https://app.netlify.com → **Add new site → Deploy manually**.
-2. Drag the **whole folder** (`index.html`, `database.rules.json`, `SETUP.md` and the **`apps/` folder**) onto the page. Without `apps/` the battles cannot open your apps.
-3. **Site configuration → Change site name** → e.g. `amath-battles` (gives `amath-battles.netlify.app`).
-4. Back in Firebase: **Authentication → Settings → Authorised domains → Add domain** → `amath-battles.netlify.app`.
+One rules file covers both games: E Math rooms are stored under `rooms`, A Math rooms under `amrooms`. A Firebase database holds only one set of rules, so always paste this combined file. The copies in `emath-apps/battles/` and `amath-apps/amath/battles/` are identical: change one, copy it to the other, then publish it again.
 
-To update later, drag the folder onto **Deploys** again.
+### Starting again with a new Firebase project
+1. https://console.firebase.google.com → **Create a project** (Analytics can be off).
+2. **Authentication → Get started → Sign-in method → Anonymous → Enable → Save.**
+3. **Databases & Storage → Realtime Database → Create database**, Singapore (`asia-southeast1`), **locked mode**. Then paste the rules as above.
+4. **Project settings (gear) → General → Your apps → Web (`</>`)**. Register an app without hosting and copy the `firebaseConfig` block, including `databaseURL`.
+5. Replace `const firebaseConfig = {...}` in the `index.html` of **both** games.
+
+## Putting changes online
+The game is served by GitHub Pages from the default branch, like the other apps. Merging a change puts it online after a minute or two. Netlify is no longer used.
 
 ## Running a lesson
-1. On the projector open the site and click **Host a new game**. A 6-character code appears.
+1. On the projector open https://wenjunthenwj.github.io/amath-apps/amath/battles/ and click **Host a new game**. A 6-character code appears.
 2. Students open the same site on their Chromebooks, type the code and their name, make a character and click **Join**. Up to 40 students.
 3. Students can explore straight away. Click **Start game** to switch battles on (it works with 1 student or more).
 4. **Lock joining** stops late or unknown joins (anyone already in can rejoin). **End game** (click twice) shows everyone the final leaderboard.
@@ -67,7 +67,7 @@ The `apps/` folder holds **battle copies** of your apps. Your original apps are 
 Calculus has one extra line near the end that lets the bridge read its progress. Circle Theorems has one extra word (`revealed`) in its existing test hook.
 The bridge does nothing when an app is opened normally. In a battle (`?mb=1`) it seeds the random numbers so both players get the same question, keeps students' saved progress untouched (it uses a temporary in-memory store), hides the app's menus and answer-revealing buttons, opens the chosen section and level, and reports step progress to the game.
 
-**If you update an app:** copy the new file into `apps/` (same file name), add the line above again, and redeploy. For Calculus and Circle Theorems, also re-add the small extra bits (ask Claude to redo the battle copies).
+**If you update an app:** copy the new file into `apps/` (same file name), add the line above again, and merge it. For Calculus and Circle Theorems, also re-add the small extra bits (ask Claude to redo the battle copies).
 
 ## Adding a new topic
 1. Copy the app into `apps/` and add the bridge line.
@@ -76,7 +76,7 @@ The bridge does nothing when an app is opened normally. In a battle (`?mb=1`) it
 
 ## Data layout (Realtime Database)
 ```
-rooms/<CODE>/
+amrooms/<CODE>/
   meta      hostUid, createdAt, status (lobby | playing | ended), locked
   players/<uid>   name, avatar, joinedAt, online, score, battle
   pos/<uid>       x, y, d, m          (kept separate so walking is cheap)
@@ -93,7 +93,7 @@ rooms/<CODE>/
 - Students cannot write someone else's progress, answer or score, or walk outside the map.
 
 ## Free plan usage
-The free Spark plan gives 1 GB stored and 10 GB downloaded per month, with 100 simultaneous connections. A 40-student lesson uses roughly **0.5–1 GB per hour** of download. Delete old rooms now and then (Realtime Database → Data → `rooms` → delete) to keep storage small.
+The free Spark plan gives 1 GB stored and 10 GB downloaded per month, with 100 simultaneous connections. A 40-student lesson uses roughly **0.5–1 GB per hour** of download. Delete old rooms now and then (Realtime Database → Data → `rooms` and `amrooms` → delete) to keep storage small.
 
 ## Tested
 Tested before delivery with the Firebase emulator and 3–4 simulated students: joining, starting, challenge → accept, identical questions in both players' apps, live step progress, first-to-finish scoring, the next question, results and leaderboards, quick-fire, decline, give up, a 3-player ring battle, lock and end. Cheating attempts (editing someone else's score, overwriting a winner, writing another player's progress, ending the game as a student, walking off the map) were all rejected by the rules. Every app × section × level was checked to give the same question for the same seed. The finishing of steps was simulated, not played by hand, so please try one real battle on two Chromebooks before the first lesson.
