@@ -2052,7 +2052,7 @@ function logistic() {
       ...lnSolveStages({ expH: `<i>e</i><sup>${MINUS}${r}<i>t</i></sup>`, iso: eVal, isoTxt: `${nTxt(inner)}/${S0 - 1}`, powH: `${MINUS}${r}<i>t</i>`, ans: t, ansLabel: '<i>t</i> ≈', base: 'e', isoAsk: 'Subtract 1, then divide.' }),
       fields('Whole days', `${M('<i>N</i>')} passes ${target} during day ${Math.ceil(t)}.`, [F('days =', 'num', String(Math.ceil(t)))], { log: `lessons suspended after ${Math.ceil(t)} days`, hint: 'Round up.' }),
     ]),
-  ], { endFig: () => endPic(() => HubPic.graph({ x: [-t * .05, t * 1.9], y: [-S0 * .06, S0 * 1.12], xl: 't', yl: 'N', curves: [{ f: x => x < 0 ? NaN : S0 / (1 + (S0 - 1) * Math.exp(-r * x)), label: M('<i>N</i>'), color: 'blue' }], lines: [{ y: target, color: 'orange' }], pts: [{ x: t, y: target, label: `t ≈ ${sf(t)}`, color: 'red' }], title: 'See it on the graph', note: `The number infected passes ${target} at ${M(`<i>t</i> ≈ ${sf(t)}`)}. The curve then levels off near ${S0}, the whole school.`, aria: 'Growth curve that levels off' })) });
+  ], { endFig: () => endPic(() => HubPic.graph({ x: [-t * .05, t * 1.9], y: [-S0 * .06, S0 * 1.12], xl: 't', yl: 'N', curves: [{ f: x => x < 0 ? NaN : S0 / (1 + (S0 - 1) * Math.exp(-r * x)), label: 'number infected, ' + M('<i>N</i>'), color: 'blue' }], lines: [{ y: target, color: 'orange' }], pts: [{ x: t, y: target, label: `t ≈ ${sf(t)}`, color: 'red' }], title: 'See it on the graph', note: `The number infected passes ${target} at ${M(`<i>t</i> ≈ ${sf(t)}`)}. The curve then levels off near ${S0}, the whole school.`, aria: 'Growth curve that levels off' })) });
 }
 function genWord(level) {
   const pp = ppMaybe('word', level); if (pp) return pp;

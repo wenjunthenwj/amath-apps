@@ -2393,6 +2393,7 @@ const PAST = {
       q.stages = [abcStage(A, B, C, { kv }), discStage(A, B, C, { kv }), cs, condStage('eq', 'lt', 'has no real roots'), ...sol.stages];
       setParts(q, [[0, 1], [2], range(3, q.stages.length)]);
       q.final = `${M(`${DISC} = 4${V('k')}${SUP2} ${MINUS} 8${V('k')} ${MINUS} 12 = 4(${V('k')} ${MINUS} 1)${SUP2} ${MINUS} 16`)}, so ${M('<i>a</i> = 1, <i>b</i> = 16')}; no real roots when ${M(setH(sol.set, kv, sol.nums))}`;
+      q.pic = () => kPic(A, B, C, kv, sol.set);
       return q; } },
   ],
   line: [

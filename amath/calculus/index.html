@@ -2002,9 +2002,10 @@ function kinPic(an){const f=fnOf(an.v),T=an.T,N=600,V=[];for(let i=1;i<=N;i++)V.
  const g=t=>{const v=f(Math.max(t,1e-9));return isFinite(v)?v:NaN};if(Math.abs(g(0))<1e-6*m)z.push(0);
  for(let i=0;i<N;i++){let a=T*i/N,b=T*(i+1)/N,p=g(a),q=g(b);if(i&&Math.abs(p)<1e-9*m){z.push(a);continue}if(Math.abs(q)<1e-9*m||p*q>=0||Math.abs(p)<1e-9*m)continue;for(let k=0;k<50;k++){const c=(a+b)/2;if(g(c)*p>0)a=c;else b=c}z.push((a+b)/2)}
  const cut=[0,...z.filter(t=>t>1e-6&&t<T-1e-6),T],sh=[],sg=new Set();for(let i=1;i<cut.length;i++){const v=g((cut[i-1]+cut[i])/2);sg.add(v>0);sh.push({f:g,a:cut[i-1],b:cut[i],color:v>0?'green':'orange'})}
- const lo=Math.min(0,...V),hi=Math.max(0,...V),d=(hi-lo)||1,inner=z.filter(t=>t>1e-6);
+ const lo=Math.min(0,...V),hi=Math.max(0,...V),d=(hi-lo)||1,inner=z.filter(t=>t>1e-6),
+  tSay=t=>{if(Math.abs(t*100-Math.round(t*100))<1e-4)return`t = ${HubPic.num(t,2)}`;for(const d of [1,2,3,4,6]){const n=t*d/Math.PI;if(/sin|cos|tan/.test(TX(an.v))&&Math.abs(n-Math.round(n))<1e-5){const p=(Math.round(n)===1?'':Math.round(n))+'π';return`t = ${d===1?p:fr(p,d)}`}}return`t ≈ ${(+t.toPrecision(3)).toFixed(Math.max(0,2-Math.floor(Math.log10(t))))}`};
  return HubPic.graph({x:[-T*.05,T*1.04],y:[lo-d*.14,hi+d*.14],h:300,curves:[{f:g,a:0,b:T,label:`v = ${an.vh||H(an.v)}`,color:'blue'}],shade:sh,pts:z.map(t=>({x:t,y:0,color:'red',label:`"at rest"`})),xl:'t',yl:'v',title:'See it on the velocity–time graph',
-  note:(sg.has(true)&&sg.has(false)?`Green: v > 0, so the particle moves in the positive direction. Orange: v &lt; 0, so it moves back the other way. `:`The graph never crosses the t-axis, so the particle never turns back. `)+(inner.length?`It is at rest where v = 0: ${inner.map(t=>`t ${Math.abs(t*100-Math.round(t*100))<1e-4?'=':'≈'} ${HubPic.num(t,2)}`).join(', ')}. `:'')+`The gradient of the graph is the acceleration, and each shaded area is a distance.`,aria:'Velocity-time graph'})}
+  note:(sg.has(true)&&sg.has(false)?`Green: v > 0, so the particle moves in the positive direction. Orange: v &lt; 0, so it moves back the other way. `:`The graph never crosses the t-axis, so the particle never turns back. `)+(inner.length?`It is at rest where v = 0: ${inner.map(tSay).join(', ')}. `:'')+`The gradient of the graph is the acceleration, and each shaded area is a distance.${an.more||''}`,aria:'Velocity-time graph'})}
 
 // ================= KINEMATICS ANIMATION =================
 let KIN=null;
@@ -2777,7 +2778,7 @@ function npSJ10(){VAR='t';const v=Add([Mul([N(Q(3,10)),npE(2)]),N(-4)]),vh='0.3e
    exprStep({p:'Integrate v. It passes O at t = 0, so s = 0 when t = 0: work out the constant too.',lab:'s = ',e:s,msg:'s = 0.15e<sup>2t</sup> − 4t + c, and 0 = 0.15 + c.'}),
    apxStep({p:'Find s when t = 1.2951 and when t = 4 (3 s.f.).',lab:'',tpl:B=>`s(1.30) = ${B[0]} m, &nbsp; s(4) = ${B[1]} m`,vs:[sT,s4],ans:['-3.33','431'],msg:'Substitute each time into s. Keep the unrounded t = 1.2951.'}),
    apxStep({p:'Find the total distance travelled (3 s.f.).',lab:'Distance = ',tpl:B=>`${B[0]} m`,vs:[s4-2*sT],ans:['438'],msg:'Distance = |s(1.30) − 0| + |s(4) − s(1.30)|.'})],1)];
- const sum=()=>sumC(['a = 1790 m/s<sup>2</sup> (3 s.f.)','At rest when t = 1.30 (3 s.f.)','Distance in the first 4 s = 438 m (3 s.f.)'],()=>kinPic({v,T:2.2,vh}));
+ const sum=()=>sumC(['a = 1790 m/s<sup>2</sup> (3 s.f.)','At rest when t = 1.30 (3 s.f.)','Distance in the first 4 s = 438 m (3 s.f.)'],()=>kinPic({v,T:2.2,vh,more:' After t = 2.2 the graph (not drawn) keeps rising steeply, to v ≈ 890 at t = 4.'}));
  return{type:'multi',vt:'t',qd,src:'SJI 2024 Prelim P1 Q10',cards,sum}}
 
 function npC12(){VAR='t';const v=polyE([5,-6,1]),s=polyE([0,5,-3,Q(1,3)]);
@@ -2948,7 +2949,7 @@ function npPHS2(){const f2h='12e<sup>2x</sup> + e<sup>−x</sup>',G=Add([Mul([N(
   card('(b) Find the equation of the curve.',`${D1} = 6e<sup>2x</sup> − e<sup>−x</sup> − 1`,'Integrate again, then use the point P(0, 5).',[
    exprStep({p:'Integrate again. Leave out the constant: it is added for you.',lab:'y = ',tpl:B=>`${B[0]} + d`,e:Y,anti:true,msg:'∫ 6e<sup>2x</sup> dx = 3e<sup>2x</sup>, ∫ −e<sup>−x</sup> dx = e<sup>−x</sup>, ∫ −1 dx = −x.'}),
    valStep({p:'The curve passes through P(0, 5). Find d.',lab:'d = ',es:[N(1)],msg:'3 + 1 − 0 + d = 5.'})],0)];
- const sum=()=>sumC([`y = ${H(Add([Y,N(1)]))}`]);
+ const sum=()=>sumC([`y = ${H(Add([Y,N(1)]))}`],()=>tanPic(Add([Y,N(1)]),0,0,5,{tan:linE(4,5),w:1.1,note:'The curve passes through P, and its tangent there is parallel to y = 4x + 3.'}));
  return{type:'multi',qd,src:'Presbyterian 2023 Prelim P1 Q2',cards,sum}}
 
 function npC9(){const f2h=`24x<sup>2</sup> + ${fr(16,'x')}`,G=Add([Mul([N(8),Pow(X,3)]),Mul([N(16),F('ln',X)])]),xl=Add([Mul([X,F('ln',X)]),Neg(X)]),Y=Add([Mul([N(2),Pow(X,4)]),Mul([N(16),X,F('ln',X)])]);
@@ -2961,7 +2962,7 @@ function npC9(){const f2h=`24x<sup>2</sup> + ${fr(16,'x')}`,G=Add([Mul([N(8),Pow
    exprStep({p:'Use part (a) to integrate ln x. Leave out + c.',lab:'∫ ln x dx = ',tpl:B=>`${B[0]} + c`,e:xl,anti:true,msg:'Integrate both sides of (a): x ln x = ∫ 1 dx + ∫ ln x dx.'}),
    exprStep({p:`Now integrate ${D1} = 8x<sup>3</sup> + 16 ln x + 16. Simplify. Leave out the constant.`,lab:'y = ',tpl:B=>`${B[0]} + d`,e:Y,anti:true,msg:'2x<sup>4</sup> + 16(x ln x − x) + 16x.'}),
    valStep({p:'The curve passes through P(1, −16). Find d.',lab:'d = ',es:[N(-18)],msg:'2 + 16(1)(0) + d = −16.'})],0)];
- const sum=()=>sumC([`${DX}(x ln x) = 1 + ln x`,'y = 2x<sup>4</sup> + 16x ln x − 18']);
+ const sum=()=>sumC([`${DX}(x ln x) = 1 + ln x`,'y = 2x<sup>4</sup> + 16x ln x − 18'],()=>tanPic(Add([Y,N(-18)]),0,1,-16,{tan:linE(24,-40),lo:1e-6,x:[-.3,2.1],y:[-34,30],note:'The curve passes through P, and the line y = 24x − 40 is the tangent there.'}));
  return{type:'multi',qd,src:'CCHMS 2023 Prelim P2 Q9',cards,sum}}
 
 // ---------- differentiation + integration ("hence") questions

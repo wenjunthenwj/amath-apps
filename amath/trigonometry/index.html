@@ -6355,7 +6355,7 @@ BUILDERS.rRestrict = (R) => {
         choice(`So what is the largest value?`, `$${num(val)}$`, [atU === 360 ? [`$${num(p + Rv / 2)}$`, `cos 360° = 1, not ½.`] : [`$${p + Rv}$`, `That needs cos(θ + α) = 1, which doesn't happen in this interval.`],
           [`$${num(val === p - Rv / 2 ? p + Rv / 2 : p - Rv / 2)}$`, `Work out cos ${atU}° carefully, then multiply by ${Rv} and add ${p}.`]],
           [`$${p} + ${Rv}cos(${atU}deg) = ${valD} = ${num(val)}$`], { reason: `Substitute the angle where cos(θ + α) is largest into p + R cos(θ + α).` })] }), pic: () => {
-        const F = u => p + Rv * Math.cos(u * DEGR), end = (u) => ({ x: u, y: F(u), label: u === atU ? `(${u}°, ${n3(F(u))})` : '', color: u === atU ? 'orange' : 'blue' });
+        const F = u => p + Rv * Math.cos(u * DEGR), end = (u) => ({ x: u, y: F(u), label: u === atU ? `(${u}°, ${n3(F(u))})` : `${u}°`, color: u === atU ? 'orange' : 'blue' });
         return HubPic.graph({ x: [-20, 440], y: [Math.min(0, p - Rv) - Rv * .3, p + Rv * 1.35], deg: true, xl: 'θ + α', curves: [{ f: F, a: 0, b: 420, color: 'grey', width: 1.6 }, { f: F, a: lo, b: hi, width: 4 }],
           pts: [...new Set([lo, hi, atU])].map(end), title: 'See it on the graph', note: 'Only the thick part of the curve is allowed. Its highest point gives the largest value.' });
       } }] };

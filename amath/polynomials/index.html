@@ -1564,7 +1564,7 @@ function polyPic(p, o = {}) {
   const rs = o.root === false ? [] : realRoots(q), rem = (o.rem || []).map(([x, y]) => [typeof x === "number" ? x : rv(x), typeof y === "number" ? y : rv(y)]);
   const tp = realRoots(p.slice(1).map((c, i) => c * (i + 1))), kx = [...rs, ...rem.map(r => r[0]), 0], near = tp.filter(x => x > Math.min(...kx) - 2.5 && x < Math.max(...kx) + 2.5);
   let a = Math.min(...kx, ...near), b = Math.max(...kx, ...near); const w = Math.max(.7, (b - a) * .14); a -= w; b += w;
-  const ys = [0, L, ...near.map(f), ...rem.map(r => r[1])]; let l = Math.min(...ys), h = Math.max(...ys); const d = Math.max(h - l, 4); l -= d * .22; h += d * .22;
+  const steep = near.length ? 0 : Math.abs(f(b) - f(a)) * .35, ys = [0, L, ...near.map(f), ...rem.map(r => r[1]), ...(near.length ? [] : [f(0), steep, -steep])]; let l = Math.min(...ys), h = Math.max(...ys); const d = Math.max(h - l, 4); l -= d * .22; h += d * .22;
   const n = rs.length, one = n === 1, wd = rs.map(r => hpN(r));
   const pts = [...rs.map((r, i) => ({ x: r, y: L, label: wd[i], color: "green" })), ...rem.filter(r => !(Math.abs(r[1] - L) < 1e-9 && rs.some(z => Math.abs(z - r[0]) < 1e-6))).map(r => ({ x: r[0], y: r[1], label: `(${hpN(r[0])}, ${hpN(r[1])})`, color: "orange" }))];
   const note = [n ? (L ? `The solutions are where the curve meets the line ${M("<i>y</i> = " + numH(L))}.` : `Each real root is where the curve meets the ${X}-axis${rs.some(r => Math.abs(pEval(p.slice(1).map((c, i) => c * (i + 1)), r)) < 1e-4) ? ". Where it only touches the axis, the root is repeated" : ""}.${one ? " It meets the axis only once, so there is only one real root." : ""}`) : "",
