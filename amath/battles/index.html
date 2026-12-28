@@ -184,8 +184,9 @@ input.code{text-transform:uppercase;letter-spacing:.3em;font-weight:700;font-siz
    </form>
    <div class="card">
     <h2>I'm the teacher</h2>
-    <p class="sub">Create a room and put this screen on the projector. Students join with the code.</p>
+    <p class="sub">Create a room and put this screen on the projector. Students join with the code. A room closes by itself after 24 hours.</p>
     <button class="btn go wide" id="bHost" type="button">Create a room</button>
+    <button class="btn wide hidden" id="bResume" type="button"></button>
     <div class="err" id="hostErr" role="status"></div>
    </div>
   </div>
@@ -307,6 +308,7 @@ const db = getDatabase(fbApp);
 /* =====================================================================
    2. GAME SETTINGS
    ===================================================================== */
+const ROOM_HOURS = 24;           // a room nobody ended closes and is deleted after this long (the same number is in database.rules.json)
 const MAX_PLAYERS = 40;
 const REVEAL_MS = 3000;          // pause after each question to show who won it
 const READY_MS = 4000;           // countdown before question 1
@@ -1006,6 +1008,36 @@ const S = { uid: null, code: null, role: null, name: "", avatar: "0000", meta: n
 const $ = id => document.getElementById(id);
 const show = (id, on = true) => $(id).classList.toggle("hidden", !on);
 const serverNow = () => Date.now() + S.offset;
+onValue(ref(db, ".info/serverTimeOffset"), s => { S.offset = s.val() || 0; });
+/* Rooms are temporary: ROOM_HOURS after it was created, a room counts as ended for everyone in it, and it is
+   deleted by the teacher's page or by anyone who was in it, the next time they open the game. */
+const roomExpired = meta => !!meta && serverNow() - meta.createdAt > ROOM_HOURS * 3600e3;
+const myRooms = () => { try { return store.get("rooms", []); } catch { return []; } };
+const keepRooms = l => { try { store.set("rooms", l); } catch { /* storage is off */ } };
+function rememberRoom(code) { keepRooms([code, ...myRooms().filter(c => c !== code)].slice(0, 30)); }
+async function deleteOldRooms() {   // rooms this computer has been in: teacher or student, whoever opens the game first
+  try {
+    await signIn();
+    [store.get("hostCode", null), store.get("code", null)].forEach(c => { if (c) rememberRoom(c); });   // rooms from before this list existed
+    for (const code of myRooms()) {
+      if (code === S.code) continue;
+      const meta = (await get(ref(db, `amrooms/${code}/meta`))).val();
+      if (meta && !roomExpired(meta)) continue;
+      if (meta) try { await remove(ref(db, `amrooms/${code}`)); } catch { continue; }   // refused until the newest rules are published: try again next time
+      keepRooms(myRooms().filter(c => c !== code));
+    }
+  } catch (e) { console.warn("old rooms", e.code || e); }
+}
+setTimeout(deleteOldRooms, 3000);
+setInterval(() => { if (S.role && roomExpired(S.meta)) leaveRoom(`Room ${S.code} has closed. Rooms last ${ROOM_HOURS} hours.`); }, 30000);
+/* back to the start screen with a message, whatever is open on top of the town. The fresh page then deletes old rooms */
+let leaving = false;
+function leaveRoom(msg) {
+  if (leaving) return; leaving = true;
+  S.unsub.forEach(f => f()); S.unsub = [];
+  try { sessionStorage.setItem("amb-note", JSON.stringify([S.role, msg])); } catch (e) { /* storage is off */ }
+  location.replace(location.pathname);
+}
 const R_ = p => ref(db, `amrooms/${S.code}/${p}`);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let toastT = 0;
@@ -1074,11 +1106,11 @@ async function hostGame() {
   let code = null;
   for (let k = 0; k < 6 && !code; k++) {
     const c = newCode();
-    const r = await runTransaction(ref(db, `amrooms/${c}/meta`), cur => cur ? undefined : { hostUid: S.uid, createdAt: Date.now(), status: "lobby", locked: false });
+    const r = await runTransaction(ref(db, `amrooms/${c}/meta`), cur => cur ? undefined : { hostUid: S.uid, createdAt: serverTimestamp(), status: "lobby", locked: false });
     if (r.committed) code = c;
   }
   if (!code) throw new Error("no free code");
-  S.code = code; S.role = "host"; store.set("hostCode", code);
+  S.code = code; S.role = "host"; store.set("hostCode", code); rememberRoom(code);
   enterHost();
 }
 async function joinGame() {
@@ -1089,14 +1121,14 @@ async function joinGame() {
   $("bJoin").disabled = true;
   await signIn();
   const meta = (await get(ref(db, `amrooms/${code}/meta`))).val();
-  if (!meta) { $("joinErr").textContent = "No room with that code. Check the board and try again."; $("bJoin").disabled = false; return; }
+  if (!meta || roomExpired(meta)) { $("joinErr").textContent = "No room with that code. Check the board and try again."; $("bJoin").disabled = false; return; }
   if (meta.status === "ended") { $("joinErr").textContent = "That game has ended."; $("bJoin").disabled = false; return; }
   const players = (await get(ref(db, `amrooms/${code}/players`))).val() || {};
   const mine = players[S.uid];
   if (!mine && meta.locked) { $("joinErr").textContent = "Joining is locked. Ask your teacher."; $("bJoin").disabled = false; return; }
   if (!mine && Object.keys(players).length >= MAX_PLAYERS) { $("joinErr").textContent = "This game is full."; $("bJoin").disabled = false; return; }
   S.code = code; S.role = "player"; S.name = name; S.avatar = av;
-  store.set("code", code); store.set("name", name);
+  store.set("code", code); store.set("name", name); rememberRoom(code);
   const pr = ref(db, `amrooms/${code}/players/${S.uid}`);
   if (mine) await update(pr, { name, avatar: av, online: true });
   else await set(pr, { name, avatar: av, joinedAt: Date.now(), online: true, score: 0 });
@@ -1113,8 +1145,7 @@ async function joinGame() {
    8. LIVE DATA
    ===================================================================== */
 function listen() {
-  S.unsub.push(onValue(ref(db, ".info/serverTimeOffset"), s => { S.offset = s.val() || 0; }));
-  S.unsub.push(onValue(R_("meta"), s => { S.meta = s.val(); onMeta(); }));
+  S.unsub.push(onValue(R_("meta"), s => { const old = roomExpired(S.meta); S.meta = s.val(); if (!S.meta) leaveRoom(old ? `Room ${S.code} has closed. Rooms last ${ROOM_HOURS} hours.` : `Room ${S.code} has ended.`); else onMeta(); }));
   S.unsub.push(onValue(R_("players"), s => { S.players = s.val() || {}; onPlayers(); }));
   const pr = R_("pos");
   const upd = s => { const v = s.val(); if (!v) return; S.pos[s.key] = v; const w = S.view[s.key]; if (!w) S.view[s.key] = { x: v.x, y: v.y, d: v.d || 0, m: !!v.m, anim: 0 }; else { w.d = v.d || 0; w.m = !!v.m; } };
@@ -1135,7 +1166,6 @@ function onMeta() {
   const m = S.meta;
   if (S.role === "host") renderHostTop();
   if (S.role !== "player") return;
-  if (!m) { setStatusCard("This game was closed by the teacher."); return; }
   $("hState").innerHTML = m.status === "lobby" ? "⏳ Waiting to start" : m.status === "playing" ? "⚔️ Battles on" : "🏁 Game over";
   if (m.status === "playing" && S.lobbyToast === 1) closeChar();   // the game starts: no more dressing up for now
   if (m.status === "ended") { S.ended = true; closeChar(); if (BT.bid) closeBattle(); if (S.modal === "challenge") closeChallenge(); showFinal(); } else if (!S.modal) show("status", false);
@@ -1621,6 +1651,22 @@ $("hEnd").onclick = () => { const b = $("hEnd"); if (!b.dataset.sure) { b.datase
 makeWorld();
 renderSwatches();
 requestAnimationFrame(loop);
+try { const n = JSON.parse(sessionStorage.getItem("amb-note") || "null"); if (n) { $(n[0] === "host" ? "hostErr" : "joinErr").textContent = n[1]; sessionStorage.removeItem("amb-note"); } } catch (e) { /* storage is off */ }
+/* the teacher can go back to the room they made on this computer, for example after a refresh */
+async function offerResume() {
+  const code = store.get("hostCode", null); if (!code) return;
+  try {
+    await signIn();
+    const open = async () => { const m = (await get(ref(db, `amrooms/${code}/meta`))).val(); return m && m.hostUid === S.uid && m.status !== "ended" && !roomExpired(m); };
+    if (S.role || !await open()) return;
+    $("bResume").textContent = `Go back to room ${code}`; show("bResume", true);
+    $("bResume").onclick = async () => {
+      if (await open().catch(() => false)) { S.code = code; S.role = "host"; enterHost(); }
+      else { show("bResume", false); $("hostErr").textContent = `Room ${code} has closed.`; }
+    };
+  } catch (e) { console.warn("resume", e.code || e); }
+}
+offerResume();
 const qp = new URLSearchParams(location.search); if (qp.get("code")) $("inCode").value = qp.get("code").toUpperCase();
 </script>
 </body>
