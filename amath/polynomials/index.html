@@ -1441,7 +1441,7 @@ function factorSeq(p, opt) {
         fields: [{ lab: M(X + " ="), chk: chkRoots(rs), ans: D < 0 ? numT(r) : `${numT(r)}, (${-q[1]} ± √${D})/${2 * q[2]}`, wide: true }],
         pad: "num",
         hint: D < 0 ? `Only ${M(linH(f[1], f[0], "x", true) + " = 0")} gives a real solution.` : `${M(X + " = " + fr(`${MINUS}<i>b</i> ± ${rad("<i>b</i><sup>2</sup> − 4<i>ac</i>")}`, "2<i>a</i>") + " = " + fr(`${numH(-q[1])} ± ${rad(D)}`, numH(2 * q[2])))}`,
-        log: `${M(X + " = " + exact)}` + (D < 0 ? ` (the quadratic factor has no real roots, so there is only one real root)` : D > 0 ? ` (≈ ${quadRoots(q).map(v => numH(+v.toPrecision(3))).join(", ")})` : ""),
+        log: `${M(X + " = " + exact)}` + (D < 0 ? ` (the quadratic factor has no real roots, so there is only one real root)` : D > 0 ? ` (≈ ${quadRoots(q).map(v => String(+v.toPrecision(3)).replace("-", MINUS)).join(", ")})` : ""),
       });
       st.roots = D < 0 ? [rv(r)] : rs;
     }
@@ -1549,6 +1549,29 @@ function randDiv(easy) {
   const a = pick([2, 2, 3]); let b; do b = nz(-5, 5); while (gcd(a, b) !== 1); return lin(a, b);
 }
 const divH = d => M(linH(d[1], d[0]));
+/* ---------- picture of the answer (drawn by HubPic when a question is finished) ----------
+   p: ascending coefficients; o.rem: [[x, value]] points for remainders; o.line: solve f(x) = this value; o.root: false hides the roots */
+const hpN = v => { const n = typeof v === "number" ? v : rv(v); for (let d = 1; d <= 12; d++) if (Math.abs(n * d - Math.round(n * d)) < 1e-9) { const a = Math.abs(Math.round(n * d)); return (n < 0 ? "−" : "") + (d === 1 ? a : `{${a}|${d}}`); } return HubPic.num(n, 2); };
+function realRoots(p) { // by turning points, so repeated roots are found too
+  while (p.length > 1 && Math.abs(p[p.length - 1]) < 1e-12) p = p.slice(0, -1);
+  if (p.length < 2) return []; if (p.length === 2) return [-p[0] / p[1]];
+  const f = x => pEval(p, x), B = 1 + Math.max(...p.slice(0, -1).map(c => Math.abs(c / p[p.length - 1]))), t = [-B, ...realRoots(p.slice(1).map((c, i) => c * (i + 1))), B], out = [], add = x => { if (!out.some(r => Math.abs(r - x) < 1e-5)) out.push(x); };
+  t.forEach((x, i) => { if (Math.abs(f(x)) < 1e-7) return add(x); if (!i || Math.abs(f(t[i - 1])) < 1e-7 || f(t[i - 1]) * f(x) > 0) return; let a = t[i - 1], b = x; for (let k = 0; k < 70; k++) { const c = (a + b) / 2; if (f(a) * f(c) <= 0) b = c; else a = c; } add((a + b) / 2); });
+  return out.sort((a, b) => a - b);
+}
+function polyPic(p, o = {}) {
+  const f = x => pEval(p, x), L = o.line || 0, q = p.slice(); q[0] -= L;
+  const rs = o.root === false ? [] : realRoots(q), rem = (o.rem || []).map(([x, y]) => [typeof x === "number" ? x : rv(x), typeof y === "number" ? y : rv(y)]);
+  const tp = realRoots(p.slice(1).map((c, i) => c * (i + 1))), kx = [...rs, ...rem.map(r => r[0]), 0], near = tp.filter(x => x > Math.min(...kx) - 2.5 && x < Math.max(...kx) + 2.5);
+  let a = Math.min(...kx, ...near), b = Math.max(...kx, ...near); const w = Math.max(.7, (b - a) * .14); a -= w; b += w;
+  const ys = [0, L, ...near.map(f), ...rem.map(r => r[1])]; let l = Math.min(...ys), h = Math.max(...ys); const d = Math.max(h - l, 4); l -= d * .22; h += d * .22;
+  const n = rs.length, one = n === 1, wd = rs.map(r => hpN(r));
+  const pts = [...rs.map((r, i) => ({ x: r, y: L, label: wd[i], color: "green" })), ...rem.filter(r => !(Math.abs(r[1] - L) < 1e-9 && rs.some(z => Math.abs(z - r[0]) < 1e-6))).map(r => ({ x: r[0], y: r[1], label: `(${hpN(r[0])}, ${hpN(r[1])})`, color: "orange" }))];
+  const note = [n ? (L ? `The solutions are where the curve meets the line ${M("<i>y</i> = " + numH(L))}.` : `Each real root is where the curve meets the ${X}-axis${rs.some(r => Math.abs(pEval(p.slice(1).map((c, i) => c * (i + 1)), r)) < 1e-4) ? ". Where it only touches the axis, the root is repeated" : ""}.${one ? " It meets the axis only once, so there is only one real root." : ""}`) : "",
+    rem.some(r => Math.abs(r[1]) > 1e-9) ? `The remainder when ${fxM()} is divided by ${M(X + " − " + I("c"))} is the height of the curve at ${M(X + " = " + I("c"))}.` : ""].filter(Boolean).join(" ");
+  return HubPic.graph({ x: [a, b], y: [l, h], curves: [{ f, label: M(`<i>y</i> = ${polyH(p)}`), color: "blue" }], pts, lines: L ? [{ y: L, color: "orange" }] : [], title: "See it on the graph", note: (o.note ? o.note + " " : "") + note, aria: "Graph of the polynomial with its roots or remainders marked" });
+}
+const picOf = q => !window.HubPic ? "" : q.pic ? HubPic.show(q.pic) : q.calc && q.calc.length === 4 && (q.tab === "fac" || q.tab === "cub") ? HubPic.show(() => polyPic(q.calc.slice().reverse(), {})) : "";
 function genRem(lvl) {
   if (lvl === "easy") {
     const p = randCubic(9), d1 = randDiv(true), d2 = randDiv(false);
@@ -1561,7 +1584,7 @@ function genRem(lvl) {
       parts: [divH(d1) + ",", divH(d2) + "."],
       stages: [valueChoice(d1[1], d1[0], "f", 0), evalStage(p, r1, "f", 0, { logTail: ` (remainder)` }), valueChoice(d2[1], d2[0], "f", 1), evalStage(p, r2, "f", 1, { logTail: ` (remainder)` })],
       summary: `f(x) = ${polyH(p)}`,
-      final: `Remainders: (a) ${M(numH(v1))}, (b) ${M(numH(v2))}`,
+      final: `Remainders: (a) ${M(numH(v1))}, (b) ${M(numH(v2))}`, pic: () => polyPic(p, { rem: [[r1, v1], [r2, v2]], root: false }),
     };
   }
   if (lvl === "medium") {
@@ -1577,7 +1600,7 @@ function genRem(lvl) {
         stages: [valueChoice(1, -a, "f", 0),
           { kind: "fields", part: 0, pill: "Equation", title: `Form an equation in ${M("<i>k</i>")}`, ins: `Let ${fxM()} = ${M(X + "<sup>3</sup> + 27<i>k</i><sup>3</sup>")}. By the remainder theorem, ${M("<i>f</i>(" + a + ") = " + numH(Rm))}.`, fields: [{ lab: "", chk: chkEqn(fn, ["k"]), ans: `${a ** 3} + 27k^3 = ${Rm}`, wide: true }], pad: "k", hint: `${M("(" + numH(a) + ")<sup>3</sup> + 27<i>k</i><sup>3</sup> = " + numH(Rm))}`, log: M(`<i>f</i>(${a}) = ${parenNum(a)}<sup>3</sup> + 27<i>k</i><sup>3</sup> = ${numH(Rm)}`) },
           { kind: "fields", part: 0, pill: "Solve", title: `Find ${M("<i>k</i>")}`, ins: `Make ${M("<i>k</i><sup>3</sup>")} the subject, then take the cube root.`, fields: [{ lab: M("<i>k</i> ="), chk: chkNum(rv(k)), ans: numT(k) }], pad: "num", hint: `${M("<i>k</i><sup>3</sup> = " + fr(Rm - a ** 3, 27))}`, log: M(`<i>k</i><sup>3</sup> = ${fr(numH(Rm - a ** 3), 27)} ⇒ <i>k</i> = ${numH(k)}`) }],
-        summary: `x³ + 27k³, remainder ${Rm}`, final: M(`<i>k</i> = ${numH(k)}`),
+        summary: `x³ + 27k³, remainder ${Rm}`, final: M(`<i>k</i> = ${numH(k)}`), pic: () => polyPic([k.n ** 3, 0, 0, 1], { rem: [[a, Rm]], root: false }),
       };
     }
     // one unknown k in a cubic
@@ -1604,7 +1627,7 @@ function genRem(lvl) {
           stages: [
             { kind: "fields", part: 0, pill: "Equation", title: `Form an equation in ${M("<i>k</i>")}`, ins: `Let ${fxM()} = ${M(H)}. Same remainders means ${M("<i>f</i>(" + numH(r1) + ") = <i>f</i>(" + numH(r2) + ")")}.`, fields: [{ lab: "", chk: chkEqn(fn, ["k"]), ans: `${eqTxtK(base, pos, r1)} = ${eqTxtK(base, pos, r2)}`, wide: true }], pad: "k", hint: `${M("<i>f</i>(" + numH(r1) + ") = " + subHK(shown, r1))} and ${M("<i>f</i>(" + numH(r2) + ") = " + subHK(shown, r2))}. Set them equal.`, log: M(`<i>f</i>(${numH(r1)}) = <i>f</i>(${numH(r2)})`) + "<br>" + M(subHK(shown, r1) + " = " + subHK(shown, r2)) },
             { kind: "fields", part: 0, pill: "Solve", title: `Find ${M("<i>k</i>")}`, ins: `Simplify and solve your equation.`, fields: [{ lab: M("<i>k</i> ="), chk: chkNum(kk), ans: numT(kk) }], pad: "num", hint: `Collect the ${M("<i>k</i>")} terms on one side.`, log: M(`<i>k</i> = ${numH(kk)}`) }],
-          summary: H, final: M(`<i>k</i> = ${numH(kk)}`),
+          summary: H, final: M(`<i>k</i> = ${numH(kk)}`), pic: () => polyPic(pf, { rem: [[r1, pEval(pf, rv(r1))], [r2, pEval(pf, rv(r2))]], root: false, note: "The two points are at the same height because the remainders are equal." }),
         };
       }
       const Rm = pEval(pk, rv(r1)); if (!isInt(Rm) || Math.abs(Rm) > 80) continue;
@@ -1617,7 +1640,7 @@ function genRem(lvl) {
         stages: [valueChoice(d1[1], d1[0], "f", 0),
           { kind: "fields", part: 0, pill: "Equation", title: `Form an equation in ${M("<i>k</i>")}`, ins: `Let ${fxM()} = ${M(H)}. By the remainder theorem, ${M("<i>f</i>(" + numH(r1) + ") = " + numH(Rm))}.`, fields: [{ lab: "", chk: chkEqn(fn, ["k"]), ans: `${eqTxtK(base, pos, r1)} = ${Rm}`, wide: true }], pad: "k", hint: M(`${subHK(shown, r1)} = ${numH(Rm)}`), log: M(`<i>f</i>(${numH(r1)}) = ${subHK(shown, r1)} = ${numH(Rm)}`) },
           { kind: "fields", part: 0, pill: "Solve", title: `Find ${M("<i>k</i>")}`, ins: `Simplify and solve.`, fields: [{ lab: M("<i>k</i> ="), chk: chkNum(k), ans: numT(k) }], pad: "num", hint: `Work out the numbers first, then divide by the coefficient of ${M("<i>k</i>")}.`, log: M(`<i>k</i> = ${numH(k)}`) }],
-        summary: H, final: M(`<i>k</i> = ${numH(k)}`),
+        summary: H, final: M(`<i>k</i> = ${numH(k)}`), pic: () => polyPic(pk, { rem: [[r1, Rm]], root: false }),
       };
     }
   }
@@ -1750,7 +1773,7 @@ function genTwo(tab, lvl, mode) {
       parts.push(solve ? `Using these values, solve the equation ${M(fx() + " = 0")}.` : `Hence factorise ${fxM()} completely.`);
       const fs = factorSeq(p, { root: cond[0].r, part: 1, solve });
       stg.push(...fs);
-      final += `<br>${fxM()} = ${M(fs.finalH)}` + (fs.roots ? `<br>${M(X + " = " + fs.roots.map(v => isInt(v * 6) ? numH(v) : numH(+v.toPrecision(3))).join(", "))}` : "");
+      final += `<br>${fxM()} = ${M(fs.finalH)}` + (fs.roots ? `<br>${M(X + " = " + fs.roots.map(v => isInt(v * 6) ? numH(v) : String(+v.toPrecision(3)).replace("-", MINUS)).join(", "))}` : "");
       calc = p.slice().reverse();
     } else if (mode !== "times") {
       const d3 = randDiv(true), r3 = valOf(d3[1], d3[0]);
@@ -1759,7 +1782,7 @@ function genTwo(tab, lvl, mode) {
       stg.push(evalStage(p, r3, "f", 1, { title: "Find the new remainder", ins: `Use your values of ${M(nmH(names[0]))} and ${M(nmH(names[1]))}: ${fxM()} = ${M(polyH(p))}. Substitute ${M(X + " = " + numH(r3))}.`, logTail: " (remainder)" }));
       final += `<br>Remainder = ${M(numH(v3))}`;
     }
-    return { tab, lvl, label: tab === "fac" ? "Factor theorem" : "Remainder theorem", intro, parts, stages: stg, final, summary: H, calc };
+    return { tab, lvl, label: tab === "fac" ? "Factor theorem" : "Remainder theorem", intro, parts, stages: stg, final, summary: H, calc, pic: () => polyPic(p, { root: tab === "fac", rem: cond.flatMap(c => [[c.r, pEval(p, rv(c.r))], ...(c.r2 ? [[c.r2, pEval(p, rv(c.r2))]] : [])]) }) };
   }
 }
 /* linear equation display from a function (coefficients by sampling) */
@@ -1799,7 +1822,7 @@ function genFac(lvl) {
             { h: `${divH(d)} is not a factor, because ${M("<i>f</i>(" + numH(r) + ")")} ≠ 0.`, ok: val.n !== 0, fb: `${M("<i>f</i>(" + numH(r) + ")")} is 0, so the factor theorem says it is a factor.` }],
             hint: `Factor theorem: ${divH(d)} is a factor exactly when ${M("<i>f</i>(" + numH(r) + ") = 0")}.`,
             log: val.n === 0 ? `By the factor theorem, ${divH(d)} is a factor of ${fxM()}.` : `${M("<i>f</i>(" + numH(r) + ") ≠ 0")}, so ${divH(d)} is not a factor of ${fxM()}.` }],
-        summary: `Is ${linH(d[1], d[0])} a factor of ${polyH(p)}?`,
+        summary: `Is ${linH(d[1], d[0])} a factor of ${polyH(p)}?`, pic: () => polyPic(p, { rem: [[r, val]], note: val.n === 0 ? `${M("<i>f</i>(" + numH(r) + ") = 0")}, so the curve meets the ${X}-axis at ${M(X + " = " + numH(r))}.` : `The curve does not meet the ${X}-axis at ${M(X + " = " + numH(r))}, so ${divH(d)} is not a factor.` }),
         final: val.n === 0 ? `${divH(d)} is a factor.` : `${divH(d)} is not a factor (remainder ${M(numH(val))}).`,
       };
     }
@@ -1884,7 +1907,7 @@ function genCub(lvl) {
   const all = [...extra, ...st];
   return {
     tab: "cub", lvl, label: "Cubic equation", intro, parts, stages: all, summary: polyH(p) + " = 0",
-    final: `${M(polyH(p) + " = " + st.finalH + " = 0")}<br>${M(X + " = " + st.roots.map(v => isInt(v * 6) ? numH(v) : numH(+v.toPrecision(3))).join(", "))}` + (lvl === "hard" && st.roots.length === 1 ? " (one real root)" : ""),
+    final: `${M(polyH(p) + " = " + st.finalH + " = 0")}<br>${M(X + " = " + st.roots.map(v => isInt(v * 6) ? numH(v) : String(+v.toPrecision(3)).replace("-", MINUS)).join(", "))}` + (lvl === "hard" && st.roots.length === 1 ? " (one real root)" : ""),
     calc: p.slice().reverse(),
   };
 }
@@ -2009,6 +2032,7 @@ function remSgn(Rm) { return deg(Rm) <= 0 ? sgnNum(Rm[0] || 0) : " + " + brH(Rm)
 
 /* ============ a³ ± b³ ============ */
 function genAB3(lvl) {
+  let pic;
   // a = m·x (or a number), b = n (or n·y)
   let A, B, sign, cf = 1, solve = false, vars = ["x"], kq = null;
   const mk = () => ({ m: pick([1, 1, 2, 3, 4, 5]), n: pick([1, 2, 3, 4, 5, 6, 10]) });
@@ -2105,6 +2129,7 @@ function genAB3(lvl) {
         hint: M(`(${numH(qf[1])})<sup>2</sup> − 4(${numH(qf[2])})(${numH(qf[0])})`), log: `${M("<i>b</i><sup>2</sup> − 4<i>ac</i> = (" + numH(qf[1]) + ")<sup>2</sup> − 4(" + numH(qf[2]) + ")(" + numH(qf[0]) + ") = " + numH(Dd))} &lt; 0: no real roots from the quadratic factor.` });
       st.push({ kind: "fields", part: 0, pill: "Solve", title: "The real root", ins: `Only the linear factor can be zero.`, fields: [{ lab: M(X + " ="), chk: chkRoots([root]), ans: numT(root) }], pad: "num", hint: M(`${polyH(LL)} = 0`), log: M(X + " = " + numH(root)) + " (the only real root)" });
       final += `<br>${M(X + " = " + numH(root))} is the only real root.`;
+      pic = () => polyPic(cs.map(c => c * cf));
     }
   } else {
     const a = A.m, b = B.m, sgn = sign > 0;
@@ -2112,7 +2137,7 @@ function genAB3(lvl) {
     final = M(`${exprH} = (${t(a, V("x"))} ${sgn ? "+" : MINUS} ${t(b, V("y"))})(${t(a * a, V("x") + "<sup>2</sup>")} ${sgn ? MINUS : "+"} ${t(a * b, V("x") + V("y"))} + ${t(b * b, V("y") + "<sup>2</sup>")})`);
     st[st.length - 1].log = final;
   }
-  return { tab: "ab3", lvl, label: "a³ ± b³", intro, parts, stages: st, summary: exprH, final };
+  return { tab: "ab3", lvl, label: "a³ ± b³", intro, parts, stages: st, summary: exprH, final, pic };
 }
 const wrapB = h => /^\(.*\)$/.test(h) ? h : `(${h})`;
 function sampleCubic(fn) {
@@ -2270,7 +2295,7 @@ function genCalc(lvl, opt = {}) {
       const v = vals[0].v, r = ratRoots(p).find(q => Math.abs(rv(q) - v) < 1e-9) || ratRoots(p)[0];
       const f = facOf(r);
       const rest = factorSeq(p, { root: r, part: 0, solve: opt.solve !== false, useLD: true });
-      q.final = `${fxM()} = ${M(rest.finalH)}` + (rest.roots ? `<br>${M(X + " = " + rest.roots.map(v => isInt(v * 6) ? numH(v) : numH(+v.toPrecision(3))).join(", "))}` : "");
+      q.final = `${fxM()} = ${M(rest.finalH)}` + (rest.roots ? `<br>${M(X + " = " + rest.roots.map(v => isInt(v * 6) ? numH(v) : String(+v.toPrecision(3)).replace("-", MINUS)).join(", "))}` : "");
       return [evalStage(p, r, "f", 0, { title: "Show it is a factor", ins: `The calculator says ${M(X + " = " + numH(r))} is a root. Show this with the factor theorem: work out ${M("<i>f</i>(" + numH(r) + ")")}.`, logTail: `, so ${M(linH(f[1], f[0]))} is a factor (factor theorem).` }), ...rest];
     },
   };
@@ -2383,7 +2408,7 @@ const EXAM = [
     fieldSt(0, "Quotient", "Write down the quotient", `Read the quotient off the top line of your division.`, [{ lab: "Quotient =", chk: chkExpr(e => 4 * e.x - 16), ans: "4x - 16", wide: true }], `The top line of the division is the quotient. The bottom line, ${M("17" + X + " + 7")}, is the remainder.`, `Quotient = ${M("4" + X + " − 16")}`, { pad: "x" }),
     evalStage(p, R(1), "f", 1, { pill: "Factor theorem", title: `Work out ${fxV("f", "1")}`, logTail: `, so by the factor theorem ${M(X + " − 1")} is a factor of ${fxM()}.` }),
     ...fs,
-  ], final: `${fxM()} = ${M(fs.finalH)}` };
+  ], pic: () => polyPic(p), final: `${fxM()} = ${M(fs.finalH)}` };
 } },
 { lvl: "easy", id: "tkgs23-6", src: "Tanjong Katong Girls' School 2023 Prelim P1 Q6", make() {
   return { intro: `A polynomial, ${I("P")}, is ${M(X + "<sup>3</sup> − " + X + "<sup>2</sup> − " + X + " + " + I("k"))}, where ${I("k")} is a constant.`, parts: [`Find the value of ${I("k")} given that ${I("P")} leaves a remainder of 3 when divided by ${M(X + " − 2")}.`, `In the case where ${M(I("k") + " = −2")}, the quadratic expression ${M(X + "<sup>2</sup> + " + I("a") + X + " + 1")} is a factor of ${I("P")}. Find the value of the constant ${I("a")}.`], stages: [
@@ -2391,7 +2416,7 @@ const EXAM = [
     fieldSt(0, "Find k", `Find ${I("k")}`, `By the remainder theorem, ${fxV("P", "2")} = 3. Substitute ${M(X + " = 2")} and solve for ${I("k")}.`, [nF(M(I("k") + " ="), 1)], `${M(I("P") + "(2) = 2<sup>3</sup> − 2<sup>2</sup> − 2 + " + I("k") + " = 2 + " + I("k"))}, and this equals 3.`, `${M(I("P") + "(2) = 8 − 4 − 2 + " + I("k") + " = 3")} ⇒ ${M(I("k") + " = 1")}`),
     fieldSt(1, "Other factor", "Find the other factor", `With ${M(I("k") + " = −2")}, ${I("P")} = ${M(X + "<sup>3</sup> − " + X + "<sup>2</sup> − " + X + " − 2")}. A cubic divided by a quadratic leaves a linear factor, so write ${I("P")} ≡ ${M("(" + X + "<sup>2</sup> + " + I("a") + X + " + 1)(" + X + " + " + I("b") + ")")}. Compare the constant terms to find ${I("b")}.`, [nF(M(I("b") + " ="), -2)], `Constant terms: ${M("1 × " + I("b") + " = −2")}.`, `${M(X + "<sup>3</sup> − " + X + "<sup>2</sup> − " + X + " − 2 ≡ (" + X + "<sup>2</sup> + " + I("a") + X + " + 1)(" + X + " − 2)")}`),
     fieldSt(1, "Find a", `Find ${I("a")}`, `Compare the coefficients of ${M(X + "<sup>2</sup>")} on both sides of ${M("(" + X + "<sup>2</sup> + " + I("a") + X + " + 1)(" + X + " − 2)")}.`, [nF(M(I("a") + " ="), 1)], `${M(X + "<sup>2</sup>")}: ${M("−2 + " + I("a") + " = −1")}.`, `Comparing ${M(X + "<sup>2</sup>")}: ${M("−2 + " + I("a") + " = −1")} ⇒ ${M(I("a") + " = 1")}, so ${I("P")} = ${M("(" + X + "<sup>2</sup> + " + X + " + 1)(" + X + " − 2)")}`),
-  ], final: `${M(I("k") + " = 1")}; ${M(I("a") + " = 1")}` };
+  ], pic: () => polyPic([1, -1, -1, 1], { rem: [[2, 3]], root: false, note: `The curve for part (i), with ${M(I("k") + " = 1")}.` }), final: `${M(I("k") + " = 1")}; ${M(I("a") + " = 1")}` };
 } },
 { lvl: "easy", id: "phs23-4", src: "Presbyterian High School 2023 Prelim P1 Q4", make() {
   const p = [12, -4, -5, 2], fs = factorSeq(p, { root: R(-3, 2), part: 1 });
@@ -2411,7 +2436,7 @@ const EXAM = [
       { h: `Only ${M(sp("2", I("y")) + " = −" + fr(3, 2))}.`, ok: false, fb: `${M(sp("2", I("y")) + " &gt; 0")} for every ${I("y")}.` },
     ], `Can a power of 2 be negative?`, "", `${M(sp("2", I("y")) + " = −" + fr(3, 2))} (rejected, since ${M(sp("2", I("y")) + " &gt; 0")}) or ${M(sp("2", I("y")) + " = 2")}`),
     fieldSt(2, "Solve", `Find ${I("y")}`, `Solve ${M(sp("2", I("y")) + " = 2")}.`, [{ lab: M(I("y") + " ="), chk: chkRoots([1]), ans: "1" }], `${M("2 = " + sp("2", "1"))}`, `${M(I("y") + " = 1")}`),
-  ], final: `${fxM()} = ${M(fs.finalH)}; ${M(I("y") + " = 1")}` };
+  ], pic: () => polyPic(p, { note: `The graph shows the roots of ${M(I("f") + "(" + X + ") = 0")}. Each value of ${X} then gives a value of ${I("y")}.` }), final: `${fxM()} = ${M(fs.finalH)}; ${M(I("y") + " = 1")}` };
 } },
 /* ---------------- Medium ---------------- */
 { lvl: "medium", id: "wgs23-3", src: "WGS 2023 Prelim P1 Q3", make() {
@@ -2460,7 +2485,7 @@ const EXAM = [
     fieldSt(0, "f(3) = 0", `Simplify ${M(I("f") + "(3) = 0")}`, `${M("2(3)<sup>3</sup> + " + I("a") + "(3)<sup>2</sup> + " + I("b") + "(3) − 12 = 0")}. Simplify it to the form below.`, [nF("", -14)], `${M("54 + 9" + I("a") + " + 3" + I("b") + " − 12 = 0")}, then divide by 3.`, `${M("54 + 9" + I("a") + " + 3" + I("b") + " − 12 = 0")} ⇒ ${M("3" + I("a") + " + " + I("b") + " = −14")} …(1)`, { inline: `${M("3" + I("a") + " + " + I("b") + " =")} {0}` }),
     fieldSt(0, "f(−½) = −14", `Simplify ${M(I("f") + "(−" + fr(1, 2) + ") = −14")}`, `${M("2(−" + fr(1, 2) + ")<sup>3</sup> + " + I("a") + "(−" + fr(1, 2) + ")<sup>2</sup> + " + I("b") + "(−" + fr(1, 2) + ") − 12 = −14")}. Multiply through by 4 and simplify.`, [nF("", -7)], `${M("−" + fr(1, 4) + " + " + fr(I("a"), 4) + " − " + fr(I("b"), 2) + " − 12 = −14")}. Times 4: ${M("−1 + " + I("a") + " − 2" + I("b") + " − 48 = −56")}.`, `${M("−" + fr(1, 4) + " + " + fr(I("a"), 4) + " − " + fr(I("b"), 2) + " − 12 = −14")} ⇒ ${M(I("a") + " − 2" + I("b") + " = −7")} …(2)`, { inline: `${M(I("a") + " − 2" + I("b") + " =")} {0}` }),
     fieldSt(0, "Solve", `Find ${I("a")} and ${I("b")}`, `Solve (1) and (2) simultaneously.`, [nF(M(I("a") + " ="), -5), nF(M(I("b") + " ="), 1)], `From (2), ${M(I("a") + " = 2" + I("b") + " − 7")}. Substitute into (1).`, `${M("3(2" + I("b") + " − 7) + " + I("b") + " = −14")} ⇒ ${M(I("b") + " = 1")}, ${M(I("a") + " = −5")}`),
-  ], final: `${M(I("a") + " = −5")}, ${M(I("b") + " = 1")}, so ${fxM()} = ${M("2" + X + "<sup>3</sup> − 5" + X + "<sup>2</sup> + " + X + " − 12")}` };
+  ], pic: () => polyPic([-12, 1, -5, 2], { rem: [[-.5, -14]] }), final: `${M(I("a") + " = −5")}, ${M(I("b") + " = 1")}, so ${fxM()} = ${M("2" + X + "<sup>3</sup> − 5" + X + "<sup>2</sup> + " + X + " − 12")}` };
 } },
 { lvl: "medium", id: "ntss21-10a", src: "New Town Secondary School 2021 Prelim P1 Q10(a)", make() {
   const p = [4, -3, -3, 2], fs = factorSeq(p, { root: R(1), part: 0, solve: true });
@@ -2468,7 +2493,7 @@ const EXAM = [
     fieldSt(0, "Equations", "Form two equations", `Factor theorem: ${M(I("f") + "(1) = 0")}. Remainder theorem: ${M(I("f") + "(−1) = 2")}. Simplify each.`, [nF(M(I("a") + " + " + I("b") + " ="), 1), nF(M("−" + I("a") + " + " + I("b") + " ="), 7)], `${M("2 − 3 + " + I("a") + " + " + I("b") + " = 0")} and ${M("−2 − 3 − " + I("a") + " + " + I("b") + " = 2")}.`, `${M(I("a") + " + " + I("b") + " = 1")} …(1), ${M("−" + I("a") + " + " + I("b") + " = 7")} …(2)`),
     fieldSt(0, "Solve", `Find ${I("a")} and ${I("b")}`, `Add (1) and (2).`, [nF(M(I("a") + " ="), -3), nF(M(I("b") + " ="), 4)], `(1) + (2): ${M("2" + I("b") + " = 8")}.`, `${M(I("b") + " = 4")}, ${M(I("a") + " = −3")}, so ${fxM()} = ${M(polyH(p))}`),
     ...fs,
-  ], final: `${M(I("a") + " = −3, " + I("b") + " = 4")}; ${M(X + " = 1, " + fr("1 ± " + rad(33), 4))} (${M(X + " = 1, 1.69, −1.19")} to 3 s.f.)` };
+  ], pic: () => polyPic([4, -3, -3, 2], { rem: [[-1, 2]] }), final: `${M(I("a") + " = −3, " + I("b") + " = 4")}; ${M(X + " = 1, " + fr("1 ± " + rad(33), 4))} (${M(X + " = 1, 1.69, −1.19")} to 3 s.f.)` };
 } },
 { lvl: "medium", id: "nbss21-10", src: "Naval Base Secondary School 2021 Prelim P1 Q10", make() {
   const g = [14, 2, -10, 2], fs = factorSeq(g, { part: 1, solve: true, fname: "g" });
@@ -2481,7 +2506,7 @@ const EXAM = [
       { h: M(I("g") + "(" + X + ") = 2" + X + "<sup>3</sup> − 10" + X + "<sup>2</sup> + 2" + X + " + 17"), ok: false, fb: "Remember the − 3." },
     ]), hint: `${M("17 − 3 = 14")}`, log: `${M(I("g") + "(" + X + ") = " + I("f") + "(" + X + ") − 3 = 2" + X + "<sup>3</sup> − 10" + X + "<sup>2</sup> + 2" + X + " + 14")}` },
     ...fs,
-  ], final: `${M(I("a") + " = 2, " + I("b") + " = 17")}; ${M(X + " = −1, 3 ± " + rad(2))}` };
+  ], pic: () => polyPic([17, 2, -10, 2], { line: 3, rem: [[2, -3]] }), final: `${M(I("a") + " = 2, " + I("b") + " = 17")}; ${M(X + " = −1, 3 ± " + rad(2))}` };
 } },
 /* ---------------- Hard ---------------- */
 { lvl: "hard", id: "cgs23-6", src: "Crescent Girls' School 2023 Prelim P1 Q6", make() {
@@ -2496,7 +2521,7 @@ const EXAM = [
     fieldSt(1, "Find n", `Find ${I("n")}`, `With ${M(I("p") + " = 4")}, ${fxM()} = ${M(sp(X, "2" + I("n")) + " − 5" + X + "<sup>2</sup> + 4")}. Use ${M(I("f") + "(2) = 0")}.`, [nF(M(I("n") + " ="), 2)], `${M(I("f") + "(2) = " + sp("2", "2" + I("n")) + " − 20 + 4 = " + sp("2", "2" + I("n")) + " − 16")}, and ${M("16 = 2<sup>4</sup>")}.`, `${M(sp("2", "2" + I("n")) + " − 16 = 0")} ⇒ ${M("2" + I("n") + " = 4")} ⇒ ${M(I("n") + " = 2")}`),
     fieldSt(2, "Quadratic factor", "Find the quadratic factor", `Now ${fxM()} = ${M(X + "<sup>4</sup> − 5" + X + "<sup>2</sup> + 4")}, and both ${M(X + " + 1")} and ${M(X + " − 2")} are factors. Compare coefficients (constant term first, then substitute ${M(X + " = 1")} or compare ${M(X + "<sup>3</sup>")}).`, [nF("", 1), nF("", -2)], `Constant: ${M("(1)(−2)" + I("b") + " = 4")}, so ${M(I("b") + " = −2")}. ${M(X + "<sup>3</sup>")}: ${M("−1 + " + I("a") + " = 0")}.`, `${M(X + "<sup>4</sup> − 5" + X + "<sup>2</sup> + 4 = (" + X + " + 1)(" + X + " − 2)(" + X + "<sup>2</sup> + " + X + " − 2)")}`, { inline: `${M(X + "<sup>4</sup> − 5" + X + "<sup>2</sup> + 4 = (" + X + " + 1)(" + X + " − 2)(" + X + "<sup>2</sup> + ")}{0}${M(X + " + ")}{1}${M(")")}` }),
     fieldSt(2, "Solve", `Solve ${M(I("f") + "(" + X + ") = 0")}`, `Factorise the quadratic factor and set each factor to zero. Type all four solutions, separated by commas.`, [{ lab: M(X + " ="), chk: chkRoots([-1, 1, -2, 2]), ans: "-1, 1, -2, 2", wide: true }], `${M(X + "<sup>2</sup> + " + X + " − 2 = (" + X + " − 1)(" + X + " + 2)")}`, `${M("(" + X + " + 1)(" + X + " − 2)(" + X + " − 1)(" + X + " + 2) = 0")} ⇒ ${M(X + " = −1, 1, −2, 2")}`),
-  ], final: `${M(I("n") + " = 2")}; ${M(X + " = −2, −1, 1, 2")}` };
+  ], pic: () => polyPic([4, 0, -5, 0, 1]), final: `${M(I("n") + " = 2")}; ${M(X + " = −2, −1, 1, 2")}` };
 } },
 { lvl: "hard", id: "acsi20-7", src: "ACS (Independent) 2020 Year 3 Final Exam P1 Q7", make() {
   const eq = `(${I("y")} + 1)<sup>3</sup> − 7(${I("y")} + 1)<sup>2</sup> + 4${I("y")} + 16 = 0`;
@@ -2514,7 +2539,7 @@ const EXAM = [
       { h: `${M(I("f") + "(" + I("y") + ") = 0")}`, ok: false, fb: `Look inside the brackets: ${M("(" + I("y") + " + 1)<sup>3</sup>")}.` },
     ], `Compare with ${M(X + "<sup>3</sup> − 7" + X + "<sup>2</sup> + 4" + X + " + 12")}.`, "", `The equation is ${M(I("f") + "(" + I("y") + " + 1) = 0")}, so ${M(I("y") + " + 1 = −1, 2")} or ${M("6")}`),
     fieldSt(2, "Solve", `Solve for ${I("y")}`, `The roots of ${M(I("f") + "(" + X + ") = 0")} are ${M(X + " = −1, 2, 6")}. Set ${M(I("y") + " + 1")} equal to each. Type all the values, separated by commas.`, [{ lab: M(I("y") + " ="), chk: chkRoots([-2, 1, 5], { bad: `Check: ${M(I("y") + " + 1")} must equal ${M("−1")}, 2 or 6.` }), ans: "-2, 1, 5", wide: true }], `${M(I("y") + " + 1 = −1")} gives ${M(I("y") + " = −2")}.`, `${M(I("y") + " = −2, 1, 5")}`),
-  ], final: `${M(I("m") + " = 2")}; ${fxM()} = ${M(X + "<sup>3</sup> − 7" + X + "<sup>2</sup> + 4" + X + " + 12")}; ${M(I("y") + " = −2, 1, 5")}` };
+  ], pic: () => polyPic([12, 4, -7, 1], { rem: [[1, 10]], note: `The graph shows the roots of ${M(I("f") + "(" + X + ") = 0")}. Each value of ${X} then gives a value of ${I("y")}.` }), final: `${M(I("m") + " = 2")}; ${fxM()} = ${M(X + "<sup>3</sup> − 7" + X + "<sup>2</sup> + 4" + X + " + 12")}; ${M(I("y") + " = −2, 1, 5")}` };
 } },
 { lvl: "hard", id: "ntss21-10b", src: "New Town Secondary School 2021 Prelim P1 Q10(b)", make() {
   return { intro: `It is given that ${M(X + " − 3")} is a factor of ${M(I("g") + "(" + X + ") + 2")}, where ${M(I("g") + "(" + X + ")")} is a polynomial. Find the remainder when ${M(I("h") + "(" + X + ") = 4" + X + "<sup>3</sup> + " + I("g") + "(" + X + ") + 3")} is divided by ${M(X + " − 3")}.`, parts: [], stages: [
@@ -2544,7 +2569,7 @@ const EXAM = [
       { h: `${M(sp("2", I("y")) + " = " + fr(1, 3))} and two more values from the quadratic`, ok: false, fb: "In (iii) you showed the quadratic factor has no real roots." },
     ], "Use part (iii).", "", `${M(sp("2", I("y")) + " = " + fr(1, 3))}`),
     fieldSt(3, "Solve", `Find ${I("y")}`, `Take lg (or ln) of both sides of ${M(sp("2", I("y")) + " = " + fr(1, 3))}. Give ${I("y")} to 3 significant figures.`, [{ lab: M(I("y") + " ="), chk: chkNum(Math.log(1 / 3) / Math.log(2), { sf: true, bad: v => Math.abs(v - 1.58) < 0.01 ? `Check the sign: ${M(fr(1, 3))} is less than 1, so ${I("y")} is negative.` : `Not quite. ${M(I("y") + " = " + fr("lg " + fr(1, 3), "lg 2"))}.` }), ans: "-1.58" }], `${M(I("y") + " = " + fr("lg " + fr(1, 3), "lg 2"))}`, `${M(I("y") + " = " + fr("lg " + fr(1, 3), "lg 2") + " = −1.58")} (3 s.f.)`),
-  ], final: `Remainder ${M("−8")}; ${M(I("y") + " = −1.58")} (3 s.f.)` };
+  ], pic: () => polyPic(p, { rem: [[-1, -8]], note: `The graph shows the roots of ${M(I("f") + "(" + X + ") = 0")}. Each value of ${X} then gives a value of ${I("y")}.` }), final: `Remainder ${M("−8")}; ${M(I("y") + " = −1.58")} (3 s.f.)` };
 } },
 { lvl: "hard", id: "sst20-6", src: "School of Science and Technology 2020 Prelim P2 Q6", make() {
   const a = I("a"), pH = `2${X}<sup>3</sup> + 2${a}${X}<sup>2</sup> − ${X}<sup>2</sup> + ${a}${X} − ${a}`;
@@ -3267,7 +3292,7 @@ function renderDone() {
   const q = S.q;
   const fin = q.finalOverride ? q.final : q.final;
   if (TEST) { tDoneBox(); return; }
-  $("#scard").innerHTML = `<div class="donebox"><div class="dtitle">Well done ✓</div><div class="final">${fin}</div>
+  $("#scard").innerHTML = `<div class="donebox"><div class="dtitle">Well done ✓</div><div class="final">${fin}</div>${picOf(q)}
     <div class="acts">${q.calc ? `<button class="btn small" data-act2="calc">🖩 Check on the calculator</button>` : ""}<button class="btn primary" data-act2="next">Next question ↻</button></div></div>`;
   $("#scard").querySelectorAll("[data-act2]").forEach(b => b.onclick = () => { if (b.dataset.act2 === "next") newQuestion(); else openCalcModal(q.calc); });
 }
@@ -3482,7 +3507,7 @@ function tDots() {
 function tHelp(kind) { if (!TEST || !S.q || S.done) return; act(kind); }
 function tDoneBox() {
   const pts = tPoints(S), sm = tSummary(S);
-  $("#scard").innerHTML = `<div class="donebox"><div class="dtitle">Question ${TEST.i + 1} done: ${pts} / 10</div><div class="final">${S.q.final}</div>
+  $("#scard").innerHTML = `<div class="donebox"><div class="dtitle">Question ${TEST.i + 1} done: ${pts} / 10</div><div class="final">${S.q.final}</div>${picOf(S.q)}
     <div class="tfin"><span class="tdot ${tCls(pts)} sm"></span> ${tHelpText(sm)}.</div>
     <div class="acts"><button class="btn primary tNext">${tAllDone() ? "See my results" : "Next question"}</button></div></div>`;
   $("#scard .tNext").onclick = () => { if (tAllDone()) tSubmit(true); else tGo(tNextOpen()); };

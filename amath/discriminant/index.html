@@ -896,7 +896,7 @@ function renderBoard() {
   if (q.sk && q.sk.visible) h += `<h4>Sketch · <span class="m">${q.sk.title}</span></h4><div class="skwrap">${sketchSVG(q.sk, st && st.type === 'shade')}</div>`;
   if (q.nl && q.nl.visible) h += `<h4>Combine the conditions</h4><div class="skwrap">${numlineSVG(q.nl, st && st.type === 'numline')}</div>`;
   if (q.facts.length) h += `<h4>Key facts</h4><div class="facts">${q.facts.map(f => `<span class="fact">${f}</span>`).join('')}</div>`;
-  if (q.plot && !st) h += q.plot();
+  if (q.pic && !st && window.HubPic) h += HubPic.show(q.pic);
   $('#widget').innerHTML = h;
   if (st && st.type === 'eqboard') wireEqBoard(st);
   $('#widget').querySelectorAll('[data-band]').forEach(el => el.addEventListener('click', () => { if (S.busy) return; const sk = q.sk, b = +el.dataset.band; sk.sel[b] = !sk.sel[b]; renderBoard(); }));
@@ -1674,6 +1674,72 @@ function genIneq(level) {
   q.stages = pre.concat(ineqTail(q, level, special));
   return q;
 }
+/* ============ picture of the answer (drawn by HubPic when a question is finished) ============ */
+const pVal = (p, k) => pEval(toP(p), k == null ? 0 : k);
+const hpN = v => { const f = toFrac(v); return !f || f[1] > 60 ? HubPic.num(v, 2) : (f[0] < 0 ? MINUS : '') + (f[1] === 1 ? Math.abs(f[0]) : `{${Math.abs(f[0])}|${f[1]}}`); };
+const quadStat = D => Math.abs(D) < 1e-7 ? 0 : D > 0 ? 2 : -1;
+/* several quadratics on one set of axes: L = [{ c: [c, b, a], label, color }] */
+function parabPic(L, o) {
+  const pts = [], xs = [], ys = [0];
+  L.forEach(q => { const [c, b, a] = q.c, D = b * b - 4 * a * c, v = -b / (2 * a); xs.push(v); ys.push(c - b * b / (4 * a));
+    if (quadStat(D) === 0) { xs.push(v); pts.push({ x: v, y: 0, color: q.color }); }
+    else if (D > 0) [-1, 1].forEach(s => { const x = v + s * Math.sqrt(D) / (2 * a); xs.push(x); pts.push({ x, y: 0, color: q.color }); }); });
+  let x0 = Math.min(...xs), x1 = Math.max(...xs); const w = Math.max(1.6, (x1 - x0) * .35); x0 -= w; x1 += w;
+  let y0 = Math.min(...ys), y1 = Math.max(...ys); const amax = Math.max(...L.map(q => Math.abs(q.c[2]))), d = Math.max(y1 - y0, amax * 2.5, 2);
+  if (L.some(q => q.c[2] > 0)) y1 += d * .8; if (L.some(q => q.c[2] < 0)) y0 -= d * .8; y0 -= d * .15; y1 += d * .15;
+  return HubPic.graph({ x: [x0, x1], y: [y0, y1], curves: L.map(q => ({ f: x => q.c[2] * x * x + q.c[1] * x + q.c[0], label: q.label, color: q.color })).concat(o.curves || []), pts, title: o.title, note: o.note, aria: o.aria || 'Quadratic graphs and the x-axis' });
+}
+const statW = { 2: 'cuts the <i>x</i>-axis twice (two real roots)', 0: 'touches the <i>x</i>-axis (two equal roots)', '-1': 'does not meet the <i>x</i>-axis (no real roots)' };
+/* one value of k from each interval of a set, away from the ends */
+function setSample(set, ok) {
+  for (const I of set) { const fl = isFinite(I.lo), fh = isFinite(I.hi); if (fl && fh && I.hi - I.lo < 1e-9) continue;
+    const c = fl && fh ? [(I.lo + I.hi) / 2] : fh ? [2, 3, 1, 4].map(d => (Number.isInteger(I.hi) ? I.hi : Math.floor(I.hi) + 1) - d) : fl ? [2, 3, 1, 4].map(d => (Number.isInteger(I.lo) ? I.lo : Math.ceil(I.lo) - 1) + d) : [1, 0];
+    const v = c.find(ok); if (v !== undefined) return v; }
+  return null;
+}
+function setNot(set) { const e = [...new Set(set.flatMap(I => [I.lo, I.hi]))].filter(isFinite).sort((a, b) => a - b), g = [-Infinity, ...e, Infinity], out = [];
+  for (let i = 1; i < g.length; i++) { const m = !isFinite(g[i - 1]) ? (isFinite(g[i]) ? g[i] - 1 : 0) : !isFinite(g[i]) ? g[i - 1] + 1 : (g[i - 1] + g[i]) / 2; if (!inSet(set, m)) out.push(IV(g[i - 1], g[i], 0, 0)); }
+  return out; }
+/* ax^2 + bx + c with k inside: one k from the answer, the boundary k, and one k that fails */
+function kPic(A, B, C, kv, set, line) {
+  const at = k => [pVal(C, k), pVal(B, k), pVal(A, k)], ok = k => Math.abs(pVal(A, k)) > 1e-9;
+  if (!set.length) return '';
+  const L = [], add = (k, color, tail) => { if (k == null || !ok(k) || L.some(q => Math.abs(q.k - k) < 1e-9)) return; const c = at(k); L.push({ k, c, color, label: `${M(`${V(kv)} = ${numH(k)}`)}: ${statW[quadStat(c[1] * c[1] - 4 * c[2] * c[0])]}${tail}` }); };
+  const only = set.every(I => I.hi - I.lo < 1e-9);
+  if (only) { set.slice(0, 2).forEach((I, i) => add(I.lo, i ? 'purple' : 'green', '')); const k = set[0].lo; if (set.length === 1) { add(k + 2, 'orange', ''); add(k - 2, 'grey', ''); } }
+  else { add(setSample(set, ok), 'green', ' <b>✓</b>'); const e = setPoints(set).filter(ok); add(e[e.length - 1], 'blue', ''); add(setSample(setNot(set), ok), 'orange', ''); }
+  return parabPic(L, { title: line ? 'See it: the graph of curve minus line' : 'See it on the graph', note: line ? `The curve is above the line when (curve − line) stays above the ${V('x')}-axis. The green graph uses a value of ${V(kv)} from the answer.` : only ? `Only the ${set.length > 1 ? 'values' : 'value'} of ${V(kv)} in the answer ${set.length > 1 ? 'make' : 'makes'} the curve just touch the ${V('x')}-axis.` : `The green curve uses a value of ${V(kv)} from the answer. The others show what happens at the end point and outside the range.` });
+}
+/* the discriminant against k, for "show that" questions */
+function discPic(D, kv) {
+  if (pDeg(D) !== 2) return ''; const [c, b, a] = D, h = -b / (2 * a), K = c - b * b / (4 * a), s = Math.max(2.5, Math.min(6, Math.sqrt(Math.abs(K / a)) * 1.4)), up = a > 0, f = k => a * k * k + b * k + c, e = f(h + s);
+  return HubPic.graph({ x: [Math.min(h - s, -.5), Math.max(h + s, .5)], y: up ? [-(e - Math.min(K, 0)) * .12, e] : [e, -(e) * .12], curves: [{ f, label: M(`${DISC} = ${polyH(D, V(kv))}`), color: 'purple' }], pts: [{ x: h, y: K, label: `(${hpN(h)}, ${hpN(K)})`, color: 'red' }], xl: kv, yl: 'D',
+    title: `See it: the graph of the discriminant ${V('D')} against ${V(kv)}`, note: Math.abs(K) < 1e-9 ? `The graph only touches the ${V(kv)}-axis and never goes below it, so ${M(`${DISC} ≥ 0`)} for every value of ${V(kv)}.` : `The whole graph is ${up ? 'above' : 'below'} the ${V(kv)}-axis. Its ${up ? 'lowest' : 'highest'} value is ${numH(K)}, so ${M(`${DISC} ${up ? '&gt;' : '&lt;'} 0`)} for every value of ${V(kv)}.`, aria: 'Graph of the discriminant' });
+}
+const onePic = (A, B, C, note) => parabPic([{ c: [C, B, A], color: 'blue', label: M(`y = ${polyH([C, B, A])}`) }], { title: 'See it on the graph', note });
+/* a line and a curve Ax^2 + Bxy + Cy^2 + Dx + Ey + F = 0; ks = values of k to draw (null when there is no k) */
+function lcPic(cv, m, n, kv, set) {
+  const n0 = cv.cn, g = (z, k) => n0[z] ? pVal(n0[z], k) : 0, T = substitute(n0, m, n), moves = ['A', 'B', 'C', 'D', 'E', 'F'].some(z => n0[z] && !isConst(toP(n0[z])));
+  let ks = [null];
+  if (kv) { const e = setPoints(set), only = set.every(I => I.hi - I.lo < 1e-9); if (!e.length) return ''; ks = only ? (moves ? [e[e.length - 1]] : e.slice(0, 2)) : moves ? [e[e.length - 1]] : [setSample(set, () => true), e[e.length - 1], setSample(setNot(set), () => true)].filter(k => k != null); }
+  const only = kv && set.every(I => I.hi - I.lo < 1e-9), pts = [], cols = only || ks.length < 3 ? ['orange', 'purple'] : ['green', 'purple', 'orange'], k0 = kv ? ks[Math.min(1, ks.length - 1)] : null;
+  ks.forEach((k, i) => { const a = pVal(T[0], k), b = pVal(T[1], k), c = pVal(T[2], k), D = b * b - 4 * a * c, mm = pVal(m, k), nn = pVal(n, k), t = quadStat(D); if (Math.abs(a) < 1e-9 || t < 0) return;
+    (t === 0 ? [0] : [-1, 1]).forEach(s => { const x = (-b + s * Math.sqrt(Math.max(D, 0))) / (2 * a), y = mm * x + nn; pts.push({ x, y, color: cols[i], label: kv && ks.length > 1 ? '' : `(${hpN(x)}, ${hpN(y)})` }); }); });
+  const A = g('A', k0), B = g('B', k0), C = g('C', k0), D = g('D', k0), E = g('E', k0), F = g('F', k0), parts = [];
+  if (!C) parts.push(x => { const q = B * x + E; return Math.abs(q) < 1e-9 ? NaN : -(A * x * x + D * x + F) / q; });
+  else [1, -1].forEach(s => parts.push(x => { const p = B * x + E, q = A * x * x + D * x + F, d = p * p - 4 * C * q; return d < 0 ? NaN : (-p + s * Math.sqrt(d)) / (2 * C); }));
+  let xs = pts.map(p => p.x), ys = pts.map(p => p.y); const flat = !C && !B, circ = C && A;
+  if (flat && A) { const v = -D / (2 * A); xs.push(v); ys.push(parts[0](v)); }
+  if (circ) { for (let i = -300; i <= 300; i++) parts.forEach(f => { const y = f(i / 10); if (isFinite(y)) { xs.push(i / 10); ys.push(y); } }); }
+  if (C && !A && D) { const r = (E * E / (4 * C) - F) / D; xs.push(r, r - Math.sign(D * C) * 5); ys.push(-E / (2 * C) + 2, -E / (2 * C) - 2); }
+  if (B && !xs.length) { const r = Math.sqrt(Math.abs(F / B)) || 2; xs.push(-r, r); ys.push(-r, r); }
+  ks.forEach(k => { const mm = pVal(m, k), nn = pVal(n, k); if (xs.length) { const x = (Math.min(...xs) + Math.max(...xs)) / 2; ys.push(mm * x + nn); } });
+  const wx = Math.max(circ ? .8 : 1.5, (Math.max(...xs) - Math.min(...xs)) * (circ ? .1 : .35)), wy = Math.max(1.5, (Math.max(...ys) - Math.min(...ys)) * (circ ? .1 : .3));
+  let X = [Math.min(...xs) - wx, Math.max(...xs) + wx], Y = [Math.min(...ys) - wy, Math.max(...ys) + wy]; if (X[0] > 0 && X[0] < 4) X[0] = -.5; if (X[1] < 0 && X[1] > -4) X[1] = .5; if (Y[0] > 0 && Y[0] < (Y[1] - Y[0]) * 2) Y[0] = -wy * .3; if (Y[1] < 0 && -Y[1] < (Y[1] - Y[0]) * 2) Y[1] = wy * .3;
+  const curves = parts.map((f, i) => ({ f, color: 'blue', label: i ? '' : `the curve${kv && moves ? ` when ${M(`${V(kv)} = ${numH(k0)}`)}` : ''}` })), W = { 2: 'cuts the curve twice', 0: 'touches the curve (tangent)', '-1': 'does not meet the curve' };
+  ks.forEach((k, i) => { const mm = pVal(m, k), nn = pVal(n, k), t = quadStat(pVal(T[1], k) ** 2 - 4 * pVal(T[0], k) * pVal(T[2], k)); curves.push({ f: x => mm * x + nn, color: cols[i], label: `${M(`y = ${polyH([nn, mm])}`)}${kv ? ` (${M(`${V(kv)} = ${numH(k)}`)})` : ''}: ${W[t]}${kv && !only && ks.length === 3 && !i ? ' <b>✓</b>' : ''}` }); });
+  return HubPic.graph({ x: X, y: Y, h: 340, equal: !!circ, curves, pts, title: 'See it on the graph', note: !kv ? (pts.length ? `Every solution is a point that lies on both the line and the curve.` : 'The line and the curve have no point in common.') : only ? 'At the answer the line just touches the curve: they meet at one point only.' : ks.length === 3 ? `The green line uses a value of ${V(kv)} from the answer. The others show the end point, where the line is a tangent, and a value outside the range.` : `This is the end point of the range, where the line just touches the curve.`, aria: 'Line and curve' });
+}
 /* ============ Tab 2: nature of roots / conditions ============ */
 function natureQ() {
   const kase = pick(['gt', 'eq', 'lt']);
@@ -1691,6 +1757,7 @@ function natureQ() {
       opts: ['gt', 'eq', 'lt'].map(r => ({ h: words[r], ok: r === nat, why: `That needs ${M(`${DISC} ${REL[r]} 0`)}.` })),
       log: `${M(`${DISC} = ${numH(D)} ${REL[nat]} 0`)}, so ${words[nat]}.` })];
   q.final = `${M(`${DISC} = ${numH(D)}`)} &nbsp;⇒&nbsp; ${words[nat]}`;
+  q.pic = () => onePic(A, B, C, `The roots of the equation are where the curve meets the ${V('x')}-axis. This curve ${statW[quadStat(D)]}.`);
   return q;
 }
 /* build a "find k" question from a(k), b(k), c(k) */
@@ -1719,6 +1786,7 @@ function kQuestion(o) {
   }
   if (o.intAsk) { const it = intStage(set, kv, o.intAsk); q.stages.push(it.stage); q.final = `${M(setH(set, kv, sol.nums))}; ${o.intAsk} integer ${M(`${V(kv)} = ${it.ans}`)}`; }
   else q.final = M(setH(set, kv, sol.nums));
+  q.pic = () => kPic(A, B, C, kv, set);
   if (rel !== 'eq' && aZero && inSet(set, aZero.v)) q.note = `Strictly, ${M(`${V(kv)} ≠ ${aZero.h}`)} as well, because then the ${V('x')}${SUP2} term disappears. Many mark schemes accept the answer without it, but it is good to mention.`;
   return q;
 }
@@ -1871,7 +1939,7 @@ function lineQuestion(o) {
       st.push(fields({ pill: 'Point', title: 'The point of contact', ask: `Solve ${M(`${quadKH(a, b, c)} = 0`)} (a repeated root), then find ${V('y')} from the line.`, fields: [{ lab: `${V('x')} =`, kind: 'num', ans: x0, show: numT(x0) }, { lab: `${V('y')} =`, kind: 'num', ans: y0, show: numT(y0) }], hint: `For a repeated root ${M(`${V('x')} = ${fracH(`${MINUS}<i>b</i>`, '2<i>a</i>')}`)}.`, log: `Point of contact ${M(`(${numH(x0)}, ${numH(y0)})`)}` }));
       q.final = `The line is a tangent; it touches the curve at ${M(`(${numH(x0)}, ${numH(y0)})`)}.`;
     } else q.final = `${M(`${DISC} = ${numH(Dv)}`)}: the line ${words[nat]}.`;
-    q.stages = st; q.plot = () => plotLC(cv, m, n, null);
+    q.stages = st; q.pic = () => lcPic(cv, m, n);
     return q;
   }
   if (o.mode === 'coords') {
@@ -1881,7 +1949,7 @@ function lineQuestion(o) {
     const ys = roots.map(r => c0(m) * r.v + c0(n));
     st.push(fields({ pill: 'Find y', title: 'Find the y-coordinates', ask: `Substitute each ${V('x')} into the <b>line</b> ${M(`${V('y')} = ${subExpr}`)} (easier than the curve).`, fields: roots.map((r, i) => ({ lab: `${V('x')} = ${r.h}: &nbsp;${V('y')} =`, kind: 'num', ans: ys[i], show: numT(ys[i]) })), hint: 'Use the straight line: it is linear, so there is only one y for each x.', log: `Points: ${roots.map((r, i) => M(`(${r.h}, ${numH(ys[i])})`)).join(' and ')}` }));
     q.final = `The points are ${roots.map((r, i) => M(`(${r.h}, ${numH(ys[i])})`)).join(' and ')}.`;
-    q.stages = st; q.plot = () => plotLC(cv, m, n, null);
+    q.stages = st; q.pic = () => lcPic(cv, m, n);
     return q;
   }
   // mode k
@@ -1897,7 +1965,7 @@ function lineQuestion(o) {
     q.final += `; touches at ${M(`(${numH(x0)}, ${numH(y0)})`)} when ${M(`${V(kv)} = ${numH(kval)}`)}`;
   }
   q.stages = st;
-  q.plot = () => { const vals = setPoints(sol.set); if (!vals.length) return ''; const kval = vals[vals.length - 1]; return plotLC(cv, [pEval(m, kval)], [pEval(n, kval)], `${V(kv)} = ${numH(kval)}`, kval); };
+  q.pic = () => lcPic(cv, m, n, kv, sol.set);
   return q;
 }
 function genLine(level) {
@@ -1969,21 +2037,6 @@ function genLine(level) {
   return null;
 }
 /* a small accurate plot of a line and a y = quadratic curve (shown when done) */
-function plotLC(cv, m, n, label) {
-  if (cv.fam !== 'Y' || !isConst(cv.cn.A) || !isConst(cv.cn.D) || !isConst(cv.cn.F)) return '';
-  const a = c0(cv.cn.A), b = c0(cv.cn.D), c = c0(cv.cn.F), mm = c0(m), nn = c0(n);
-  const f = x => a * x * x + b * x + c, g = x => mm * x + nn;
-  const xv = -b / (2 * a); let x0 = xv - 6, x1 = xv + 6;
-  const ys = []; for (let x = x0; x <= x1; x += .25) { ys.push(f(x), g(x)); }
-  let y0 = Math.max(Math.min(...ys), f(xv) - 10), y1 = Math.min(Math.max(...ys), f(xv) + 30);
-  if (a < 0) { y0 = Math.max(Math.min(...ys), f(xv) - 30); y1 = Math.min(Math.max(...ys), f(xv) + 10); }
-  const W = 720, H = 300, X = x => (x - x0) / (x1 - x0) * W, Y = y => H - (y - y0) / (y1 - y0) * H;
-  let pc = '', pl = '';
-  for (let x = x0; x <= x1 + 1e-9; x += .05) { pc += (pc ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(f(x)).toFixed(1); }
-  pl = `M${X(x0)} ${Y(g(x0))} L${X(x1)} ${Y(g(x1))}`;
-  let ax = ''; if (y0 < 0 && y1 > 0) ax += `<line class="ax" x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}"/>`; if (x0 < 0 && x1 > 0) ax += `<line class="ax" x1="${X(0)}" y1="0" x2="${X(0)}" y2="${H}"/>`;
-  return `<h4>Graph${label ? ` · <span class="m">${label}</span>: the boundary case, where the line just touches the curve` : ''}</h4><div class="skwrap"><svg class="sk" viewBox="0 0 ${W} ${H}"><defs><clipPath id="plc"><rect width="${W}" height="${H}"/></clipPath></defs><g clip-path="url(#plc)">${ax}<path class="crv" d="${pc}"/><path class="lin" d="${pl}"/></g></svg></div>`;
-}
 /* ============ Tab 4: always positive / negative ============ */
 const ALW = {
   pos: { a: 'gt', d: 'lt', w: 'is always positive for all real values of <i>x</i>', short: 'always positive' },
@@ -2026,6 +2079,7 @@ function alwaysNumeric(level) {
   const T = type === 'line' ? 'pos' : type;
   if (type === 'line') {
     const m = nz(-4, 4), n = ri(-6, 6), curve = [C + n, B + m, A];
+    q.pic = () => lcPic(famY([A], [B + m], [C + n], 'k'), [m], [n]);
     q.text = `Show that the curve ${M(`y = ${polyH(curve)}`)} lies above the line ${M(`y = ${polyH([n, m])}`)} for all real values of ${V('x')}.`;
     st.push(eqBoardStage({ pill: 'Subtract', title: 'Curve above the line', sides: [polyToTerms(curve), polyToTerms([n, m])], rel: 'gt', goal: 'right', noNeg: true, kf: 'always',
       ask: `The curve is above the line when ${M(`${polyH(curve)} &gt; ${polyH([n, m])}`)}. Move every term to the <b>left</b> so the right-hand side is 0.` }));
@@ -2040,6 +2094,7 @@ function alwaysNumeric(level) {
       { h: `Since ${V('a')} ${REL[t.a]} 0, the curve is ${t.a === 'gt' ? 'always positive' : 'always negative'}.`, ok: false, why: `The sign of ${V('a')} only gives the shape. A U-shaped curve can still dip below the axis, so you need ${DISC} &lt; 0 too.` }],
     log: `${M(`<i>a</i> ${REL[t.a]} 0`)} and ${M(`${DISC} = ${numH(Dv)} &lt; 0`)}, so ${type === 'line' ? 'the curve lies above the line for all x' : 'it is ' + t.short} (shown).` }));
   q.stages = st; q.final = `${M(`<i>a</i> = ${numH(A)}`)}, ${M(`${DISC} = ${numH(Dv)} &lt; 0`)} &nbsp;⇒&nbsp; ${type === 'line' ? 'curve above the line for all x' : t.short} ✓`;
+  q.pic = q.pic || (() => onePic(A, B, C, `The whole curve is ${A > 0 ? 'above' : 'below'} the ${V('x')}-axis, so ${V('y')} is always ${A > 0 ? 'positive' : 'negative'}.`));
   return q;
 }
 function genAlways(level) {
@@ -2077,7 +2132,7 @@ function genAlways(level) {
       const ds = discStage(A, B, C, { kv, after: `${M(`${DISC} ${REL[t.d]} 0`)}: &nbsp;${relLine(D, t.d, kv)}` }); st.push(ds);
       const sol = solveStages(q, D, t.d, { kv });
       st.push(...sol.stages);
-      q.stages = st; q.final = M(setH(sol.set, kv, sol.nums));
+      q.stages = st; q.final = M(setH(sol.set, kv, sol.nums)); q.pic = () => kPic(A, B, C, kv, sol.set, type === 'line');
       return q;
     }
   }
@@ -2110,7 +2165,7 @@ function alwaysMedQ(o) {
   st.push(discStage(A, B, C, { kv, after: `${M(`${DISC} ${REL[t.d]} 0`)}: &nbsp;${relLine(D, t.d, kv)}` }));
   const sol = solveStages(q, D, t.d, { kv });
   st.push(...sol.stages);
-  q.stages = st; q.final = M(setH(sol.set, kv, sol.nums));
+  q.stages = st; q.final = M(setH(sol.set, kv, sol.nums)); q.pic = () => kPic(A, B, C, kv, sol.set);
   q.sol = sol;
   return q;
 }
@@ -2137,6 +2192,7 @@ function alwaysHardQ(o) {
     st.push(build({ pill: 'Answer', title: 'Final answer', v: kv, nums: allNums, extra: [], target: fin, special: true, ask: 'Build the values of ' + V(kv) + ' that satisfy both conditions.', hint: 'Read off the overlap. Mind which end points are included.', log: `Both: ${M(setH(fin, kv, allNums))}${fin.length ? '' : ` &nbsp;(the conditions never hold together)`}` }));
     if (intAsk) { const it = intStage(fin, kv, intAsk); st.push(it.stage); }
     q.stages = st;
+    q.pic = () => kPic(A, B, C, kv, fin);
     q.final = fin.length ? M(setH(fin, kv, allNums)) : `There are ${M(`no real values of ${V(kv)}`)}: ${M(`<i>a</i> ${REL[t.a]} 0`)} and ${M(`${DISC} ${REL[t.d]} 0`)} never happen together.`;
     return q;
 }
@@ -2214,6 +2270,7 @@ function showK(o) {
       log: good + ' (shown)' }));
     q.final = good;
   }
+  q.pic = () => discPic(D, kv);
   q.stages = st; return q;
 }
 function showNumeric() {
@@ -2229,7 +2286,7 @@ function showNumeric() {
     q.stages = [fields({ pill: 'Complete sq.', title: 'Complete the square', ask: `Write ${M(polyH(P))} as ${M(`<i>a</i>(${V('x')} + <i>h</i>)${SUP2} + <i>k</i>`)}.`, fields: [{ lab: '<i>a</i> =', kind: 'num', ans: A, show: numT(A) }, { lab: '<i>h</i> =', kind: 'num', ans: h, show: numT(h) }, { lab: '<i>k</i> =', kind: 'num', ans: K, show: numT(K) }],
       hint: `Factor ${numH(A)} out of the ${V('x')} terms, then halve the coefficient of ${V('x')} inside.`, log: `${M(`${polyH(P)} = ${sqH} ${K < 0 ? MINUS : '+'} ${numH(Math.abs(K))}`)}` }),
       choice({ pill: 'Conclude', title: 'Conclusion', ask: 'Which argument is correct?', opts: [{ h: good, ok: true }, { h: `${M(`${csBr(h, 'x')}${SUP2} &gt; 0`)} for all ${V('x')}, so it is ${neg ? 'less' : 'greater'} than ${numH(K)}.`, why: `At ${M(`${V('x')} = ${numH(-h)}`)} the square is 0, so “≥” is the right sign.` }, { h: `It is ${neg ? 'negative' : 'positive'} because ${V('a')} ${neg ? '&lt;' : '&gt;'} 0.`, why: 'The sign of a alone is not enough: you need the value of the square term and the constant.' }], log: good + ' (shown)' })];
-    q.final = good; return q;
+    q.final = good; q.pic = () => HubPic.quad(A, B, C, { v: 'x', tp: 1, note: `The ${neg ? 'highest' : 'lowest'} point is (${numH(-h)}, ${numH(K)}), so the whole curve is ${neg ? 'below' : 'above'} the ${V('x')}-axis.` }); return q;
   }
   if (t === 'tangent') {
     for (;;) { const alpha = pick([1, 2, -1]), m = nz(-4, 4), beta = ri(-5, 5), n = ri(-6, 6), bm = beta - m; if ((bm * bm) % (4 * alpha)) continue; const gamma = n + bm * bm / (4 * alpha); if (Math.abs(gamma) > 15) continue;
@@ -2244,7 +2301,7 @@ function showNumeric() {
   q.stages = [showWhatStage(want, null, 'eq'), abcStage([A], [B], [C]), discStage([A], [B], [C]),
     choice({ pill: 'Conclude', title: 'Conclusion', ask: `${M(`${DISC} = ${numH(D)}`)}.`, opts: [{ h: `Since ${M(`${DISC} = ${numH(D)} ${want === 'lt' ? '&lt;' : '&gt;'} 0`)}, the equation has ${want === 'lt' ? 'no real roots' : 'two real distinct roots'}.`, ok: true }, { h: `Since ${M(`${DISC} ${want === 'lt' ? '&lt;' : '&gt;'} 0`)}, the equation has ${want === 'lt' ? 'two equal roots' : 'no real roots'}.`, why: 'Match the sign to the nature: &gt; 0 two distinct, = 0 equal, &lt; 0 none.' }],
       log: `${M(`${DISC} = ${numH(D)} ${want === 'lt' ? '&lt;' : '&gt;'} 0`)}, so ${want === 'lt' ? 'no real roots' : 'two real distinct roots'} (shown).` })];
-  q.final = `${M(`${DISC} = ${numH(D)}`)} ✓`; return q;
+  q.final = `${M(`${DISC} = ${numH(D)}`)} ✓`; q.pic = () => onePic(A, B, C, `The curve ${statW[quadStat(D)]}.`); return q;
 }
 function cubicQ() {
   let A, B, C, r; do { A = pick([1, 1, 2, 3]); B = ri(-5, 5); C = ri(1, 9); r = nz(-4, 4); } while (B * B - 4 * A * C >= 0);
@@ -2255,7 +2312,7 @@ function cubicQ() {
     abcStage([A], [B], [C], { ask: `Now the quadratic factor ${M(`${polyH([C, B, A])} = 0`)}.` }), discStage([A], [B], [C]),
     choice({ pill: 'Conclude', title: 'Conclusion', ask: `${M(`${DISC} = ${numH(B * B - 4 * A * C)}`)} for the quadratic factor.`, opts: [{ h: `The quadratic factor has no real roots (${DISC} &lt; 0), so ${M(`${V('x')} = ${numH(r)}`)} is the only real root.`, ok: true }, { h: 'A cubic always has three real roots.', why: 'A cubic has at least one real root, but it can have only one: here the quadratic factor gives none.' }, { h: `The quadratic factor gives two more roots, so there are three.`, why: 'Its discriminant is negative, so it has no real roots.' }],
       log: `${M(`${DISC} = ${numH(B * B - 4 * A * C)} &lt; 0`)}: the quadratic factor has no real roots, so ${M(`f(${V('x')}) = 0`)} has only one real root, ${M(`${V('x')} = ${numH(r)}`)}.` })];
-  q.final = `Only real root: ${M(`${V('x')} = ${numH(r)}`)}`; return q;
+  q.final = `Only real root: ${M(`${V('x')} = ${numH(r)}`)}`; q.pic = () => { const f = x => pEval(cub, x), s = 2.2, t = [f(r - 1), f(r + 1)]; return HubPic.graph({ x: [Math.min(r, 0) - s, Math.max(r, 0) + s], y: [Math.min(t[0], f(0), 0) * 1.25 - 1, Math.max(t[1], f(0), 0) * 1.25 + 1], curves: [{ f, label: M(`y = ${polyH(cub)}`), color: 'blue' }], pts: [{ x: r, y: 0, label: `x = ${hpN(r)}`, color: 'red' }], title: 'See it on the graph', note: `The curve crosses the ${V('x')}-axis only once.` }); }; return q;
 }
 function linK() { return [ri(-4, 4), pick([1, 1, 2, -1, 3])]; }
 function genShow(level) {

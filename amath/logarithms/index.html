@@ -1975,6 +1975,7 @@ function doubling(level) {
     Part('(c)', `Find the time taken for the number of bacteria to reach ${X1}.`, lnSolveStages({ expH: `<i>e</i><sup><i>kt</i></sup>`, iso: X1 / N0, isoTxt: String(X1 / N0), powH: '<i>kt</i>', ans: tX, ansLabel: '<i>t</i> ≈', base: 'e', fopts: { rel: 0.006 } })),
   ], { fig: () => fig(false), endFig: () => fig(true) });
 }
+const endPic = fn => window.HubPic ? HubPic.show(fn) : '';
 function invest() {
   const P0 = pick([5000, 10000, 15000, 8000]), r = pick([2.5, 3, 4, 2.75, 3.5]), n1 = pick([5, 8, 10]), mult = pick([1.5, 2, 1.8]);
   const g = 1 + r / 100, A1 = P0 * g ** n1, target = P0 * mult, nX = Math.log(mult) / Math.log(g), nWhole = Math.ceil(nX - 1e-9);
@@ -1985,7 +1986,7 @@ function invest() {
       ...lnSolveStages({ expH: `(${gT})<sup><i>n</i></sup>`, baseH: `${gT}`, iso: mult, isoTxt: String(mult), powH: '<i>n</i>', ans: nX, ansLabel: '<i>n</i> ≈', base: 10, isoAsk: `Solve ${M(`${P0}(${gT})<sup><i>n</i></sup> = ${target}`)} first. Divide by ${P0}.`, why: 'The amount only exceeds the target after this time.' }),
       fields('Whole years', `${M('<i>n</i>')} must be a whole number of years.`, [F('<i>n</i> =', 'num', String(nWhole))], { log: `least <i>n</i> = ${nWhole}`, hint: 'Round up, not to the nearest: the amount must be more than the target.' }),
     ]),
-  ]);
+  ], { endFig: () => endPic(() => HubPic.graph({ x: [-nWhole * .05, nWhole * 1.35], y: [0, target * 1.25], y0off: true, xl: 'n', yl: 'A', curves: [{ f: n => n < 0 ? NaN : P0 * g ** n, label: M(`<i>A</i> = ${P0}(${gT})<sup><i>n</i></sup>`), color: 'blue' }], lines: [{ y: target, color: 'orange' }], pts: [{ x: 0, y: P0, label: `${P0}`, color: 'blue' }, { x: n1, y: A1, label: `(${n1}, ${Math.round(A1)})`, color: 'blue' }, { x: nX, y: target, label: `n ≈ ${sf(nX)}`, color: 'red' }], title: 'See it on the graph', note: `The curve crosses the target line $${target.toLocaleString('en')} at ${M(`<i>n</i> ≈ ${sf(nX)}`)}, so the first whole number of years after that is ${nWhole}.`, aria: 'Growth curve' })) });
 }
 function phScale() {
   const c = pick([3.2, 2.5, 6.3, 1.8]), e = pick([4, 5, 3, 6]), pH1 = -Math.log10(c * 10 ** -e), pH2 = pick([5.5, 4.2, 8.3, 2.9]), H2 = 10 ** -pH2;
@@ -1997,7 +1998,7 @@ function phScale() {
     ]),
     Part('(c)', `The solution in (b) is diluted so that ${M('[H<sup>+</sup>]')} is divided by 10. How does the pH change?`, [choice('Effect of dividing by 10', `${M(`${MINUS}lg${big(frac('[H<sup>+</sup>]', 10))} = ${MINUS}lg[H<sup>+</sup>] + lg 10`)}. So the new pH is…`, [
       { h: `1 more than before (${pH2 + 1})`, ok: true }, { h: `1 less than before (${+(pH2 - 1).toFixed(1)})`, why: 'Check the signs: −lg(H/10) = −lg H + lg 10.' }, { h: `10 times as much`, why: 'The log turns dividing by 10 into subtracting 1 inside, which adds 1 to the pH.' }, { h: 'the same', why: 'The concentration changed, so the pH changes too.' }], { log: `new pH = ${pH2} + 1 = ${+(pH2 + 1).toFixed(1)}`, reason: 'Each factor of 10 in the concentration changes the pH by 1.' })]),
-  ]);
+  ], { endFig: () => endPic(() => HubPic.numline({ from: 0, to: 14, step: 1, rows: [{ a: 0, b: 7, ac: true, bc: false, color: 'orange', label: 'acidic: pH below 7' }, { a: 7, b: 14, ac: false, bc: true, color: 'purple', label: 'alkaline: pH above 7' }], marks: [{ x: pH1, label: `"(a)" ${sf(pH1)}` }, { x: pH2, label: `"(b)" ${pH2}` }, { x: pH2 + 1, label: `"(c)" ${+(pH2 + 1).toFixed(1)}` }], title: 'See it on the pH scale', note: `Each step of 1 to the right means ${M('[H<sup>+</sup>]')} is divided by 10.` })) });
 }
 function decibel() {
   const e1 = pick([5, 6, 4]), L2 = pick([85, 95, 75]), dL = pick([20, 30, 10]);
@@ -2009,7 +2010,7 @@ function decibel() {
       fields('Index form', `${M(`${frac('<i>I</i>', '10<sup>−12</sup>')} = 10<sup>${L2 / 10}</sup>`)}. Find ${M('<i>I</i>')} (3 s.f. or a power of 10).`, [F('<i>I</i> =', 'approx', `10^(${(L2 - 120) / 10})`, { val: I2 })], { log: `<i>I</i> = 10<sup>${L2 / 10}</sup> × 10<sup>−12</sup> = 10<sup>${String((L2 - 120) / 10).replace('-', MINUS)}</sup>` }),
     ]),
     Part('(c)', `How many times more intense is a ${70 + dL} dB sound than a 70 dB sound?`, [fields('Compare', `Each 10 dB is one more power of 10 in ${M('<i>I</i>')}.`, [F('ratio =', 'num', String(10 ** (dL / 10)))], { log: `ratio = 10<sup>${dL / 10}</sup> = ${10 ** (dL / 10)}`, hint: `${M(`<i>L</i><sub>1</sub> ${MINUS} <i>L</i><sub>2</sub> = 10 lg${big(frac('<i>I</i><sub>1</sub>', '<i>I</i><sub>2</sub>'))}`)}` })]),
-  ]);
+  ], { endFig: () => endPic(() => HubPic.numline({ from: 0, to: 120, step: 10, rows: [], marks: [{ x: 120 - 10 * e1, label: `"(a)" ${120 - 10 * e1}` }, { x: L2, label: `"(b)" ${L2}` }], title: 'See it on the decibel scale', note: `Each step of 10 dB to the right means the intensity ${M('<i>I</i>')} is multiplied by 10.` })) });
 }
 function halfLife() {
   const h = pick([5, 8, 12, 30, 1600]), m0 = pick([100, 80, 500]), pc = pick([10, 5, 20]);
@@ -2020,7 +2021,7 @@ function halfLife() {
       alg('Rearrange', ALG_ASK('k'), [[AX(-h)], [AC(1, 'ln ½')]], { v: 'k' }),
       fields('Simplify', `Use ${M(`ln ½ = ${MINUS}ln 2`)} to write ${M("<i>k</i>")} exactly.`, [F('<i>k</i> =', 'num', `ln(2)/${h}`, { exact: true })], { log: `${MINUS}${h}<i>k</i> = ln ½ = ${MINUS}ln 2, so <i>k</i> = ${frac('ln 2', h)}`, hint: `${M('ln <i>e</i><sup><i>k</i></sup> = <i>k</i>')}, and ${M(`ln ½ = ${MINUS}ln 2`)}.` })]),
     Part('(b)', `How long does it take until only ${pc}% of the substance is left?`, lnSolveStages({ expH: `<i>e</i><sup>${MINUS}<i>kt</i></sup>`, iso: pc / 100, isoTxt: String(pc / 100), powH: `${MINUS}<i>kt</i>`, ans: t, ansLabel: '<i>t</i> ≈', base: 'e', fopts: { rel: 0.006 } })),
-  ]);
+  ], { endFig: () => endPic(() => HubPic.graph({ x: [-t * .05, t * 1.25], y: [-m0 * .08, m0 * 1.12], xl: 't', yl: 'm', curves: [{ f: x => x < 0 ? NaN : m0 * Math.exp(-k * x), label: M(`<i>m</i> = ${m0}<i>e</i><sup>${MINUS}<i>kt</i></sup>`), color: 'blue' }], pts: [{ x: 0, y: m0, label: `${m0}`, color: 'blue' }, ...[1, 2, 3].filter(n => n * h < t * .97).map(n => ({ x: n * h, y: m0 / 2 ** n, label: '', color: 'blue' })), { x: t, y: m0 * pc / 100, label: `(${sf(t)}, ${m0 * pc / 100})`, color: 'red' }], title: 'See it on the graph', note: `Every ${h} years (blue dots) the mass halves. Only ${pc}% is left at the red point.`, aria: 'Decay curve' })) });
 }
 function twoModels() {
   for (;;) {
@@ -2051,7 +2052,7 @@ function logistic() {
       ...lnSolveStages({ expH: `<i>e</i><sup>${MINUS}${r}<i>t</i></sup>`, iso: eVal, isoTxt: `${nTxt(inner)}/${S0 - 1}`, powH: `${MINUS}${r}<i>t</i>`, ans: t, ansLabel: '<i>t</i> ≈', base: 'e', isoAsk: 'Subtract 1, then divide.' }),
       fields('Whole days', `${M('<i>N</i>')} passes ${target} during day ${Math.ceil(t)}.`, [F('days =', 'num', String(Math.ceil(t)))], { log: `lessons suspended after ${Math.ceil(t)} days`, hint: 'Round up.' }),
     ]),
-  ]);
+  ], { endFig: () => endPic(() => HubPic.graph({ x: [-t * .05, t * 1.9], y: [-S0 * .06, S0 * 1.12], xl: 't', yl: 'N', curves: [{ f: x => x < 0 ? NaN : S0 / (1 + (S0 - 1) * Math.exp(-r * x)), label: M('<i>N</i>'), color: 'blue' }], lines: [{ y: target, color: 'orange' }], pts: [{ x: t, y: target, label: `t ≈ ${sf(t)}`, color: 'red' }], title: 'See it on the graph', note: `The number infected passes ${target} at ${M(`<i>t</i> ≈ ${sf(t)}`)}. The curve then levels off near ${S0}, the whole school.`, aria: 'Growth curve that levels off' })) });
 }
 function genWord(level) {
   const pp = ppMaybe('word', level); if (pp) return pp;
@@ -3067,7 +3068,7 @@ function buildCheck() {
 function figFor(st) { return st.fig || part_().fig || S.Q.fig || ''; }
 function renderWidget() {
   const w = $('#widget');
-  if (S.view != null) { const vp = S.Q.parts[S.view], f = vp.endFig || (S.Q.endFig && S.view < S.pi ? S.Q.endFig : null) || vp.fig || S.Q.endFig || S.Q.fig || ''; w.innerHTML = f ? `<h4>Graph</h4>${typeof f === 'function' ? f() : f}` : ''; return; }
+  if (S.view != null) { const vp = S.Q.parts[S.view], f = vp.endFig || (S.done ? S.Q.endFig : null) || vp.fig || S.Q.fig || ''; w.innerHTML = f ? `<h4>Graph</h4>${typeof f === 'function' ? f() : f}` : ''; return; }
   if (S.done) { const f = S.Q.endFig || S.Q.fig || ''; w.innerHTML = f ? `<h4>Graph</h4>${typeof f === 'function' ? f() : f}` : ''; return; }
   const st = stage();
   let h = '';
