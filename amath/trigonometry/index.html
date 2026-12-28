@@ -5206,6 +5206,15 @@ const DEGR = Math.PI / 180;
 const QNAME = ['', '1st', '2nd', '3rd', '4th'];
 const note = work => ({ type: 'note', work });
 
+// Picture of the answer: a wave over [0, x1] with the answers marked. It goes on the last part, so it never gives a later part away.
+const wavePic = (f, x1, pts, o) => () => {
+  const ys = [0]; for (let i = 0; i <= 300; i++) ys.push(f(x1 * i / 300));
+  const lo = Math.min(...ys), hi = Math.max(...ys), p = (hi - lo) * .2;
+  return HubPic.graph(Object.assign({ x: [-x1 * .05, x1 * 1.06], y: [lo - p, hi + p], curves: [{ f, a: 0, b: x1 }], pts, title: 'See it on the graph' }, o));
+};
+const lastPic = (parts, pic) => { parts[parts.length - 1].pic = pic; };
+const n3 = x => num(x, 3).replace('-', '−'), ptXY = (x, y) => `(${n3(x)}, ${n3(y)})`;
+
 // Ferris wheel / tides: y = C − A cos(kt) or C + A cos(kt)
 BUILDERS.tide = (R) => {
   const ferris = R.chance(0.5);
@@ -5266,6 +5275,12 @@ BUILDERS.tide = (R) => {
       choice(ferris ? `So how long is the cart above ${H} m in each revolution?` : `A day has ${24 / T} cycles. What is the total time?`, `$${nf(perDay)}$ ${unitT}s`,
         [[`$${nf(T - perCycle)}$ ${unitT}s`, `That is the time when ${y} is below ${H}.`], ferris ? [`$${nf(perCycle / 2)}$ ${unitT}s`, `Use the whole interval between the two times.`] : [`$${nf(perCycle)}$ ${unitT}s`, `That is for one 12-hour cycle. There are 2 cycles in 24 hours.`]],
         [ferris ? `Time above ${H} m $= ${nf(perDay)}$ minutes` : `Total $= ${24 / T} × ${nf(perCycle)} = ${nf(perDay)}$ hours`])] }) }];
+  {
+    const end = ferris ? T : 24, on = [], inside = t => val(t) >= H; let from = inside(0) ? 0 : null;
+    for (let i = 1; i <= 4800; i++) { const t = end * i / 4800, ok = inside(t); if (ok && from == null) from = t; if (from != null && (!ok || i === 4800)) { on.push([from, t]); from = null; } }
+    lastPic(parts, wavePic(val, end, on.flat().filter(t => t > 0 && t < end).map(t => ({ x: t, y: H, label: n3(t), color: 'orange' })), { xl: 't', yl: y, lines: [{ y: H }], shade: on.map(([a, b]) => ({ a, b, f: val, g: () => H, color: 'green' })),
+      note: `The shaded parts are where the graph is above the line ${y} = ${H}. Their widths add up to ${nf(perDay)} ${unitT}s.` }));
+  }
   return { title: ferris ? 'Ferris wheel model' : 'Tides at a jetty', story, src, marks: [2, 2, 2, 4], checks: [[`${C} ${s > 0 ? '+' : '-'} ${A}cos(${kd} × ${t0})`, val(t0)]], parts };
 };
 
@@ -5580,6 +5595,8 @@ BUILDERS.tideR = (R) => {
         [[`$t/${m} - ${aL} = -pi/2$, so $t = ${nf(m * (al - Math.PI / 2))}$`, `That gives a negative t. Take the next angle where sin = −1.`], [`$t = ${nf(tHi + m * Math.PI / 2)}$`, `Solve sin(…) = −1 directly: the angle must be 3π⁄2.`]],
         [`$t = ${m}(3pi/2 + ${aL}) = ${nf(tLo)}$`]),
       choice(`So what is the interval?`, `$${nf(tLo - tHi)}$ hours`, [[`$${nf(2 * m * Math.PI)}$ hours`, `That's the time from one high tide to the next high tide.`]], [`Interval $= ${nf(tLo)} - ${nf(tHi)} = ${nf(tLo - tHi)}$ hours`])] }) }];
+  lastPic(parts, wavePic(t => C + a * Math.sin(t / m) - b * Math.cos(t / m), Math.max(24, tLo * 1.1), [{ x: tHi, y: C + Rv, label: ptXY(tHi, C + Rv), color: 'orange' }, { x: tLo, y: C - Rv, label: ptXY(tLo, C - Rv), color: 'green' }],
+    { xl: 't', yl: 'H', note: 'High tide is the first highest point, and low tide is the first lowest point after it.' }));
   return { title: 'Tide height (R-formula)', story: `The height of the water, H metres, at a harbour is modelled by $H = ${H}$, where t is the time in hours after midnight.`, src: 'FMSS 2025 P2 Q8, HGS 2023 P2 Q8', marks: [4, 2, 3],
     checks: [[`${C} + ${Rs}sin(1.3/${m} - ${al})`, C + a * Math.sin(1.3 / m) - b * Math.cos(1.3 / m)]], parts };
 };
@@ -5870,6 +5887,11 @@ BUILDERS.maxMinX = (R) => {
         [[`Amplitude $${2 * A}$, period $${U(per)}$`, `The amplitude is |a|, half the distance from the greatest to the least value.`], [`Amplitude $${A}$, period $${U(360 * b)}$`, `Period $= ${plain(U(360))} ÷ b$, not × b.`]].concat(c ? [[`Amplitude $${A + Math.abs(c)}$, period $${U(per)}$`, `The constant ${c} moves the curve up or down. It doesn't change the amplitude.`]] : []).filter(w => w[0] !== `Amplitude $${A}$, period $${U(per)}$`),
         [`Amplitude $= ${A}$`, `Period $= ${unit === 'rad' ? '2pi' : '360deg'}/${b} = ${U(per)}$`])] }) },
     partMM('max'), partMM('min')];
+  {
+    const u = unit === 'rad' ? DEGR : 1, mark = (x, yv, color) => ({ x: x * u, y: yv, label: `(${plain(U(x)).replace(/(\d*π)\/(\d+)/, '{$1|$2}')}, ${n3(yv)})`, color });
+    lastPic(parts, wavePic(x => f(x / u), 360 * u, xMax.map(x => mark(x, c + A, 'orange')).concat(xMin.map(x => mark(x, c - A, 'green'))),
+      { deg: unit === 'deg', pi: unit === 'rad', note: 'The highest points give the greatest value, and the lowest points give the least value.' }));
+  }
   return { title: 'Greatest and least values', story: `It is given that $y = ${ex}$ for ${RANGE_TXT(0, hi, 'x', unit, false)}.`, marks: [2, 2, 2],
     checks: [[ex, f(0.7 / DEGR), 'x', 0.7]], parts };
 };
@@ -5965,6 +5987,7 @@ BUILDERS.periodic = (R) => {
           [[`$${num(Math.abs(u1), 4)}$ and $${num(Math.PI - Math.abs(u1), 4)}$`, r < 0 ? `sin is negative, so the angles are in the 3rd and 4th quadrants.` : `Check the quadrants.`], [`$${num(us[0], 4)}$ and $${num(us[0] + Math.PI, 4)}$`, `For sin the two angles are α and π − α (or π + α and 2π − α), not α and α + π.`]].filter(w => w[0] !== `$${num(us[0], 4)}$ and $${num(us[1], 4)}$`),
           [`Basic angle $= sin^-1(${num(Math.abs(r), 4)}) = ${num(Math.abs(u1), 4)}$`, `$pi t/12 = ${num(us[0], 4)}$ or $${num(us[1], 4)}$`]),
         choice(`Change to t, then to clock times.`, `${clock(ts[0])} and ${clock(ts[1])}`, [[`${clock(ts[0] - 9)} and ${clock(ts[1] - 9)}`, `t is hours after 9 a.m.: add t to 9 a.m.`]], [`$t = ${num(ts[0], 4)}$ or $t = ${num(ts[1], 4)}$`, `Times: ${clock(ts[0])} and ${clock(ts[1])}`])] }) }];
+    lastPic(parts, wavePic(t => a * Math.sin(Math.PI * t / 12) + c, 24, ts.map(t => ({ x: t, y: X, label: clock(t), color: 'orange' })), { xl: 't', yl: 'T', lines: [{ y: X }], note: `The graph meets the line T = ${X} at the two times. Here t is the number of hours after 9 a.m.` }));
     return { title: 'Temperature model', story: `The temperature of a city on a certain day varies from a low of ${L} °C at 3 a.m. to a high of ${H} °C at 3 p.m. The temperature, T °C, is modelled by $T = a sin(bt) + c$, where t is the time in hours after 9 a.m. and a, b and c are positive constants.`, marks: [2, 1, 2, 4],
       checks: [[`${aS}sin(pi × ${t0}/12) + ${cS}`, T0]], parts };
   }
@@ -5988,6 +6011,7 @@ BUILDERS.periodic = (R) => {
       choice(`cos is negative in the 2nd and 3rd quadrants. With basic angle $β = cos^-1(${fr(h, A).s}) = ${num(beta, 4)}$, what are the first two values of $${arg}$?`, `$pi - ${num(beta, 4)}$ and $pi + ${num(beta, 4)}$`, [[`$${num(beta, 4)}$ and $2pi - ${num(beta, 4)}$`, `Those are where cos is positive.`], [`$pi - ${num(beta, 4)}$ and $2pi - ${num(beta, 4)}$`, `The 3rd-quadrant angle is π + β.`]],
         [`$${arg} = ${num(Math.PI - beta, 4)}$ or $${num(Math.PI + beta, 4)}$`]),
       choice(`Multiply by $${m}/pi$. What are the times?`, `$t = ${num(tA, 3)}$ and $t = ${num(tB, 3)}$`, [[`$t = ${num((Math.PI - beta) / m, 3)}$ and $t = ${num((Math.PI + beta) / m, 3)}$`, `t = angle × ${m} ⁄ π, not angle ÷ ${m}.`]], [`$t = ${num(tA, 3)}$ s or $t = ${num(tB, 3)}$ s`])] }) }];
+  lastPic(parts, wavePic(t => -A * Math.cos(Math.PI * t / m), 2 * m, [tA, tB].map(t => ({ x: t, y: h, label: ptXY(t, h), color: 'orange' })), { xl: 't', yl: 'd', lines: [{ y: h }], note: `The mass starts at C, ${A} cm below B. It passes the line d = ${h} on the way up and again on the way down.` }));
   return { title: 'Mass on a spring', story: `A mass on a spring is pulled down to a point C below its rest position B and released. It then moves up and down between C and a point A above B. Its displacement above B, d cm, t seconds after release is modelled by $d = -${A}cos(${arg})$.`, marks: [1, 2, 2, 4],
     checks: [[`-${A}cos(pi × ${t1}/${m})`, d1]], parts };
 };
@@ -6158,6 +6182,7 @@ BUILDERS.springR = (R) => {
     { kind: 'solve', ask: `Find the time at which the mass first reaches its greatest distance from X.`, build: () => ({ answer: { text: `$t = ${num(tMax, 3)}$ s`, xs: [] }, stages: [
       choice(`The greatest distance is when $sin(${k}t + ${aL}) = 1$. What is t?`, `$${k}t + ${aL} = pi/2$, so $t = ${num(tMax, 3)}$`, [[`$${k}t = pi/2$, so $t = ${num(Math.PI / 2 / k, 3)}$`, `Include α: the angle is ${k}t + ${aL}.`], [`$${k}t + ${aL} = 1$, so $t = ${num((1 - al) / k, 3)}$`, `sin u = 1 when u = π⁄2, not when u = 1.`]],
         [`$${k}t + ${aL} = pi/2$`, `$t = (pi/2 - ${aL})/${k} = ${num(tMax, 3)}$ s`])] }) }];
+  lastPic(parts, wavePic(t => a * Math.sin(k * t) + b * Math.cos(k * t), Tp, [{ x: tMax, y: Rv, label: ptXY(tMax, Rv), color: 'orange' }], { xl: 't', yl: 'x', note: `The first highest point is the first time that the mass is ${Rv} mm from X.` }));
   return { title: 'Oscillating mass (R-formula)', story: `A mass on a spring moves up and down about its rest position X. Its displacement from X, x mm, at time t seconds is modelled by $x = ${a}sin(${k}t) + ${b}cos(${k}t)$.`, marks: [3, 2, 2],
     checks: [[`${Rv}sin(${k} × 0.3 + ${al})`, a * Math.sin(0.3 * k) + b * Math.cos(0.3 * k)]], parts };
 };
@@ -6329,7 +6354,11 @@ BUILDERS.rRestrict = (R) => {
           { reason: `The usual greatest value p + R needs cos(θ + α) = 1, which only happens at 0° or 360°. On a restricted range you look at the cosine graph over that interval instead.` }),
         choice(`So what is the largest value?`, `$${num(val)}$`, [atU === 360 ? [`$${num(p + Rv / 2)}$`, `cos 360° = 1, not ½.`] : [`$${p + Rv}$`, `That needs cos(θ + α) = 1, which doesn't happen in this interval.`],
           [`$${num(val === p - Rv / 2 ? p + Rv / 2 : p - Rv / 2)}$`, `Work out cos ${atU}° carefully, then multiply by ${Rv} and add ${p}.`]],
-          [`$${p} + ${Rv}cos(${atU}deg) = ${valD} = ${num(val)}$`], { reason: `Substitute the angle where cos(θ + α) is largest into p + R cos(θ + α).` })] }) }] };
+          [`$${p} + ${Rv}cos(${atU}deg) = ${valD} = ${num(val)}$`], { reason: `Substitute the angle where cos(θ + α) is largest into p + R cos(θ + α).` })] }), pic: () => {
+        const F = u => p + Rv * Math.cos(u * DEGR), end = (u) => ({ x: u, y: F(u), label: u === atU ? `(${u}°, ${n3(F(u))})` : `${u}°`, color: u === atU ? 'orange' : 'blue' });
+        return HubPic.graph({ x: [-20, 440], y: [Math.min(0, p - Rv) - Rv * .3, p + Rv * 1.35], deg: true, xl: 'θ + α', curves: [{ f: F, a: 0, b: 420, color: 'grey', width: 1.6 }, { f: F, a: lo, b: hi, width: 4 }],
+          pts: [...new Set([lo, hi, atU])].map(end), title: 'See it on the graph', note: 'Only the thick part of the curve is allowed. Its highest point gives the largest value.' });
+      } }] };
 };
 BUILDERS.tan2Surd = (R) => {
   const [kd, quad, solveT, t, tS, sec2S, tAlt, wq] = R.pick([
@@ -8938,6 +8967,7 @@ function StageRunner(el, plan, opts) {
       look = `<div class="look"><h4>Look back</h4><p>The graph of the left side minus the right side crosses zero exactly at your answers.</p>${plotSVG({ x0: lo, x1: hi, y0: -span, y1: span, xstep: (hi - lo) > 400 ? 180 : (hi - lo) <= 180 ? 45 : 90, xfmt: opts.unit === 'rad' ? radFmt : null,
         fns: [{ f: x => opts.g(RAD(x)) }], points: (ans && ans.xs) || [], label: 'Graph check' })}</div>`;
     }
+    if (!look && opts.pic) look = HubPic.show(opts.pic);
     card.innerHTML = `<div class="finish"><h3>${ans && ans.text ? 'Solved' : 'Part complete'}</h3>${ans && ans.text ? `<p class="answer">${mathHTML(ans.text)}</p>` : ''}
       ${solving ? `<p>You used Show solution here. Read through the working, then try a similar question yourself.</p>` : decisions ? `<p>${first} of ${decisions} decisions right first time.${first === decisions ? ' Every step was planned correctly.' : ' Look again at the steps you missed in the working.'}</p>` : ''}${look}
       ${opts.again !== false ? `<div class="row"><button class="btn" data-again>${solving ? 'Try it myself' : 'Try again'}</button></div>` : ''}</div>`;
@@ -8960,6 +8990,23 @@ function MultiPart(el, parts, opts) {
   };
   open(0);
 }
+// ---------- picture of the answer for R-form parts ----------
+function rPic(r, q, maxOnly) {   // the graph of the expression, with its greatest and least points marked
+  const I = PLANS.rInfo(r), rad = I.unit === 'rad'; if (!/^[a-zθφα]$/i.test(I.v)) return '';
+  if (q.type === 'recip' && q.k <= I.Rv) return '';
+  const g = PLANS.maxminFn(r, q), V = PLANS.maxminValues(r, q), D = Math.PI / 180, end = rad ? 2 * Math.PI : 360, f = x => g(rad ? x : x * D);
+  const N = 7200, pts = [], tol = 1e-3 * (V.max - V.min); let nMin = 0, nMax = 0;
+  const lab = (x, y) => `(${rad ? HubPic.num(x, 2) : HubPic.num(x, 1) + '°'}, ${HubPic.num(y, 2)})`;
+  for (let i = 0; i < N; i++) {   // turning points in one full turn (x: top of the parabola through three close points)
+    const h = end / N, a = f((i - 1) * h), b = f(i * h), c = f((i + 1) * h), x = (i + (a - c) / (2 * (a - 2 * b + c) || 1)) * h;
+    if (b >= a && b > c && Math.abs(b - V.max) < tol) { pts.push({ x, y: V.max, label: lab(x, V.max), color: 'orange' }); nMax++; }
+    if (!maxOnly && b <= a && b < c && Math.abs(b - V.min) < tol) { pts.push({ x, y: V.min, label: lab(x, V.min), color: 'green' }); nMin++; }
+  }
+  if (!nMax || (!nMin && !maxOnly)) return '';
+  const pad = (V.max - V.min) * .22, w = end * .06;
+  return HubPic.graph({ x: [-w, end + w], y: [Math.min(V.min, 0) - pad, Math.max(V.max, 0) + pad], deg: !rad, pi: rad, xl: I.v, curves: [{ f, a: 0, b: end }], pts,
+    title: 'See it on the graph', note: `The highest point${nMax > 1 ? 's give' : ' gives'} the greatest value${maxOnly ? '' : `, and the lowest point${nMin > 1 ? 's give' : ' gives'} the least value`}. One full turn is shown.` });
+}
 function rParts(rp, marks) {
   const I = PLANS.rInfo(rp.r); const labels = ['(i)', '(ii)', '(iii)', '(iv)', '(v)', '(vi)', '(vii)']; const v = I.v;
   return rp.parts.map((p, k) => {
@@ -8967,11 +9014,11 @@ function rParts(rp, marks) {
     const mk = marks ? marks[k] : null;
     if (p.kind === 'derive') return { label, marks: mk, ask: p.ask, make: (c, done) => StageRunner(c, { stages: p.stages, answer: null }, { again: false, onDone: done }) };
     if (p.kind === 'maxmin') return { label, marks: mk, ask: p.ask || `Hence find the greatest and least values of $${PLANS.maxminExpr(I, p.q)}$, and the value(s) of ${v} between 0° and 360° at which the greatest value occurs.`,
-      make: (c, done) => StageRunner(c, PLANS.planRMaxMin(rp.r, p.q), { again: false, onDone: done }) };
+      make: (c, done) => StageRunner(c, PLANS.planRMaxMin(rp.r, p.q), { again: false, onDone: done, pic: () => rPic(rp.r, p.q) }) };
     if (p.kind === 'express') return { label, marks: mk, ask: p.ask || `Express $${I.expr}$ in the form $${I.target}$, where $R > 0$ and ${I.unit === 'rad' ? '$0 < α < pi/2$ (α in radians)' : '$0deg < α < 90deg$'}.`,
       make: (c, done) => StageRunner(c, PLANS.planRForm(rp.r), { again: false, onDone: done }) };
     if (p.kind === 'max') return { label, marks: mk, ask: p.ask || `Hence find the greatest and least values of $${p.shift ? p.shift + ' + ' + I.expr : I.expr}$, and the values of ${v} between 0° and 360° at which they occur.`,
-      make: (c, done) => StageRunner(c, PLANS.planRMax(rp.r, p.shift, { maxOnly: p.maxOnly, rangeText: p.rangeText }), { again: false, onDone: done }) };
+      make: (c, done) => StageRunner(c, PLANS.planRMax(rp.r, p.shift, { maxOnly: p.maxOnly, rangeText: p.rangeText }), { again: false, onDone: done, pic: () => rPic(rp.r, { type: 'shift', k: p.shift || 0 }, p.maxOnly) }) };
     if (p.kind === 'solve') {
       const g = x => (p.shift || 0) + rp.r.a * Math[I.lead](x) + (I.exprSign === '+' ? 1 : -1) * rp.r.b * Math[I.other](x) - p.rhs;
       return { label, marks: mk, ask: p.ask || `Hence solve $${I.expr} = ${p.rhsDisp}$ for ${p.range}.`,
@@ -9024,7 +9071,7 @@ function examOpen(x, host, fin) {
         let label = ['(a)', '(b)', '(c)', '(d)', '(e)', '(f)', '(g)'][k];
         if (p.label) label = p.label;
         if (p.kind === 'prove') return { label, marks: x.marks[k], ask: p.ask || `Prove that $${p.P.L} = ${p.P.R}$.`, make: (c, done) => ProveWidget(c, p.P, { key: 'exam', hideStmt: true, onDone: done }) };
-        return { label, marks: x.marks[k], ask: p.ask, make: (c, done) => StageRunner(c, p.build(), { again: false, headFig: p.headFig, onDone: done, g: p.g, lo: p.lo, hi: p.hi, unit: p.unit || 'deg' }) };
+        return { label, marks: x.marks[k], ask: p.ask, make: (c, done) => StageRunner(c, p.build(), { again: false, headFig: p.headFig, onDone: done, pic: p.pic, g: p.g, lo: p.lo, hi: p.hi, unit: p.unit || 'deg' }) };
       });
       const d = document.createElement('div');
       d.innerHTML = `<div class="paper-head"><span>Question</span><b>${esc(x.title)}</b><span class="marks">${total} marks</span></div>${intro}<div class="parts"></div>`; host.appendChild(d);

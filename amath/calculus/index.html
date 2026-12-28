@@ -1056,7 +1056,7 @@ function exQ(e,x){switch(e.t){case'n':return e.q;case'x':return x;
  case'/':{const a=exQ(e.a,x),b=exQ(e.b,x);return a&&b&&b.n?qm(a,qi(b)):null}
  case'^':{const b=exQ(e.b,x);if(!b||e.q.d!==1||(b.n===0&&e.q.n<0))return null;let r=ONE;for(let i=0;i<Math.abs(e.q.n);i++)r=qm(r,b);return e.q.n<0?qi(r):r}
  case'f':{const a=exQ(e.a,x);if(!a||a.n!==0)return e.f==='ln'||e.f==='lnabs'?(a&&qe(a,ONE)?ZERO:null):null;return({exp:ONE,sin:ZERO,cos:ONE,tan:ZERO,sec:ONE})[e.f]||null}}return null}
-const valQ=(e,x)=>{const q=exQ(e,x);if(q)return q;const v=ev(e,qv(x));return qdec(String(+v.toFixed(6)))};
+const valQ=(e,x)=>{const q=exQ(e,x);if(q)return q;const v=ev(e,qv(x));for(let d=1;d<=360;d++)if(Math.abs(v*d-Math.round(v*d))<1e-9*d)return Q(Math.round(v*d),d);return qdec(String(+v.toFixed(6)))};
 function examCurve(lvl){const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[r(0,a.length-1)],sg=()=>lvl===0?1:(Math.random()<.5?-1:1);
  let f2,x0,src;
  if(lvl===0||(lvl===1&&Math.random()<.3)){const a=r(2,12),b=sg()*r(1,9);f2=Math.random()<.5?polyE([b,a]):Add([Mul([N(a),Pow(X,2)]),N(b)]);x0=pick([1,2]);src='STC 2022 Prelim P1 Q12'}
@@ -1158,7 +1158,7 @@ function natStep(at,d2e,y,x){const neg=cv(d2e)<0,D2h=dd2(y||'y',x||'x');
  return choiceStep({p:`At ${at}, ${D2h} = ${H(S(d2e))}. What kind of stationary point is it?`,opts:[['max','Maximum'],['min','Minimum']],ok:neg?'max':'min',
   why:{max:`${D2h} is positive here, so the gradient is increasing: the curve bends upwards. That is a minimum.`,min:`${D2h} is negative here, so the gradient is decreasing: the curve bends downwards. That is a maximum.`},
   line:id=>`At ${at}, ${D2h} ${neg?'<':'>'} 0, so it is a <b>${id==='max'?'maximum':'minimum'}</b>.`})}
-const sumC=(lines)=>lines.map(l=>`<div class="ln">${l}</div>`).join('');
+const sumC=(lines,pic)=>lines.map(l=>`<div class="ln">${l}</div>`).join('')+(pic&&window.HubPic?HubPic.show(pic):'');
 
 // ---------- tangents and normals
 function examTN(lvl){if(lvl>0&&Math.random()<.35)return examTN2(lvl);let g,x0,y0,m,dg,src,gh;
@@ -1184,7 +1184,7 @@ function examTN(lvl){if(lvl>0&&Math.random()<.35)return examTN2(lvl);let g,x0,y0
   if(lvl===2)C.push(card('(d) Find the coordinates of R and of S.',`Tangent: y = ${H(tan)} &nbsp; Normal: y = ${H(nor)}`,'On the x-axis, y = 0. On the y-axis, x = 0.',[
    valStep({p:'R is where the tangent meets the x-axis (put y = 0). S is where the normal meets the y-axis (put x = 0).',lab:'',tpl:B=>`R(${B[0]}, 0), &nbsp; S(0, ${B[1]})`,es:[N(qm(qneg(c),qi(m))),N(nc)],msg:'For R, solve 0 = (tangent). For S, read off the y-intercept of the normal.'})],2));
   return C};
- const sum=()=>sumC([`Tangent: y = ${H(tan)}`,...(lvl>0?[`Normal: y = ${H(nor)}`]:[]),...(lvl===2?[`R${ptH(qH(qm(qneg(c),qi(m))),0)}, &nbsp; S${ptH(0,qH(nc))}`]:[])]);
+ const sum=()=>sumC([`Tangent: y = ${H(tan)}`,...(lvl>0?[`Normal: y = ${H(nor)}`]:[]),...(lvl===2?[`R${ptH(qH(qm(qneg(c),qi(m))),0)}, &nbsp; S${ptH(0,qH(nc))}`]:[])],()=>tanPic(g,gh,x0,y0,{tan,nor:lvl>0?nor:null,p:lvl===2?[[qm(qneg(c),qi(m)),0,"R"],[0,nc,"S"]]:[],y:lvl===2?null:undefined}));
  return{type:'multi',qd,src,cards,sum}}
 
 // ---------- stationary points
@@ -1209,7 +1209,7 @@ function examStat(lvl){if(lvl>0&&Math.random()<.45)return examStat2(lvl);let g,x
   card('(b) Determine the nature.',`${D1} = ${H(dg)}`,`${D2} < 0: maximum point. &nbsp;${D2} > 0: minimum point.`,[
    exprStep({p:'Differentiate again to find the second derivative.',lab:`${D2} = `,e:d2,msg:`Differentiate your ${D1}.`}),
    valStep({p:`Work out ${D2} at ${pl?'each stationary point':'the stationary point'}.`,lab:'',tpl:B=>B.map((b,i)=>`x = ${XH[i]}: ${b}`).join(', &nbsp;'),es:d2s,msg:`Substitute each x-value into ${D2}.`}),...nat],0)]};
- const sum=()=>sumC(xs.map((x,i)=>`(${XH[i]}, ${H(ys[i])}) is a ${cv(d2s[i])<0?'maximum':'minimum'} point`));
+ const sum=()=>sumC(xs.map((x,i)=>`(${XH[i]}, ${H(ys[i])}) is a ${cv(d2s[i])<0?'maximum':'minimum'} point`),()=>stPic(g,xs.map((x,i)=>[x,ys[i],cv(d2s[i])<0?"maximum":"minimum",x.t==="n"&&ys[i].t==="n"?ptL("",x.q,ys[i].q):""]),{lo:dom?0.001:null}));
  return{type:'multi',qd,src,cards,sum}}
 
 // ---------- increasing and decreasing
@@ -1224,7 +1224,7 @@ function examInc(lvl){if(lvl>0&&Math.random()<.3)return examInc2(lvl);let qd,src
    choiceStep({p:`${D1} is a ${k>0?'∪':'∩'}-shaped quadratic crossing zero at x = ${a} and x = ${b}. For which x is ${D1} ${want==='increasing'?'positive':'negative'}?`.replace(/= -/g,'= −'),
     opts:[['out',O],['in',I]],ok:out?'out':'in',why:{out:`Outside the roots the ${k>0?'∪':'∩'}-shaped graph of ${D1} is ${k>0?'above':'below'} zero. Check which sign you need.`,in:`Between the roots the ${k>0?'∪':'∩'}-shaped graph of ${D1} is ${k>0?'below':'above'} zero. Check which sign you need.`},
     line:id=>`y is ${want} for <b>${id==='out'?O:I}</b>.`})])];
-  sum=()=>sumC([`y is ${want} for ${out?O:I}`])}
+  sum=()=>sumC([`y is ${want} for ${out?O:I}`],()=>incPic(g,[a,b]))}
  else if(lvl===1){const a=ri(1,3),b=-ri(1,7),u=polyE([b,a]),g=S(Mul([X,Pow(u,3)])),dg=toFrac(tidy(D(g))),p=Q(-b,4*a),r=Q(-b,a),f4=polyE([b,4*a]);
   const L=`x < ${qH(p)}`,G=`x > ${qH(p)}`,M=`${qH(p)} < x < ${qH(r)}`;
   qd=`The equation of a curve is ${qt(`y = x(${H(u)})<sup>3</sup>`)}.<br>Find the range of values of x for which y is decreasing.`;src='ZHSS 2022 Prelim P1 Q7';
@@ -1233,7 +1233,7 @@ function examInc(lvl){if(lvl>0&&Math.random()<.3)return examInc2(lvl);let qd,src
    exprStep({p:`Take out the common factor (${H(u)})<sup>2</sup>. What is left?`,lab:`${D1} = `,tpl:B=>`(${H(u)})<sup>2</sup>(${B[0]})`,e:f4,msg:`Expand what is left after taking out (${H(u)})<sup>2</sup> and collect like terms.`}),
    choiceStep({p:`(${H(u)})<sup>2</sup> is never negative. So the sign of ${D1} depends only on ${H(f4)}. For which x is y decreasing?`,opts:[['lt',L],['gt',G],['mid',M]],ok:'lt',
     why:{gt:`For x > ${qH(p)}, ${H(f4)} > 0, so ${D1} ≥ 0 there. That is increasing.`,mid:`The squared factor does not change the sign, so you only need ${H(f4)} < 0.`},line:()=>`y is decreasing for <b>${L}</b>.`})])];
-  sum=()=>sumC([`y is decreasing for ${L}`])}
+  sum=()=>sumC([`y is decreasing for ${L}`],()=>incPic(g,[qv(p)],{cx:[0,qv(p),qv(r)],gh:`x(${H(u)})<sup>3</sup>`}))}
  else if(Math.random()<.5){let p,q,r;do{p=ri(1,5);q=sg1()*ri(1,9);r=pk([-3,-2,-1,1,2,3,4])}while(p*r===q);
   const g=Dv(polyE([q,p]),polyE([r,1])),dg=toFrac(tidy(D(g))),num=p*r-q,ok=num>0?'inc':'dec',den=`(${H(polyE([r,1]))})<sup>2</sup>`;
   qd=`The equation of a curve is ${qt(`y = ${H(g)}`)}, ${qt(`x ≠ ${-r}`.replace('-','−'))}.<br>Explain, with working, whether y is an increasing or a decreasing function.`;src='FMS(S) 2025 Prelim P1 Q13';
@@ -1243,7 +1243,7 @@ function examInc(lvl){if(lvl>0&&Math.random()<.3)return examInc2(lvl);let qd,src
    choiceStep({p:`${den} is always positive (for x ≠ ${-r}). So what can you say about y?`.replace('≠ -','≠ −'),opts:[['inc','Increasing function'],['dec','Decreasing function'],['nei','Neither']],ok,
     why:{inc:`The top is ${num}, which is negative, so ${D1} < 0.`,dec:`The top is ${num}, which is positive, so ${D1} > 0.`,nei:`${D1} has the same sign for every x, so y is one or the other.`},
     line:id=>`${D1} ${num>0?'>':'<'} 0 for all x ≠ ${-r}, so y is <b>${id==='inc'?'an increasing':'a decreasing'}</b> function.`.replace(/≠ -/g,'≠ −')})])];
-  sum=()=>sumC([`y is ${ok==='inc'?'an increasing':'a decreasing'} function`])}
+  sum=()=>sumC([`y is ${ok==='inc'?'an increasing':'a decreasing'} function`],()=>incPic(g,[],{x:[-r-6,-r+6],y:[p-Math.max(4,Math.abs(num)),p+Math.max(4,Math.abs(num))],lines:[{x:-r}],note:`The graph is in two pieces, one on each side of x = ${mH(-r)}. Read each piece from left to right: it always goes ${num>0?"up":"down"}.`}))}
  else{const k=pk([1,2,3,-1,-2]),kh=k===1?'':k===-1?'−':String(k).replace('-','−'),g=S(Dv(Mul([N(k),F('exp',X)]),polyE([1,0,1]))),dg=toFrac(tidy(D(g))),sq=Pow(polyE([-1,1]),2);
   qd=`It is given that ${qt(`y = ${H(g)}`)}.<br>Explain, with working, whether y is an increasing or a decreasing function.`;src='NTSS 2021 Prelim P1 Q4';
   cards=()=>[card('(a) Increasing or decreasing?',`y = ${H(g)}`,`Increasing: ${D1} ≥ 0 for all x. &nbsp;Decreasing: ${D1} ≤ 0 for all x.`,[
@@ -1252,7 +1252,7 @@ function examInc(lvl){if(lvl>0&&Math.random()<.3)return examInc2(lvl);let qd,src
    choiceStep({p:`e<sup>x</sup> > 0, (x − 1)<sup>2</sup> ≥ 0 and (x<sup>2</sup> + 1)<sup>2</sup> > 0. So what can you say about y?`,opts:[['inc','Increasing function'],['dec','Decreasing function'],['nei','Neither']],ok:k>0?'inc':'dec',
     why:{inc:`The number in front is ${kh||'1'}, which is negative, so ${D1} ≤ 0.`,dec:`Every part of ${D1} is positive or zero, and the number in front is positive.`,nei:`${D1} never changes sign, so y is one or the other.`},
     line:id=>`${D1} ${k>0?'≥':'≤'} 0 for all x, so y is <b>${id==='inc'?'an increasing':'a decreasing'}</b> function.`})])];
-  sum=()=>sumC([`y is ${k>0?'an increasing':'a decreasing'} function`])}
+  sum=()=>sumC([`y is ${k>0?'an increasing':'a decreasing'} function`],()=>incPic(g,[1],{x:[-3,3.5],y:k>0?[-.3,k*4]:[k*4,.3],lines:[],note:`The curve goes ${k>0?"up":"down"} the whole way. It is flat for just one moment, at x = 1.`}))}
  return{type:'multi',qd,src,cards,sum}}
 
 // ---------- kinematics (variable t)
@@ -1572,7 +1572,7 @@ const f=lvl===0?'wire':lvl===1?pk(['box','prism']):pk(['scoop','prism','box']);l
    valStep({p:`Substitute x = ${xs} into ${Y}.`,lab:`${Y} = `,tpl:B=>`${B[0]} ${unit}`,es:[N(val)],msg:`Put x = ${xs} into the formula for ${Y}, not into ${DY}.`}),
    exprStep({p:'Differentiate again.',lab:`${D2Y} = `,e:d2E,msg:`Differentiate your ${DY}.`}),
    natStep(`x = ${xs}`,N(d2v),Y,'x')],0)]};
- const sum=()=>sumC([`x = ${xs}: ${Y} = ${qH(val)} ${unit} is a ${kind}`]);
+ const sum=()=>sumC([`x = ${xs}: ${Y} = ${qH(val)} ${unit} is a ${kind}`],()=>optPic(E,xs,val,kind,Y,unit,{gh:EH,xh:`x = ${xs}`,vh:qH(val),x:kind==='maximum'?[0,(reject||(f==='box'?xs*Math.sqrt(3):2*xs))*1.03]:undefined}));
  return{type:'multi',qd,src,cards,sum}}
 function incPQ(lvl){let a,b;do{a=ri(-2,5);b=ri(a+2,a+6)}while((a+b)%2);const L=lvl===2?pk([1,2]):1,r=ri(1,12),p=-3*L*(a+b)/2,q=3*L*a*b,Lh=L===1?'':L;
  const I=`${a} &lt; x &lt; ${b}`.replace(/-/g,'−');
@@ -1580,7 +1580,7 @@ function incPQ(lvl){let a,b;do{a=ri(-2,5);b=ri(a+2,a+6)}while((a+b)%2);const L=l
  const cards=()=>[card('(a) Find p and q.',`${D1} = ${3*L}x<sup>2</sup> + 2px + q`,`y is decreasing only for ${I}, so ${D1} &lt; 0 exactly between the roots x = ${a} and x = ${b}. That means ${D1} = ${3*L}(x − ${a})(x − ${b}).`.replace(/− -/g,'+ '),[
   valStep({p:`Expand ${3*L}(x − ${a})(x − ${b}).`.replace(/− -/g,'+ '),lab:'',tpl:B=>`Coefficient of x = ${B[0]}, &nbsp; constant term = ${B[1]}`,es:[N(-3*L*(a+b)),N(3*L*a*b)],msg:'Multiply out the brackets, then multiply by '+3*L+'.'}),
   valStep({p:`Compare with ${3*L}x<sup>2</sup> + 2px + q.`,lab:'',tpl:B=>`p = ${B[0]}, &nbsp; q = ${B[1]}`,es:[N(p),N(q)],msg:'The x coefficient is 2p, so halve it. The constant term is q.'})])];
- return{type:'multi',qd,src:'O-Level 2013 Paper 1 Q3',cards,sum:()=>sumC([`p = ${p}, q = ${q}`.replace(/-/g,'−')])}}
+ return{type:'multi',qd,src:'O-Level 2013 Paper 1 Q3',cards,sum:()=>sumC([`p = ${p}, q = ${q}`.replace(/-/g,'−')],()=>incPic(polyE([r,q,p,L]),[a,b]))}}
 function examTrough(){const s=pk([10,20,30,40]),s2=s*s,Amax=Mul([N(Q(3*s2,4)),Pow(N(3),Q(1,2))]),d2=Mul([N(Q(-3*s2,2)),Pow(N(3),Q(1,2))]),DA=fr('dA','dθ'),D2A=fr('d<sup>2</sup>A','dθ<sup>2</sup>');
  const qd=`The cross-section PQRS of an open trough is made from three pieces of sheeting, PQ, QR and RS, each ${s} cm long. QR rests on horizontal ground and both PQ and RS are inclined at θ radians to the horizontal, so that the area, A cm<sup>2</sup>, of the cross-section is given by ${qt(`A = ${s2} sin θ + ${s2/2} sin 2θ`)}.<br>Given that θ can vary, find the value of θ for which the trough holds the most water, and the maximum area.`;
  const cards=()=>[card('(a) Find the stationary value of θ.',`A = ${s2} sin θ + ${s2/2} sin 2θ`,`At a stationary value, ${DA} = 0.`,[
@@ -1590,7 +1590,7 @@ function examTrough(){const s=pk([10,20,30,40]),s2=s*s,Amax=Mul([N(Q(3*s2,4)),Po
  card('(b) Find the maximum area.',`θ = π/3`,`${D2A} &lt; 0 means a maximum.`,[
   valStep({p:`Substitute θ = π/3. Use sin(π/3) = sin(2π/3) = ${fr(SQ(3),2)}. Give an exact answer with a square root.`,lab:'A = ',tpl:B=>`${B[0]} cm<sup>2</sup>`,es:[Amax],ans:[`${3*s2/4}sqrt(3)`],msg:`${s2} × ${fr(SQ(3),2)} + ${s2/2} × ${fr(SQ(3),2)}.`}),
   natStep('θ = π/3',d2,'A','θ')],0)];
- return{type:'multi',qd,src:'O-Level 2015 Paper 1 Q11',cards,sum:()=>sumC([`θ = π/3 gives the maximum area ${H(S(Amax))} cm<sup>2</sup>`])}}
+ return{type:'multi',qd,src:'O-Level 2015 Paper 1 Q11',cards,sum:()=>sumC([`θ = π/3 gives the maximum area ${H(S(Amax))} cm<sup>2</sup>`],()=>optPic(z=>s2*Math.sin(z)+s2/2*Math.sin(2*z),Math.PI/3,Amax,'maximum','A','cm<sup>2</sup>',{gh:`${s2} sin θ + ${s2/2} sin 2θ`,v:'θ',x:[0,Math.PI*1.02],pi:1,xh:'θ = '+fr('π',3),vh:H(S(Amax))}))}}
 // ---------- rates of change (connected rates)
 const dz=q=>String(+(q.n/q.d).toFixed(6)).replace('-','−'),DDT=(y)=>fr('d'+y,'dt');
 function examRate(lvl){if(lvl>0&&Math.random()<.35)return examRate2(lvl);let qd,src,cards,sum;const f=lvl===0?pk(['curve','curve','circle']):lvl===1?pk(['particle','sphere','surd']):pk(['cone','pythag','particle2']);
@@ -1781,7 +1781,7 @@ function examStat2(lvl){const f=lvl===1?pk(['expquot','quadlin','nostat']):pk(['
    valStep({p:'Find the exact y-coordinate. Keep e in your answer.',lab:'y = ',es:[y0],ans:[pTX(y0)],msg:`Put x = ${qH(x0)} into y. ${H(u)} = ${qH(Q(1,k))} there.`})]),
   card('(b) Determine the nature.',`${D1} = ${fr(`e<sup>${k===1?'':k}x</sup>(${H(top)})`,`(${H(u)})<sup>2</sup>`)}`,'First derivative test: look at the sign of the gradient just before and just after the point.',[
    choiceStep({p:`Just left of x = ${qH(x0)}, ${H(top)} is negative. Just right, it is positive. The other factors are positive. What kind of point is it?`,opts:[['min','Minimum'],['max','Maximum'],['inf','Point of inflexion']],ok:'min',why:{max:'The gradient goes from − to +, so the curve goes down then up.',inf:'The gradient changes sign, so it is not an inflexion.'},line:()=>`The gradient goes from − to +, so it is a <b>minimum</b> point.`})],0)];
-  sum=()=>sumC([`(${qH(x0)}, ${H(y0)}) is a minimum point`])}
+  sum=()=>sumC([`(${qH(x0)}, ${H(y0)}) is a minimum point`],()=>stPic(g,[[x0,y0,"minimum",""]],{x:[a-2.5,qv(x0)+1.6],y:[-cv(y0)*.9,cv(y0)*2.3],lines:[{x:a}]}))}
  else if(f==='quadlin'){const a=pk([1,2,3,4,-1,-2,-3]),m=pk([1,1,2,3]),u=polyE([a,1]),g=Dv(S(Mul([N(m),Pow(X,2)])),u),dg=toFrac(tidy(D(g))),d2=toFrac(tidy(D(dg))),xs=[0,-2*a].sort((p,q)=>p-q),ys=xs.map(x=>Q(m*x*x,x+a)),d2s=xs.map(x=>Q(2*m*a*a,(x+a)**3));
   qd=`The equation of a curve is ${qt('y = '+H(g))}, ${qt(`x ≠ ${-a}`.replace('-','−'))}.<br>Find the coordinates of the stationary points and determine the nature of each one.`;src='Northland 2024 Prelim P2 Q5';
   cards=()=>[card('(a) Find the stationary points.',`y = ${H(g)}`,`At a stationary point, ${D1} = 0.`,[
@@ -1793,7 +1793,7 @@ function examStat2(lvl){const f=lvl===1?pk(['expquot','quadlin','nostat']):pk(['
    exprStep({p:`Find ${D2}. Any equivalent form is accepted.`,lab:`${D2} = `,e:d2,msg:`It simplifies to ${2*m*a*a}/(${H(u)})<sup>3</sup>.`}),
    valStep({p:`Work out ${D2} at each point.`,lab:'',tpl:B=>B.map((b,i)=>`x = ${ixsH(xs[i])}: ${b}`).join(', &nbsp;'),es:d2s.map(N),msg:`Substitute into ${D2}.`}),
    ...xs.map((x,i)=>natStep(`x = ${ixsH(x)}`,N(d2s[i])))],0)];
-  sum=()=>sumC(xs.map((x,i)=>`(${ixsH(x)}, ${qH(ys[i])}) is a ${qv(d2s[i])<0?'maximum':'minimum'} point`))}
+  sum=()=>sumC(xs.map((x,i)=>`(${ixsH(x)}, ${qH(ys[i])}) is a ${qv(d2s[i])<0?'maximum':'minimum'} point`),()=>stPic(g,xs.map((x,i)=>[x,ys[i],qv(d2s[i])<0?"maximum":"minimum"]),{lines:[{x:-a}],w:3}))}
  else if(f==='mingrad'){const a=pk([1,2]),x0=ri(-2,3),b=-3*a*x0,c=ri(-6,8),d=ri(-5,9),g=polyE([d,c,b,a]),dg=tidy(D(g)),d2=tidy(D(dg)),gm=Q(c-3*a*x0*x0),y0=exQ(g,Q(x0));
   qd=`The equation of a curve is ${qt('y = '+H(g))}.<br>Find the coordinates of the point on the curve where the gradient is least, and state the least gradient.`;src=pk(['OPSS 2024 Prelim P1 Q9','Bedok South 2025 Prelim P1 Q13']);
   cards=()=>[card('(a) Find the gradient function.',`y = ${H(g)}`,'The gradient function is dy/dx.',[
@@ -1803,7 +1803,7 @@ function examStat2(lvl){const f=lvl===1?pk(['expquot','quadlin','nostat']):pk(['
    valStep({p:`Solve ${D2} = 0.`,lab:'x = ',es:[N(x0)],msg:`Solve ${H(d2)} = 0.`}),
    choiceStep({p:`The derivative of ${D2} is ${6*a}. What does this tell you about the gradient at x = ${x0}?`.replace('= -','= −'),opts:[['min','The gradient is least there'],['max','The gradient is greatest there']],ok:'min',why:{max:`${6*a} > 0, so the gradient function has a minimum, not a maximum.`},line:()=>`${6*a} &gt; 0, so the gradient is <b>least</b> at x = ${ixsH(x0)}.`}),
    valStep({p:'Find the least gradient and the y-coordinate of the point.',lab:'',tpl:B=>`Least gradient = ${B[0]}, &nbsp; point (${ixsH(x0)}, ${B[1]})`,es:[N(gm),N(y0)],msg:`Put x = ${ixsH(x0)} into ${D1} for the gradient, and into y for the point.`})],0)];
-  sum=()=>sumC([`Least gradient ${qH(gm)} at (${ixsH(x0)}, ${qH(y0)})`])}
+  sum=()=>sumC([`Least gradient ${qH(gm)} at (${ixsH(x0)}, ${qH(y0)})`],()=>cPic({g,p:[[x0,y0,ptL("",x0,y0)]],t:[[linE(gm,qa(y0,qneg(qm(gm,Q(x0))))),`tangent there: gradient ${qH(gm)}`,"orange"]],note:"The curve is least steep in the upward direction here. At every other point the gradient is bigger."}))}
  else{const s=pk([1,2,3]),r=s+ri(1,3),b=r-s,c=r*s,g=S(Add([F('exp',polyE([1,2])),Mul([N(b),F('exp',polyE([1,1]))]),Mul([N(-c),F('exp',N(1))])])),dg=tidy(D(g)),xi=s===1?N(0):F('ln',N(s));
   qd=`The equation of a curve is ${qt('y = '+H(g))}.<br>(a) Explain why the curve has no stationary point.<br>(b) Find the x-coordinate of the point where the curve meets the x-axis.`;src='Presbyterian 2025 Prelim P2 Q6';
   cards=()=>[card('(a) Explain why there is no stationary point.',`y = ${H(g)}`,`A stationary point needs ${D1} = 0.`,[
@@ -1813,7 +1813,7 @@ function examStat2(lvl){const f=lvl===1?pk(['expquot','quadlin','nostat']):pk(['
   card('(b) Find where the curve meets the x-axis.',`${H(g)} = 0`,`Take out the factor e and let u = e<sup>x</sup>: you get u<sup>2</sup> ${b===1?'+ u':'+ '+b+'u'} − ${c} = 0.`,[
    valStep({p:'Solve the quadratic in u. e<sup>x</sup> must be positive, so give the positive root.',lab:'e<sup>x</sup> = ',es:[N(s)],msg:`Factorise: (u − ${s})(u + ${r}) = 0.`}),
    valStep({p:'Find x.',lab:'x = ',es:[xi],ans:[s===1?'0':`ln(${s})`],msg:'Take ln of both sides.'})],0)];
-  sum=()=>sumC([`${D1} &gt; 0 for all x, so no stationary point`,`Meets the x-axis at x = ${s===1?'0':'ln '+s}`])}
+  sum=()=>sumC([`${D1} &gt; 0 for all x, so no stationary point`,`Meets the x-axis at x = ${s===1?'0':'ln '+s}`],()=>cPic({g,p:[[xi,0,s===1?"(0, 0)":"\"x =\" \"ln "+s+"\""]],w:2,note:"The curve goes up all the way from left to right, so it is never flat: there is no stationary point."}))}
  return{type:'multi',qd,src,cards,sum}}
 
 // ---------- tangents with a gradient condition
@@ -1829,7 +1829,7 @@ function examTN2(lvl){const f=lvl===1?'parallel':pk(['parallel','gradval']);let 
    valStep({p:'Square both sides and solve for x. Then find y.',lab:'',tpl:B=>`T(${B[0]}, ${B[1]})`,es:[N(xT),N(n)],msg:`${H(u)} = ${n*n}. y is the square root, ${n}.`})],0),
   card('(c) Find the equation of the tangent at T.',`Gradient ${qH(m)}, through T(${qH(xT)}, ${n})`,'y − y<sub>1</sub> = m(x − x<sub>1</sub>)',[
    exprStep({p:'Write the equation of the tangent with y as the subject.',lab:'y = ',e:tan,msg:`y − ${n} = ${qH(m)}(x − ${qH(xT)}).`})],1)];
-  sum=()=>sumC([`T(${qH(xT)}, ${n})`,`Tangent: y = ${H(tan)}`])}
+  sum=()=>sumC([`T(${qH(xT)}, ${n})`,`Tangent: y = ${H(tan)}`],()=>cPic({g,p:[[xT,n,ptL("T",xT,n)]],lo:qv(Q(-b,a)),t:[[tan,`tangent: y = ${H(tan)}`,"orange"],[linE(m,Q(c0,m.d)),`given line: ${lh}`,"purple"]],cx:[0],cy:[qv(m)*qv(xT)+c0/m.d],note:"The tangent at T and the given line have the same gradient, so they are parallel."}))}
  else{let p,q,r,d;do{p=ri(1,6);q=ri(2,8);r=pk([1,2,3]);d=pk([1,2,3])}while(d>=q||(q-d)%r||(q+d)%r);
   const G=Q(p*q,d*d),u=polyE([q,-r]),g=Dv(S(Mul([N(p),X])),u),dg=toFrac(tidy(D(g))),xs=[(q-d)/r,(q+d)/r],ys=xs.map(x=>Q(p*x,q-r*x));
   qd=`The equation of a curve is ${qt('y = '+H(g))}.<br>Find the coordinates of the points on the curve at which the gradient is ${qH(G)}.`;src='Presbyterian 2025 Prelim P2 Q1';
@@ -1840,7 +1840,7 @@ function examTN2(lvl){const f=lvl===1?'parallel':pk(['parallel','gradval']);let 
    valStep({p:'Find the value of the squared bracket.',lab:`(${H(u)})<sup>2</sup> = `,es:[N(d*d)],msg:`${p*q} ÷ ${qH(G)}.`}),
    valStep({p:'Take the square root, remembering ±. Put one x in each box, in any order.',lab:'',tpl:B=>B.map(b=>`x = ${b}`).join(' &nbsp;or&nbsp; '),es:xs.map(N),un:1,msg:`${H(u)} = ${d} or ${H(u)} = −${d}.`}),
    valStep({p:'Find the y-coordinates.',lab:'',tpl:B=>B.map((b,i)=>`(${ixsH(xs[i])}, ${b})`).join(', &nbsp;'),es:ys.map(N),msg:'Put each x into y.'})],0)];
-  sum=()=>sumC(xs.map((x,i)=>`(${ixsH(x)}, ${qH(ys[i])})`))}
+  sum=()=>sumC(xs.map((x,i)=>`(${ixsH(x)}, ${qH(ys[i])})`),()=>cPic({g,p:xs.map((x,i)=>[x,ys[i],ptL("",x,ys[i])]),lines:[{x:q/r}],t:xs.map((x,i)=>[linE(G,qa(ys[i],qneg(qm(G,Q(x))))),i?"":`tangents with gradient ${qH(G)}`,"orange"]),w:2,note:"The two tangents are parallel: both have the same gradient."}))}
  return{type:'multi',qd,src,cards,sum}}
 
 // ---------- increasing: discriminant and sign arguments
@@ -1853,7 +1853,7 @@ function examInc2(lvl){const f=lvl===1?'quotsign':pk(['always','quotsign']);let 
    choiceStep({p:`${D1} is a ∪-shaped quadratic. When is it positive for every x?`,opts:[['lt','Discriminant < 0'],['gt','Discriminant > 0'],['eq','Discriminant = 0']],ok:'lt',why:{gt:'Then it has two roots and dips below the x-axis between them.',eq:'Then it touches zero at one point, so it is not strictly positive there.'},line:()=>'The quadratic never touches the x-axis: <b>b<sup>2</sup> − 4ac &lt; 0</b>.'}),
    valStep({p:'Write b<sup>2</sup> − 4ac in terms of k.',lab:'b<sup>2</sup> − 4ac = ',tpl:B=>`${B[0]}k<sup>2</sup> − ${B[1]}`,es:[N(4),N(12*b)],msg:`(2k)<sup>2</sup> − 4(3)(${b}).`}),
    valStep({p:'Solve the inequality.',lab:'',tpl:B=>`${B[0]} &lt; k &lt; ${B[1]}`,es:[N(-3*n),N(3*n)],msg:`4k<sup>2</sup> &lt; ${12*b}, so k<sup>2</sup> &lt; ${3*b}. Take square roots.`})],0)];
-  sum=()=>sumC([`−${3*n} &lt; k &lt; ${3*n}`])}
+  sum=()=>sumC([`−${3*n} &lt; k &lt; ${3*n}`],()=>HubPic.graph({x:[-n-4,n+4],y:[-3*n*n,12*n*n],curves:[{f:x=>3*x*x+b,label:`k = 0`,color:"green"},{f:x=>3*x*x+2*(3*n)*x+b,label:`k = ${3*n}: just touches the x-axis`,color:"orange"},{f:x=>3*x*x-2*(3*n)*x+b,label:`k = −${3*n}: just touches the x-axis`,color:"purple"}],yl:"{dy|dx}",title:"See it on the graph of the gradient function",note:`For −${3*n} &lt; k &lt; ${3*n} the graph of ${D1} stays above the x-axis, so the gradient of the curve is always positive.`,aria:"Gradient function graphs"}))}
  else{const p=pk([1,2,3]),q=ri(-2,3),a=ri(1,4),u=polyE([a,1]),ex=F('exp',polyE([q,p])),g=Dv(ex,u),dg=toFrac(tidy(D(g))),top=polyE([p*a-1,p]),eh=H(ex);
   qd=`A curve has equation ${qt('y = '+H(g))}, ${qt(`x ≠ −${a}`)}.<br>(a) Find ${D1}.<br>(b) Hence, stating your reasons clearly, determine whether y is increasing or decreasing for x &gt; 0.`;src='MGS 2024 Prelim P1 Q5';
   cards=()=>[card('(a) Find dy/dx.',`y = ${H(g)}`,'Quotient rule.',[
@@ -1861,7 +1861,7 @@ function examInc2(lvl){const f=lvl===1?'quotsign':pk(['always','quotsign']);let 
    exprStep({p:`Take out ${eh} on top. What bracket is left?`,lab:`${D1} = `,tpl:B=>fr(`${eh}(${B[0]})`,`(${H(u)})<sup>2</sup>`),e:top,msg:`${p===1?'':p}(${H(u)}) − 1.`})]),
   card('(b) Increasing or decreasing for x > 0?',`${D1} = ${fr(`${eh}(${H(top)})`,`(${H(u)})<sup>2</sup>`)}`,'Check the sign of each factor when x &gt; 0.',[
    choiceStep({p:`For x &gt; 0: ${eh} &gt; 0, (${H(u)})<sup>2</sup> &gt; 0 and ${H(top)} &gt; 0. So y is…`,opts:[['inc','Increasing'],['dec','Decreasing']],ok:'inc',why:{dec:'All three factors are positive, so dy/dx is positive.'},line:()=>`${D1} &gt; 0 for x &gt; 0, so y is <b>increasing</b>.`})],0)];
-  sum=()=>sumC([`${D1} = ${fr(`${eh}(${H(top)})`,`(${H(u)})<sup>2</sup>`)} &gt; 0 for x &gt; 0, so y is increasing`])}
+  sum=()=>sumC([`${D1} = ${fr(`${eh}(${H(top)})`,`(${H(u)})<sup>2</sup>`)} &gt; 0 for x &gt; 0, so y is increasing`],()=>incPic(g,[0],{x:[-.5,3.2/p],lines:[],y:[0,ev(g,2/p)],note:"For x > 0 the curve goes up all the way from left to right.".replace(">","&gt;")}))}
  return{type:'multi',qd,src,cards,sum}}
 
 // ---------- more maxima and minima
@@ -1876,7 +1876,7 @@ function examOpt2(lvl){const f=lvl===1?pk(['house','badge']):pk(['semirect','cap
    valStep({p:'Solve dA/dx = 0.',lab:'x = ',es:[N(x0)],msg:`${12*P0} = 1080x.`}),
    valStep({p:'Find the stationary value of A.',lab:'A = ',tpl:B=>`${B[0]} cm<sup>2</sup>`,es:[N(Am)],msg:`Put x = ${x0} into A.`}),
    natStep(`x = ${x0}`,N(-1080),'A','x')],0)];
-  sum=()=>sumC([`A = ${Am} cm<sup>2</sup> at x = ${x0} is a maximum`])}
+  sum=()=>sumC([`A = ${Am} cm<sup>2</sup> at x = ${x0} is a maximum`],()=>optPic(A,x0,Am,'maximum','A','cm<sup>2</sup>',{vh:Am}))}
  else if(f==='badge'){const n=pk([4,5,6,7,8]),A0=n*n,P=S(Add([Mul([N(2),X]),Dv(N(2*A0),X)])),dP=toFrac(tidy(D(P))),d2=toFrac(tidy(D(dP)));
   qd=`A badge is made of two semicircles, each of radius x cm, joined by a rectangle of length y cm and width x cm. The area of the badge is ${A0} cm<sup>2</sup>, so that ${qt(`πx<sup>2</sup> + xy = ${A0}`)}.<br>(a) Show that the perimeter of the badge is ${qt(`P = 2x + ${fr(2*A0,'x')}`)}.<br>(b) Find the stationary value of P and determine its nature.`;src='AMKSS 2024 Prelim P1 Q7';
   cards=()=>[card('(a) Find P in terms of x.',`πx<sup>2</sup> + xy = ${A0}`,'The perimeter is the two semicircular arcs (one full circle, 2πx) plus the two straight sides of the rectangle that are not radii.',[
@@ -1887,7 +1887,7 @@ function examOpt2(lvl){const f=lvl===1?pk(['house','badge']):pk(['semirect','cap
    valStep({p:'Solve dP/dx = 0. x is positive.',lab:'x = ',es:[N(n)],msg:`x<sup>2</sup> = ${A0}.`}),
    valStep({p:'Find the stationary value of P.',lab:'P = ',tpl:B=>`${B[0]} cm`,es:[N(4*n)],msg:`2(${n}) + ${2*A0}/${n}.`}),
    natStep(`x = ${n}`,N(Q(4*A0,n**3)),'P','x')],0)];
-  sum=()=>sumC([`P = ${4*n} cm at x = ${n} is a minimum`])}
+  sum=()=>sumC([`P = ${4*n} cm at x = ${n} is a minimum`],()=>optPic(P,n,4*n,'minimum','P','cm'))}
  else if(f==='semirect'){const R=pk([4,5,6,8,10]),A=S(Mul([N(Q(1,2)),X,Pow(polyE([4*R*R,0,-1]),Q(1,2))])),dA=toFrac(tidy(D(A))),x0=Mul([N(R),Pow(N(2),Q(1,2))]);
   qd=`A rectangle ABCD fits inside a semicircle of radius ${R} cm, with AB on the diameter and C and D on the arc. AB = x cm.<br>(a) Show that the area of the rectangle is ${qt(`A = ${fr('x',2)}${SQ(`${4*R*R} − x<sup>2</sup>`)}`)}.<br>(b) Find the value of x for which A is stationary, and the stationary value of A.<br>(c) By considering the sign of ${dd('A','x')}, determine whether this is a maximum or a minimum.`;src=pk(['ACS (Barker Road) 2024 Prelim P2 Q8','Anglican High 2025 Prelim P2 Q8','PHS 2024 Prelim P2 Q2']);
   cards=()=>[card('(a) Find A in terms of x.',`Centre O is the midpoint of AB. OB = ${fr('x',2)}, OC = ${R}.`,'Use Pythagoras in triangle OBC.',[
@@ -1899,7 +1899,7 @@ function examOpt2(lvl){const f=lvl===1?pk(['house','badge']):pk(['semirect','cap
    valStep({p:'Find the stationary value of A.',lab:'A = ',tpl:B=>`${B[0]} cm<sup>2</sup>`,es:[N(R*R)],msg:`${fr('x',2)}${SQ(`${4*R*R} − x<sup>2</sup>`)} with x<sup>2</sup> = ${2*R*R}.`})],0),
   card('(c) Maximum or minimum?',`${dd('A','x')} = ${fr(`${4*R*R} − 2x<sup>2</sup>`,`2${SQ(`${4*R*R} − x<sup>2</sup>`)}`)}`,'First derivative test: check the sign just before and just after the stationary value.',[
    choiceStep({p:`Just below x = ${R}√2 the top ${4*R*R} − 2x<sup>2</sup> is positive; just above it is negative. So A is a…`,opts:[['max','Maximum'],['min','Minimum']],ok:'max',why:{min:'The gradient goes from + to −, so A rises then falls.'},line:()=>`${dd('A','x')} changes from + to −, so A = ${R*R} cm<sup>2</sup> is a <b>maximum</b>.`})],1)];
-  sum=()=>sumC([`x = ${R}√2 gives the maximum area ${R*R} cm<sup>2</sup>`])}
+  sum=()=>sumC([`x = ${R}√2 gives the maximum area ${R*R} cm<sup>2</sup>`],()=>optPic(A,x0,R*R,'maximum','A','cm<sup>2</sup>',{x:[0,2.05*R],gh:`${fr('x',2)}${SQ(`${4*R*R} − x<sup>2</sup>`)}`,xh:`x = ${R}${SQ('2')}`}))}
  else{const r0=pk([3,6]),k=5*r0**3/3,A=S(Add([Mul([N(Q(5,3)),Pow(X,2)]),Dv(N(2*k),X)])),dA=toFrac(tidy(D(A))),Am=qv(exQ(A,Q(r0)));
   qd=`A capsule is made of a cylinder of radius r cm and height h cm, with a hemisphere of radius r cm on top and a flat circular base. Its volume is ${k}π cm<sup>3</sup>.<br>(a) Show that ${qt(`h = ${fr(k,'r<sup>2</sup>')} − ${fr(2,3)}r`)}.<br>(b) Show that the total surface area is ${qt(`A = ${fr(5,3)}πr<sup>2</sup> + ${fr(2*k+'π','r')}`)}.<br>(c) Find the value of r for which A is stationary and determine whether it is a maximum or a minimum.`;src=pk(['Canberra 2024 Prelim P2 Q8','SCGS 2025 Prelim P1 Q10']);
   cards=()=>[card('(a) Find h.',`πr<sup>2</sup>h + ${fr(2,3)}πr<sup>3</sup> = ${k}π`,'Volume of cylinder + volume of hemisphere.',[
@@ -1911,7 +1911,7 @@ function examOpt2(lvl){const f=lvl===1?pk(['house','badge']):pk(['semirect','cap
    valStep({p:'Solve dA/dr = 0.',lab:'r = ',es:[N(r0)],msg:`r<sup>3</sup> = ${2*k} × ${fr(3,10)} = ${r0**3}.`}),
    valStep({p:'Find the stationary value of A (in terms of π).',lab:'A = ',tpl:B=>`${B[0]}π cm<sup>2</sup>`,es:[N(Q(Math.round(Am*3),3))],msg:`${fr(5,3)}(${r0})<sup>2</sup> + ${2*k}/${r0}.`}),
    choiceStep({p:`At r = ${r0}, ${dd2('A','r')} = ${fr(10,3)}π + ${fr(4*k+'π','r<sup>3</sup>')} = 10π. What kind of stationary value is it?`,opts:[['max','Maximum'],['min','Minimum']],ok:'min',why:{max:'10π &gt; 0, so it is a minimum.'},line:()=>`${dd2('A','r')} &gt; 0, so it is a <b>minimum</b>.`})],1)];
-  sum=()=>sumC([`r = ${r0} gives the minimum surface area ${qH(Q(Math.round(Am*3),3))}π cm<sup>2</sup>`])}
+  sum=()=>sumC([`r = ${r0} gives the minimum surface area ${qH(Q(Math.round(Am*3),3))}π cm<sup>2</sup>`],()=>optPic(x=>Math.PI*ev(A,x),r0,Math.PI*Am,'minimum','A','cm<sup>2</sup>',{v:'r',gh:`${fr(5,3)}πr<sup>2</sup> + ${fr(2*k+'π','r')}`,vh:`${qH(Q(Math.round(Am*3),3))}π`}))}
  return{type:'multi',qd,src,cards,sum,vt:f==='capsule'?'r':undefined}}
 
 // ---------- more rates of change
@@ -1966,6 +1966,46 @@ function examKin2(lvl){VAR='t';const f=lvl===1?'avg':pk(['maxacc','avg']);let qd
    valStep({p:'Find the average speed.',lab:'Average speed = ',tpl:B=>`${B[0]} m/s`,es:[N(avg)],msg:`Distance ÷ ${T}.`})],1)];
   sum=()=>sumC([`Distance ${qH(dist)} m, average speed ${qH(avg)} m/s`])}
  return{type:'multi',qd,src,cards,sum,vt:'t',anim:AN}}
+
+// ================= PICTURE OF THE ANSWER (drawn by HubPic when a question is finished) =================
+// A number for a label inside a picture: Q or number
+const qL=q=>typeof q==='number'?(Number.isInteger(q)?String(q):q.toFixed(2)).replace('-','−'):(q.n<0?'−':'')+(q.d===1?Math.abs(q.n):`{${Math.abs(q.n)}|${q.d}}`),
+ ptL=(P,x,y)=>`${P}(${qL(x)}, ${qL(y)})`,nv=z=>typeof z==='number'?z:z.t?cv(z):qv(z),fnOf=g=>typeof g==='function'?g:x=>{try{return ev(g,x)}catch(e){return NaN}};
+/* o: g the curve (AST or function), gh its HTML; p: points [x, y, label, colour]; t: lines [AST, HTML, colour];
+   cx, cy: values that must be in view; lo, hi: where the curve exists; col: true colours rising and falling parts */
+function cPic(o){const f0=fnOf(o.g),lo=o.lo==null?-1e9:o.lo,hi=o.hi==null?1e9:o.hi,f=x=>x<lo||x>hi?NaN:f0(x),P=(o.p||[]).map(p=>({x:nv(p[0]),y:nv(p[1]),label:p[2],color:p[3]||'red'}));
+ let kx=P.map(p=>p.x).concat(o.cx||[]),a=Math.min(...kx),b=Math.max(...kx);const w=Math.max(o.w||1.5,(b-a)*.45);
+ if(Math.abs(a)<w*2.5&&a>0)a=Math.min(a,0);if(Math.abs(b)<w*2.5&&b<0)b=Math.max(b,0);
+ const x=o.x||[Math.max(a-w,lo>-1e8?Math.min(lo,0)-w*.3:-1e9),Math.min(b+w,hi<1e8?hi+w*.3:1e9)];let y=o.y;
+ if(!y){const s=[];for(let i=0;i<=120;i++){const v=f(x[0]+(x[1]-x[0])*i/120);if(isFinite(v))s.push(v)}s.sort((p,q)=>p-q);const ky=P.map(p=>p.y).concat(o.cy||[],o.col?(o.cx||[]).map(f).filter(isFinite):[]);
+  let l=Math.min(...ky,s[Math.floor(s.length*.18)]),h=Math.max(...ky,s[Math.floor(s.length*.82)]);if(h-l<1e-6){l-=1;h+=1}if(o.tight){const q=Math.max(...ky)-Math.min(...ky);if(q>0){l=Math.max(l,Math.min(...ky)-q*.7);h=Math.min(h,Math.max(...ky)+q*.7)}}const d=h-l;if(l>0&&l<d*2)l=0;if(h<0&&-h<d*2)h=0;y=[l-d*.16,h+d*.16]}
+ let cs=[{f,label:`y = ${o.gh||H(o.g)}`,color:'blue',a:lo>-1e8?lo:undefined,b:hi<1e8?hi:undefined}],keys='';
+ if(o.col){const N=600,h=(x[1]-x[0])/N,run=[];for(let i=0;i<N;i++){const p=f(x[0]+i*h),q=f(x[0]+(i+1)*h);if(!isFinite(p)||!isFinite(q)||(p*q<0&&Math.abs(q-p)>(y[1]-y[0])*2))continue;if(Math.abs(q-p)<1e-12)continue;const u=q>p,R=run[run.length-1];
+   if(R&&R.u===u&&Math.abs(R.b-(x[0]+i*h))<h*2.5)R.b=x[0]+(i+1)*h;else run.push({u,a:x[0]+i*h,b:x[0]+(i+1)*h})}
+  let up=0,dn=0;cs=run.filter(R=>R.b-R.a>h*1.5).map(R=>{const first=R.u?!up++:!dn++;return{f,a:R.a,b:R.b,color:R.u?'green':'orange',label:first?(R.u?'y is increasing (going up)':'y is decreasing (going down)'):''}})}
+ return HubPic.graph({x,y,h:o.h||320,curves:[...cs,...(o.t||[]).map((t,i)=>({f:fnOf(t[0]),label:t[1],color:t[2]||['orange','purple'][i],width:2.4,a:t[3],b:t[4]}))],pts:P,lines:o.lines,polys:o.polys,shade:o.shade,segs:(o.flat||[]).map(s=>{const d=(x[1]-x[0])*.09;return{a:[nv(s[0])-d,nv(s[1])],b:[nv(s[0])+d,nv(s[1])],color:'red',width:2,dash:1}}),xl:o.xl,yl:o.yl,pi:o.pi,title:o.title||(o.col?`See it on the graph of y = ${o.gh||H(o.g)}`:'See it on the graph'),note:o.note||'',aria:o.aria||'Graph of the curve with the answer marked'})}
+const tanPic=(g,gh,x0,y0,o)=>{if(o.p&&!o.polys)o={...o,p:o.p.filter(q=>Math.abs(nv(q[0])-nv(x0))<20)};/* a point far away would squash the curve */return cPic(Object.assign({g,gh,p:[[x0,y0,ptL('P',x0,y0)],...(o.p||[])],tight:!!(o.p&&o.p.length),note:o.note||(o.tan?'The tangent touches the curve at P and has the same gradient as the curve there.':'')+(o.nor?` The normal passes through P and is perpendicular to the ${o.tan?'tangent':'curve there'}. (The two axes can have different scales, so 90° may not look like 90°.)`:'')},{t:[...(o.tan?[[o.tan,`tangent: y = ${H(o.tan)}`,'orange']]:[]),...(o.nor?[[o.nor,`normal: y = ${H(o.nor)}`,'purple']]:[])],polys:o.polys,lo:o.lo,hi:o.hi,x:o.x,y:o.y,w:o.w,title:o.title,cx:o.cx}))};
+// stationary points: S = [x, y, 'maximum' | 'minimum' | 'point of inflexion', exact label or '']
+const stPic=(g,S,o)=>cPic(Object.assign({g,p:S.map(s=>[s[0],s[1],(s[3]===''?'':(s[3]||ptL('',s[0],s[1])))+` "${s[2]}"`]),flat:S,
+ title:'See it on the graph',note:`At ${S.length>1?'each stationary point':'the stationary point'} the tangent is flat (gradient 0).`+(S.some(s=>s[2]==='maximum')?' The curve goes up, then down at a maximum point.':'')+(S.some(s=>s[2]==='minimum')?' The curve goes down, then up at a minimum point.':'')+(S.some(s=>/infl/.test(s[2]))?' At this point of inflexion the curve flattens, then carries on in the same direction.':'')},o||{}));
+const incPic=(g,cx,o)=>cPic(Object.assign({g,cx,col:1,lines:cx.map(x=>({x})),note:'Read the graph from left to right. Green parts go up and orange parts go down.'},o||{}));
+// largest or smallest value of Y in a word problem
+const optPic=(g,x0,val,kind,Y,unit,o)=>{x0=nv(x0);val=nv(val);o=o||{};const f=fnOf(g),mx=kind==='maximum',x=o.x||[0,x0*2.1],lo=mx?0:val*.55,hi=mx?val*1.18:val*2.1;
+ return HubPic.graph({x:[x[0]-(x[1]-x[0])*.04,x[1]],y:[lo-(hi-lo)*(mx?.05:0),hi],h:300,y0off:!mx,curves:[{f:z=>z<=(o.lo||0)||(mx&&f(z)<-1e-9)?NaN:f(z),label:`${Y} = ${o.gh||H(g)}`,color:'blue'}],pts:[{x:x0,y:val,label:`"${kind}"`,color:'red'}],segs:[{a:[x0*.72,val],b:[x0*1.28,val],color:'red',width:2,dash:1}],
+  lines:[{x:x0}],xl:o.v||'x',yl:Y,dx:o.dx,pi:o.pi,title:`See it: the ${mx?'top':'bottom'} of the graph`,note:`The ${mx?'largest':'smallest'} value of ${Y} is where the graph of ${Y} is flat: ${o.xh||(o.v||'x')+' = '+HubPic.num(x0,2)} gives ${Y} = ${o.vh||HubPic.num(val,2)}${unit?' '+unit:''}.`,aria:`Graph with its ${kind} point marked`})};
+// velocity-time graph for kinematics, from the same v and T as the animation
+// the curve found from its second derivative, with the tangent (or normal) at the given point
+function curvePic(q){const x0=q.x0,y0=q.y0,m=q.m,tan=m.n?linE(m,qa(y0,qneg(qm(m,x0)))):N(y0),tr=/sin|cos|tan|sec/.test(TX(q.final)),pole=/\+\s*\d*\)\^|sqrt|\//.test(TX(q.final))?poleOf(q.final,qv(x0)):null;
+ return tanPic(q.final,0,x0,y0,{tan,nor:q.cond==='normal'?linE(qneg(qi(m)),qa(y0,qm(qi(m),x0))):null,w:tr?1.3:1.5,lo:pole,note:`The curve passes through P, and its gradient there is ${qH(m)}${m.n?'':', so P is a stationary point'}.`})}
+function poleOf(g,x0){let a=x0;for(let i=0;i<2000;i++){a-=.005;if(!isFinite(ev(g,a)))return a+.006}return null}
+function kinPic(an){const f=fnOf(an.v),T=an.T,N=600,V=[];for(let i=1;i<=N;i++)V.push(f(T*i/N));const m=Math.max(...V.map(Math.abs).filter(isFinite)),z=[];
+ const g=t=>{const v=f(Math.max(t,1e-9));return isFinite(v)?v:NaN};if(Math.abs(g(0))<1e-6*m)z.push(0);
+ for(let i=0;i<N;i++){let a=T*i/N,b=T*(i+1)/N,p=g(a),q=g(b);if(i&&Math.abs(p)<1e-9*m){z.push(a);continue}if(Math.abs(q)<1e-9*m||p*q>=0||Math.abs(p)<1e-9*m)continue;for(let k=0;k<50;k++){const c=(a+b)/2;if(g(c)*p>0)a=c;else b=c}z.push((a+b)/2)}
+ const cut=[0,...z.filter(t=>t>1e-6&&t<T-1e-6),T],sh=[],sg=new Set();for(let i=1;i<cut.length;i++){const v=g((cut[i-1]+cut[i])/2);sg.add(v>0);sh.push({f:g,a:cut[i-1],b:cut[i],color:v>0?'green':'orange'})}
+ const lo=Math.min(0,...V),hi=Math.max(0,...V),d=(hi-lo)||1,inner=z.filter(t=>t>1e-6),
+  tSay=t=>{if(Math.abs(t*100-Math.round(t*100))<1e-4)return`t = ${HubPic.num(t,2)}`;for(const d of [1,2,3,4,6]){const n=t*d/Math.PI;if(/sin|cos|tan/.test(TX(an.v))&&Math.abs(n-Math.round(n))<1e-5){const p=(Math.round(n)===1?'':Math.round(n))+'π';return`t = ${d===1?p:fr(p,d)}`}}return`t ≈ ${(+t.toPrecision(3)).toFixed(Math.max(0,2-Math.floor(Math.log10(t))))}`};
+ return HubPic.graph({x:[-T*.05,T*1.04],y:[lo-d*.14,hi+d*.14],h:300,curves:[{f:g,a:0,b:T,label:`v = ${an.vh||H(an.v)}`,color:'blue'}],shade:sh,pts:z.map(t=>({x:t,y:0,color:'red',label:`"at rest"`})),xl:'t',yl:'v',title:'See it on the velocity–time graph',
+  note:(sg.has(true)&&sg.has(false)?`Green: v > 0, so the particle moves in the positive direction. Orange: v &lt; 0, so it moves back the other way. `:`The graph never crosses the t-axis, so the particle never turns back. `)+(inner.length?`It is at rest where v = 0: ${inner.map(tSay).join(', ')}. `:'')+`The gradient of the graph is the acceleration, and each shaded area is a distance.${an.more||''}`,aria:'Velocity-time graph'})}
 
 // ================= KINEMATICS ANIMATION =================
 let KIN=null;
@@ -2052,7 +2092,7 @@ function statQ(g,xs,o){o=o||{};const dg=toFrac(tidy(D(g))),d2=toFrac(tidy(D(dg))
    exprStep({p:'Differentiate again to find the second derivative.',lab:`${D2} = `,e:d2,msg:`Differentiate your ${D1}.`}),
    valStep({p:`Work out ${D2} at ${pl?'each stationary point':'the stationary point'}.`,lab:'',tpl:B=>B.map((b,i)=>`x = ${XH[i]}: ${b}`).join(', &nbsp;'),es:d2s,ans:o.d2ans,msg:`Substitute each x-value into ${D2}.`}),
    ...xs.map((x,i)=>natStep(`x = ${XH[i]}`,d2s[i]))],0)];
- const sum=()=>sumC(xs.map((x,i)=>`(${XH[i]}, ${H(ys[i])}) is a ${cv(d2s[i])<0?'maximum':'minimum'} point`));
+ const sum=()=>sumC(xs.map((x,i)=>`(${XH[i]}, ${H(ys[i])}) is a ${cv(d2s[i])<0?'maximum':'minimum'} point`),()=>stPic(g,xs.map((x,i)=>[x,ys[i],cv(d2s[i])<0?"maximum":"minimum",x.t==="n"&&ys[i].t==="n"?ptL("",x.q,ys[i].q):""]),{gh,lo:/&gt;|> 0/.test(o.dom||"")?0.001:null,lines:/≠ 0/.test(o.dom||"")?[]:undefined}));
  return{type:'multi',qd,src:o.src,cards,sum}}
 
 // ---------- tangents and normals: extra families
@@ -2068,7 +2108,7 @@ function examTN3(lvl){const f=lvl===0?pk(['normE','findk']):lvl===1?pk(['findk',
    exprStep({p:'Write the equation of the normal with y as the subject.',lab:'y = ',e:nor,msg:`y − y<sub>1</sub> = m(x − x<sub>1</sub>) with m = ${qH(mn)} through ${P}.`})],0),
   card('(c) Find A.',`Normal: y = ${H(nor)}`,'On the x-axis, y = 0.',[
    valStep({p:'Put y = 0 and solve for x.',lab:'x = ',es:[N(xA)],msg:'Solve 0 = (normal equation).'})],1)];
-  sum=()=>sumC([`Normal: y = ${H(nor)}`,`A(${qH(xA)}, 0)`])}
+  sum=()=>sumC([`Normal: y = ${H(nor)}`,`A(${qH(xA)}, 0)`],()=>tanPic(g,0,x0,y0,{nor,p:[[xA,0,"A"]]}))}
  else if(f==='findk'){let k,b,x0,G,cub;do{cub=lvl>0&&Math.random()<.6;k=sg1()*ri(1,4);b=sg1()*ri(1,9);x0=pk([1,2,-1,3]);G=cub?3*k*x0*x0+b:2*k*x0+b}while(G===0||Math.abs(G)>40);
   const kt=cub?'kx<sup>3</sup>':'kx<sup>2</sup>',gk=`y = ${kt} ${b<0?'−':'+'} ${Math.abs(b)}x`,g=polyE(cub?[0,b,0,k]:[0,b,k]),y0=exQ(g,Q(x0)),tan=linE(Q(G),qa(y0,Q(-G*x0)));
   qd=`A curve has equation ${qt(gk)}, where k is a constant. The gradient of the curve at the point where ${qt('x = '+mH(x0))} is ${mH(G)}.<br>Find the value of k and the equation of the tangent to the curve at this point.`;src='Common exam type';
@@ -2078,7 +2118,7 @@ function examTN3(lvl){const f=lvl===0?pk(['normE','findk']):lvl===1?pk(['findk',
   card('(b) Find the equation of the tangent.',`y = ${H(g)}`,'Find the point first, then use y − y<sub>1</sub> = m(x − x<sub>1</sub>).',[
    valStep({p:`Find the y-coordinate of the point where x = ${mH(x0)}.`,lab:'y = ',es:[N(y0)],msg:'Put x into the curve, using your value of k.'}),
    exprStep({p:`Write the equation of the tangent. The gradient is ${mH(G)}.`,lab:'y = ',e:tan,msg:`y − ${qH(y0)} = ${mH(G)}(x − ${mH(x0)}).`.replace('− −','+ ')})],0)];
-  sum=()=>sumC([`k = ${mH(k)}`,`Tangent: y = ${H(tan)}`])}
+  sum=()=>sumC([`k = ${mH(k)}`,`Tangent: y = ${H(tan)}`],()=>tanPic(g,0,x0,y0,{tan}))}
  else if(f==='twotan'){let a,b,c,p,q;do{a=pk([1,1,2,-1,-2]);b=sg1()*ri(0,6);c=ri(-5,6);p=ri(-3,1);q=p+pk([2,4])}while(2*a*p+b===0||2*a*q+b===0);
   const g=polyE([c,b,a]),dg=tidy(D(g)),mA=2*a*p+b,mB=2*a*q+b,yA=exQ(g,Q(p)).n,yB=exQ(g,Q(q)).n,tA=linE(Q(mA),Q(yA-mA*p)),tB=linE(Q(mB),Q(yB-mB*q)),xR=(p+q)/2,yR=mA*xR+yA-mA*p;
   qd=`The points A and B lie on the curve ${qt('y = '+H(g))}, where the x-coordinates of A and B are ${mH(p)} and ${mH(q)}. The tangents to the curve at A and at B meet at R.<br>Find the coordinates of R.`;src='Common exam type';
@@ -2090,7 +2130,7 @@ function examTN3(lvl){const f=lvl===0?pk(['normE','findk']):lvl===1?pk(['findk',
    exprStep({p:'Tangent at B, with y as the subject.',lab:'y = ',e:tB,msg:`Gradient ${mH(mB)} through B(${mH(q)}, ${mH(yB)}).`})],0),
   card('(c) Find R.',`y = ${H(tA)} &nbsp;and&nbsp; y = ${H(tB)}`,'Solve the two equations simultaneously.',[
    valStep({p:'Find the coordinates of R.',lab:'',tpl:B=>`R(${B[0]}, ${B[1]})`,es:[N(xR),N(yR)],msg:'Set the right-hand sides equal to find x, then substitute to find y.'})],1)];
-  sum=()=>sumC([`R(${mH(xR)}, ${mH(yR)})`])}
+  sum=()=>sumC([`R(${mH(xR)}, ${mH(yR)})`],()=>cPic({g,p:[[p,yA,ptL("A",p,yA)],[q,yB,ptL("B",q,yB)],[xR,yR,ptL("R",xR,yR),"ink"]],t:[[tA,"tangent at A","orange"],[tB,"tangent at B","purple"]],note:"R is the point where the two tangents cross."}))}
  else if(f==='tnarea'){let g,x0,y0,m;for(;;){const a=sg1()*ri(1,2),b=sg1()*ri(0,6),c=ri(-4,9);g=polyE([c,b,a]);x0=ri(-1,3);m=2*a*x0+b;y0=exQ(g,Q(x0)).n;if(m!==0&&y0!==0&&Math.abs(m)<=6&&Math.abs(y0)<=12)break}
   const dg=tidy(D(g)),xA=qa(Q(x0),Q(-y0,m)),xB=Q(x0+y0*m),dq0=qa(xB,qneg(xA)),dq=dq0.n<0?qneg(dq0):dq0,ar=qm(Q(Math.abs(y0),2),dq),P=`P(${mH(x0)}, ${mH(y0)})`;
   qd=`The point ${qt(P)} lies on the curve ${qt('y = '+H(g))}. The tangent to the curve at P meets the x-axis at A and the normal to the curve at P meets the x-axis at B.<br>Find the area of triangle PAB.`;src='Common exam type';
@@ -2101,7 +2141,7 @@ function examTN3(lvl){const f=lvl===0?pk(['normE','findk']):lvl===1?pk(['findk',
   card('(c) Find the area of triangle PAB.',`AB lies on the x-axis. The height is the y-coordinate of P.`,'Area = ½ × base × height',[
    valStep({p:'Find the length AB.',lab:'AB = ',tpl:B=>`${B[0]} units`,es:[N(dq)],msg:'Larger x minus smaller x.'}),
    valStep({p:'Find the area.',lab:'Area = ',tpl:B=>`${B[0]} units<sup>2</sup>`,es:[N(ar)],msg:`½ × AB × ${Math.abs(y0)}.`})],1)];
-  sum=()=>sumC([`A(${qH(xA)}, 0), B(${qH(xB)}, 0)`,`Area = ${qH(ar)} units<sup>2</sup>`])}
+  sum=()=>sumC([`A(${qH(xA)}, 0), B(${qH(xB)}, 0)`,`Area = ${qH(ar)} units<sup>2</sup>`],()=>tanPic(g,0,x0,y0,{p:[[xA,0,"A"],[xB,0,"B"]],tan:linE(Q(m),Q(y0-m*x0)),nor:linE(Q(-1,m),qa(Q(y0),Q(x0,m))),polys:[{p:[[x0,y0],[qv(xA),0],[qv(xB),0]],fill:"green",color:"green"}],note:"AB lies on the x-axis, so the height of the triangle is the distance of P from the x-axis."}))}
  else{const a=pk([1,2,3,4]),p=pk([1,2,3]),x0=pk([1,2]),q=1-p*x0,u=polyE([q,p]),g=S(Mul([N(a),F('ln',u)])),m=a*p,mn=Q(-1,m),tan=linE(Q(m),Q(-m*x0)),nor=linE(mn,qm(Q(x0),qi(Q(m)))),dg=toFrac(tidy(D(g)));
   qd=`The curve ${qt('y = '+H(g))} meets the x-axis at the point P.<br>Find the equation of the tangent and the equation of the normal to the curve at P. The normal meets the y-axis at N. Find the coordinates of N.`;src='Common exam type';
   cards=()=>[card('(a) Find P.',`y = ${H(g)}`,'On the x-axis y = 0, and ln 1 = 0.',[
@@ -2113,7 +2153,7 @@ function examTN3(lvl){const f=lvl===0?pk(['normE','findk']):lvl===1?pk(['findk',
    exprStep({p:'Tangent at P.',lab:'y = ',e:tan,msg:`y = ${m}(x − ${x0}).`}),
    exprStep({p:'Normal at P.',lab:'y = ',e:nor,msg:`y = ${qH(mn)}(x − ${x0}).`}),
    valStep({p:'N is where the normal meets the y-axis (x = 0).',lab:'',tpl:B=>`N(0, ${B[0]})`,es:[N(qm(Q(x0),qi(Q(m))))],msg:'Put x = 0 into the normal.'})],1)];
-  sum=()=>sumC([`Tangent: y = ${H(tan)}`,`Normal: y = ${H(nor)}`,`N(0, ${qH(qm(Q(x0),qi(Q(m))))})`])}
+  sum=()=>sumC([`Tangent: y = ${H(tan)}`,`Normal: y = ${H(nor)}`,`N(0, ${qH(qm(Q(x0),qi(Q(m))))})`],()=>tanPic(g,0,x0,0,{tan,nor,p:[[0,qm(Q(x0),qi(Q(m))),"N"]],lo:-q/p}))}
  return{type:'multi',qd,src,cards,sum}}
 
 // ---------- increasing and decreasing: extra families
@@ -2125,7 +2165,7 @@ function examInc3(lvl){const f=lvl===0?pk(['quadE','atpt']):lvl===1?pk(['sq','ln
    exprStep({p:'Differentiate.',lab:`${D1} = `,e:dg,msg:'Power rule on each term.'}),
    valStep({p:`Solve ${D1} = 0.`,lab:'x = ',es:[N(h)],msg:`Set ${H(dg)} = 0.`}),
    choiceStep({p:`${D1} = ${H(dg)} is a straight line. For which x is it ${want==='increasing'?'positive':'negative'}?`,opts:[['g',G],['l',L]],ok:gtR?'g':'l',why:{g:`Try a value bigger than ${mH(h)} in ${D1} and check its sign.`,l:`Try a value smaller than ${mH(h)} in ${D1} and check its sign.`},line:id=>`y is ${want} for <b>${id==='g'?G:L}</b>.`})])];
-  sum=()=>sumC([`y is ${want} for ${gtR?G:L}`])}
+  sum=()=>sumC([`y is ${want} for ${gtR?G:L}`],()=>incPic(g,[h]))}
  else if(f==='atpt'){let g,x0,m;do{const tp=lvl===0?pk(['poly','poly','recip']):pk(['recip','sqrt','poly']);
    if(tp==='poly'){g=polyE([ri(-5,5),sg1()*ri(1,9),sg1()*ri(0,4),sg1()*ri(1,2)]);x0=ri(-2,3)}
    else if(tp==='recip'){const k=pk([2,4,8,12,16]);g=S(Add([Mul([N(sg1()*ri(1,3)),X]),Dv(N(k),X)]));x0=pk([1,2,4])}
@@ -2137,21 +2177,21 @@ function examInc3(lvl){const f=lvl===0?pk(['quadE','atpt']):lvl===1?pk(['sq','ln
    exprStep({p:'Differentiate. Any equivalent form is accepted.',lab:`${D1} = `,e:dg,msg:'Rewrite roots and fractions as powers of x first.'}),
    valStep({p:`Substitute x = ${mH(x0)}.`,lab:`${D1} = `,es:[N(m)],msg:`Put x = ${mH(x0)} into ${D1}.`}),
    choiceStep({p:`So at x = ${mH(x0)}, y is…`,opts:[['inc','Increasing'],['dec','Decreasing']],ok,why:{inc:`${D1} is negative there.`,dec:`${D1} is positive there.`},line:id=>`${D1} = ${qH(m)} ${m.n>0?'&gt;':'&lt;'} 0, so y is <b>${id==='inc'?'increasing':'decreasing'}</b> at x = ${mH(x0)}.`})])];
-  sum=()=>sumC([`${D1} = ${qH(m)} at x = ${mH(x0)}, so y is ${ok==='inc'?'increasing':'decreasing'}`])}
+  sum=()=>sumC([`${D1} = ${qH(m)} at x = ${mH(x0)}, so y is ${ok==='inc'?'increasing':'decreasing'}`],()=>(()=>{const yy=ev(g,x0),mm=qv(m),pos=x0>0&&/sqrt|\//.test(TX(g));return incPic(g,[],{p:[[x0,yy,`"x = ${mH(x0)}"`]],lo:pos?0.02:null,w:pos?1.2:2,t:[[x=>mm*(x-x0)+yy,`tangent at x = ${mH(x0)}: gradient ${qH(m)}`,"purple"]],note:`At x = ${mH(x0)} the tangent slopes ${mm>0?"up, so y is increasing":"down, so y is decreasing"} there.`})})())}
  else if(f==='sq'){const a=pk([1,2]),h=sg1()*ri(1,3),k=ri(1,6),b=-3*a*h,c=3*a*h*h+k,d=ri(-8,8),g=polyE([d,c,b,a]),dg=tidy(D(g));
   qd=`The equation of a curve is ${qt('y = '+H(g))}.<br>Show that y is an increasing function for all values of x.`;src='Common exam type';
   cards=()=>[card('(a) Show that y is increasing for all x.',`y = ${H(g)}`,`Show that ${D1} > 0 for every x by completing the square.`,[
    exprStep({p:'Differentiate.',lab:`${D1} = `,e:dg,msg:'Power rule on each term.'}),
    valStep({p:'Complete the square. Fill in the boxes.',lab:`${D1} = `,tpl:B=>`${3*a}(x − ${B[0]})<sup>2</sup> + ${B[1]}`,es:[N(h),N(k)],msg:`Take out ${3*a}: ${3*a}[x<sup>2</sup> ${b<0?'−':'+'} ${Math.abs(2*h)}x] + ${c}. Half of ${mH(-2*h)} is ${mH(-h)}.`}),
    choiceStep({p:`(x − ${mH(h)})<sup>2</sup> ≥ 0 for all x. What does that tell you?`.replace('− −','+ '),opts:[['pos',`${D1} ≥ ${k} > 0 for all x, so y is increasing`],['zero',`${D1} = 0 at x = ${mH(h)}, so y is stationary there`]],ok:'pos',why:{zero:`At x = ${mH(h)}, ${D1} = ${k}, not 0.`},line:()=>`${D1} = ${3*a}(x − ${mH(h)})<sup>2</sup> + ${k} &gt; 0 for all x, so <b>y is an increasing function</b>.`.replace('− −','+ ')})])];
-  sum=()=>sumC([`${D1} = ${3*a}(x − ${mH(h)})<sup>2</sup> + ${k} &gt; 0, so y is increasing for all x`.replace('− −','+ ')])}
+  sum=()=>sumC([`${D1} = ${3*a}(x − ${mH(h)})<sup>2</sup> + ${k} &gt; 0, so y is increasing for all x`.replace('− −','+ ')],()=>incPic(g,[h],{lines:[],note:"The curve goes up all the way from left to right. The gradient is never 0 or negative."}))}
  else if(f==='lnx'){const a=pk([1,2,3]),n=pk([1,2,3]),b=2*a*n*n,g=S(Add([Mul([N(a),Pow(X,2)]),Mul([N(-b),F('ln',X)])])),dg=toFrac(tidy(D(g))),want=pk(['increasing','decreasing']),R=want==='increasing'?`x > ${n}`:`0 < x < ${n}`;
   qd=`A curve has equation ${qt('y = '+H(g))}, ${qt('x > 0')}.<br>Find the range of values of x for which y is ${want}.`;src='Common exam type';
   cards=()=>[card(`(a) Find where y is ${want}.`,`y = ${H(g)}`,`y is ${want} when ${D1} ${want==='increasing'?'>':'<'} 0. Remember x > 0.`,[
    exprStep({p:'Differentiate.',lab:`${D1} = `,e:dg,msg:'d/dx ln x = 1/x.'}),
    valStep({p:`Solve ${D1} = 0 for x > 0.`,lab:'x = ',es:[N(n)],msg:`Multiply through by x: ${2*a}x<sup>2</sup> = ${b}.`}),
    choiceStep({p:`Write ${D1} as ${fr(`${2*a}(x<sup>2</sup> − ${n*n})`,'x')}. For x > 0, where is y ${want}?`,opts:[['l',`0 < x < ${n}`],['g',`x > ${n}`]],ok:want==='increasing'?'g':'l',why:{l:`For 0 < x < ${n}, x<sup>2</sup> − ${n*n} < 0, so ${D1} < 0.`,g:`For x > ${n}, x<sup>2</sup> − ${n*n} > 0, so ${D1} > 0.`},line:id=>`y is ${want} for <b>${id==='g'?`x &gt; ${n}`:`0 &lt; x &lt; ${n}`}</b>.`})])];
-  sum=()=>sumC([`y is ${want} for ${R}`])}
+  sum=()=>sumC([`y is ${want} for ${R}`],()=>incPic(g,[n],{lo:0.02,w:n}))}
  else if(f==='xexp'){const k=pk([1,2,-1,-2,3]),a=ri(-3,3),r=Q(-(k*a+1),k),g=S(Mul([polyE([a,1]),F('exp',S(Mul([N(k),X])))])),dg=toFrac(tidy(D(g))),inc=k>0?`x > ${qH(r)}`:`x < ${qH(r)}`,dec=k>0?`x < ${qH(r)}`:`x > ${qH(r)}`,want=pk(['increasing','decreasing']);
   const ek=H(F('exp',S(Mul([N(k),X])))),br=polyE([k*a+1,k]);
   qd=`The equation of a curve is ${qt('y = '+H(g))}.<br>Find the range of values of x for which y is ${want}.`;src='Common exam type';
@@ -2159,7 +2199,7 @@ function examInc3(lvl){const f=lvl===0?pk(['quadE','atpt']):lvl===1?pk(['sq','ln
    exprStep({p:'Differentiate using the product rule. Any equivalent form is accepted.',lab:`${D1} = `,e:dg,msg:`u = ${H(polyE([a,1]))}, v = ${ek}.`}),
    exprStep({p:`Take out ${ek}. What bracket is left?`,lab:`${D1} = `,tpl:B=>`${ek}(${B[0]})`,e:br,msg:`${ek} + ${k}(${H(polyE([a,1]))})${ek}.`}),
    choiceStep({p:`${ek} > 0 for all x. So the sign of ${D1} is the sign of ${H(br)}. Where is y ${want}?`,opts:[['g',`x > ${qH(r)}`],['l',`x < ${qH(r)}`]],ok:(want==='increasing')===(k>0)?'g':'l',why:{g:`Try a value just above ${qH(r)} in ${H(br)}.`,l:`Try a value just below ${qH(r)} in ${H(br)}.`},line:id=>`y is ${want} for <b>${id==='g'?'x &gt; ':'x &lt; '}${qH(r)}</b>.`})])];
-  sum=()=>sumC([`y is ${want} for ${want==='increasing'?inc:dec}`])}
+  sum=()=>sumC([`y is ${want} for ${want==='increasing'?inc:dec}`],()=>incPic(g,[qv(r)],{w:2.5/Math.abs(k)}))}
  else{const a=pk([1,2]),g=S(Add([X,Mul([N(2),F('cos',X)])])),dg=tidy(D(g)),want=pk(['increasing','decreasing']);
   const D_=`${fr('π',6)} < x < ${fr('5π',6)}`,I_=`0 < x < ${fr('π',6)} or ${fr('5π',6)} < x < 2π`;
   qd=`A curve has equation ${qt('y = x + 2 cos x')}, for ${qt('0 < x < 2π')}.<br>Find the range of values of x for which y is ${want}.`;src='Common exam type';
@@ -2167,7 +2207,7 @@ function examInc3(lvl){const f=lvl===0?pk(['quadE','atpt']):lvl===1?pk(['sq','ln
    exprStep({p:'Differentiate.',lab:`${D1} = `,e:dg,msg:'d/dx cos x = −sin x.'}),
    choiceStep({p:`Solve ${D1} = 0, that is sin x = ½, for 0 < x < 2π.`,opts:[['a',`x = ${fr('π',6)} or ${fr('5π',6)}`],['b',`x = ${fr('π',3)} or ${fr('2π',3)}`],['c',`x = ${fr('π',6)} or ${fr('7π',6)}`]],ok:'a',why:{b:`sin ${fr('π',3)} = ${fr(SQ(3),2)}, not ½.`,c:'sin x is negative in the third quadrant.'},line:()=>`sin x = ½ gives <b>x = ${fr('π',6)} or ${fr('5π',6)}</b>.`}),
    choiceStep({p:`${D1} = 1 − 2 sin x. Where is it ${want==='increasing'?'positive':'negative'}?`,opts:[['d',D_],['i',I_]],ok:want==='increasing'?'i':'d',why:{d:`Between ${fr('π',6)} and ${fr('5π',6)}, sin x > ½, so 1 − 2 sin x < 0.`,i:'Outside that interval sin x < ½, so 1 − 2 sin x > 0.'},line:id=>`y is ${want} for <b>${id==='d'?D_:I_}</b>.`})])];
-  sum=()=>sumC([`y is ${want} for ${want==='increasing'?I_:D_}`])}
+  sum=()=>sumC([`y is ${want} for ${want==='increasing'?I_:D_}`],()=>incPic(g,[Math.PI/6,5*Math.PI/6],{x:[-.3,6.6],y:[-1.5,9],lo:0,hi:2*Math.PI,pi:1}))}
  return{type:'multi',qd,src,cards,sum}}
 
 // ---------- stationary points: extra curves
@@ -2190,7 +2230,7 @@ function examOpt3(lvl){const f=lvl===0?pk(['fence','sumprod']):lvl===1?pk(['tank
    valStep({p:`Solve ${dd('A','x')} = 0.`,lab:'x = ',es:[N(x0)],msg:`${L} − 4x = 0.`}),
    valStep({p:'Find the maximum area.',lab:'A = ',tpl:B=>`${B[0]} m<sup>2</sup>`,es:[N(Am)],msg:`Put x = ${x0} into A.`}),
    natStep(`x = ${x0}`,N(-4),'A','x')],0)];
-  sum=()=>sumC([`Maximum area ${Am} m<sup>2</sup> when x = ${x0}`])}
+  sum=()=>sumC([`Maximum area ${Am} m<sup>2</sup> when x = ${x0}`],()=>optPic(A,x0,Am,'maximum','A','m<sup>2</sup>',{vh:Am}))}
  else if(f==='sumprod'){const S0=3*ri(2,10),x0=S0/3,P=polyE([0,S0*S0,-2*S0,1]),Pm=x0*(S0-x0)**2;
   qd=`Two positive numbers x and y are such that ${qt(`x + y = ${S0}`)}. The product P is given by ${qt('P = xy<sup>2</sup>')}.<br>Find the value of x for which P is a maximum, and the maximum value of P.`;src='Common exam type';
   cards=()=>[card('(a) Express P in terms of x.',`x + y = ${S0}`,'Make y the subject and substitute.',[
@@ -2201,7 +2241,7 @@ function examOpt3(lvl){const f=lvl===0?pk(['fence','sumprod']):lvl===1?pk(['tank
    choiceStep({p:'Which value gives the maximum?',opts:[['a',`x = ${x0}`],['b',`x = ${S0}`]],ok:'a',why:{b:`If x = ${S0}, then y = 0, so P = 0. That is not positive.`},line:()=>`x = ${S0} gives y = 0, so reject it. <b>x = ${x0}</b>.`}),
    valStep({p:'Find the maximum value of P.',lab:'P = ',es:[N(Pm)],msg:`${x0} × ${S0-x0}<sup>2</sup>.`}),
    natStep(`x = ${x0}`,N(6*x0-4*S0),'P','x')],0)];
-  sum=()=>sumC([`Maximum P = ${Pm} when x = ${x0}`])}
+  sum=()=>sumC([`Maximum P = ${Pm} when x = ${x0}`],()=>optPic(P,x0,Pm,'maximum','P','',{x:[0,S0*1.02],vh:Pm,gh:`x(${S0} − x)<sup>2</sup>`}))}
  else if(f==='tank'){const x0=pk([2,4,6,8,10]),V=x0**3/2,A=S(Add([Pow(X,2),Dv(N(4*V),X)])),Am=3*x0*x0;
   qd=`An open rectangular tank has a square base of side x m and a height of h m. Its volume is ${V} m<sup>3</sup>.<br>(a) Express h in terms of x and show that the external surface area, A m<sup>2</sup>, is ${qt(`A = x<sup>2</sup> + ${fr(4*V,'x')}`)}.<br>(b) Find the value of x for which A is a minimum and the minimum area.`;src='Common exam type';
   cards=()=>[card('(a) Find h and A.',`x<sup>2</sup>h = ${V}`,'The tank has a base and four sides, but no top.',[
@@ -2212,7 +2252,7 @@ function examOpt3(lvl){const f=lvl===0?pk(['fence','sumprod']):lvl===1?pk(['tank
    valStep({p:`Solve ${dd('A','x')} = 0.`,lab:'x = ',es:[N(x0)],msg:`2x<sup>3</sup> = ${4*V}.`}),
    valStep({p:'Find the minimum area.',lab:'A = ',tpl:B=>`${B[0]} m<sup>2</sup>`,es:[N(Am)],msg:`Put x = ${x0} into A.`}),
    natStep(`x = ${x0}`,N(6),'A','x')],0)];
-  sum=()=>sumC([`Minimum area ${Am} m<sup>2</sup> when x = ${x0}`])}
+  sum=()=>sumC([`Minimum area ${Am} m<sup>2</sup> when x = ${x0}`],()=>optPic(A,x0,Am,'minimum','A','m<sup>2</sup>',{vh:Am}))}
  else{const P0=pk([20,40,60,80,100]),r0=P0/4,Am=P0*P0/16,A=polyE([0,Q(P0,2),-1]);
   qd=`A piece of wire ${P0} cm long is bent to form a sector of a circle of radius r cm and angle θ radians.<br>(a) Show that the area of the sector, A cm<sup>2</sup>, is ${qt(`A = ${P0/2}r − r<sup>2</sup>`)}.<br>(b) Find the value of r for which A is a maximum, and the maximum area.`;src='Common exam type';
   cards=()=>[card('(a) Express A in terms of r.',`2r + rθ = ${P0}`,'Area of a sector = ½ r<sup>2</sup>θ.',[
@@ -2223,7 +2263,7 @@ function examOpt3(lvl){const f=lvl===0?pk(['fence','sumprod']):lvl===1?pk(['tank
    valStep({p:`Solve ${dd('A','r')} = 0.`,lab:'r = ',es:[N(r0)],msg:`${P0/2} − 2r = 0.`}),
    valStep({p:'Find the maximum area.',lab:'A = ',tpl:B=>`${B[0]} cm<sup>2</sup>`,es:[N(Am)],msg:`Put r = ${r0} into A.`}),
    natStep(`r = ${r0}`,N(-2),'A','r')],0)];
-  sum=()=>sumC([`Maximum area ${Am} cm<sup>2</sup> when r = ${r0}`])}
+  sum=()=>sumC([`Maximum area ${Am} cm<sup>2</sup> when r = ${r0}`],()=>optPic(A,r0,Am,'maximum','A','cm<sup>2</sup>',{v:'r',vh:Am,gh:`${P0/2}r − r<sup>2</sup>`}))}
  return{type:'multi',qd,src,cards,sum}}
 
 // ---------- kinematics: displacement given, and more
@@ -2452,7 +2492,7 @@ function vGradAB(lvl){let a,b;do{a=sg1()*ri(1,3);b=sg1()*ri(1,5)}while(false);co
    valStep({p:`Gradient ${mH(G1)} at x = ${mH(x1)}: substitute into ${D1}. Fill in the coefficients.`,tpl:Bx=>`${Bx[0]}${A} + ${Bx[1]}${B} = ${mH(G1)}`,es:[N(3*x1*x1),N(2*x1)],msg:`Put x = ${mH(x1)} into 3${A}x<sup>2</sup> + 2${B}x.`}),
    valStep({p:kind==='grad2'?`Do the same for the gradient at x = ${mH(x2)}.`:`The point (${mH(x2)}, ${mH(V2)}) is on the curve, so substitute into the equation of the curve, not ${D1}.`,tpl:Bx=>`${Bx[0]}${A} + ${Bx[1]}${B} = ${mH(V2)}`,es:[N(c2[0]),N(c2[1])],msg:kind==='grad2'?`Put x = ${mH(x2)} into 3${A}x<sup>2</sup> + 2${B}x.`:`Put x = ${mH(x2)} into ${A}x<sup>3</sup> + ${B}x<sup>2</sup>.`}),
    valStep({p:'Solve the two equations simultaneously.',tpl:Bx=>`${A} = ${Bx[0]}, &nbsp;${B} = ${Bx[1]}`,es:[N(a),N(b)],msg:`Solve ${eq(3*x1*x1,2*x1,G1)} and ${eq(c2[0],c2[1],V2)}.`})])],
-  sum:()=>sumC([`${A} = ${mH(a)}, ${B} = ${mH(b)}`])}}
+  sum:()=>sumC([`${A} = ${mH(a)}, ${B} = ${mH(b)}`],()=>(()=>{const g=polyE([0,0,b,a]),y=a*x1**3+b*x1*x1,z=a*x2**3+b*x2*x2;return cPic({g,p:[[x1,y,`"gradient ${mH(G1)}"`],[x2,z,kind==="grad2"?`"gradient ${mH(V2)}"`:ptL("",x2,z)]],t:[[linE(Q(G1),Q(y-G1*x1)),`tangent at x = ${mH(x1)}`,"orange"],...(kind==="grad2"?[[linE(Q(V2),Q(z-V2*x2)),`tangent at x = ${mH(x2)}`,"purple"]]:[])],note:"With these values the curve fits both facts in the question."})})())}}
 
 // ---- higher derivatives
 function vHigher(lvl){const kind=lvl===0?'eq':pk(['eq','both']);let g,d1,d2,steps,qd,sum;
@@ -2486,7 +2526,7 @@ function vNature(lvl){const kind=lvl===0?'cubic':pk(['quartic','cubic','quartic'
     choiceStep({p:'So (0, '+mH(c)+') is a…',opts:NT,ok:'inf',why:{_:'dy/dx does not change sign, so it is a point of inflexion.'},line:()=>`(0, ${mH(c)}) is a <b>point of inflexion</b>.`}),
     choiceStep({p:`Signs of dy/dx either side of x = ${mH(x2)}:`,opts:SG,ok:'mp',why:{_:`x ${k>0?'−':'+'} 3 goes from negative to positive as x passes ${mH(x2)}, and 4x<sup>2</sup> > 0.`},line:()=>`Near x = ${mH(x2)}: − then +`}),
     choiceStep({p:`So (${mH(x2)}, ${mH(y2)}) is a…`,opts:NT,ok:'min',why:{_:'dy/dx goes from − to +, so the curve goes down then up.'},line:()=>`(${mH(x2)}, ${mH(y2)}) is a <b>minimum point</b>.`})],0)];
-  sum=()=>sumC([`(0, ${mH(c)}) is a point of inflexion`,`(${mH(x2)}, ${mH(y2)}) is a minimum point`])}
+  sum=()=>sumC([`(0, ${mH(c)}) is a point of inflexion`,`(${mH(x2)}, ${mH(y2)}) is a minimum point`],()=>stPic(g,[[0,c,"point of inflexion"],[x2,y2,"minimum"]],{w:1.6}))}
  else{const a=pk([1,2,3]),b=sg1()*ri(1,4),c=ri(2,9),u=vLin(a,b),g=S(Add([N(c),Mul([N(-1),Pow(u,3)])])),dg=tidy(D(g)),x0=Q(-b,a);
   qd=`A curve has equation ${qt(`y = ${c} − (${H(u)})<sup>3</sup>`)}.<br>Find the stationary point and determine its nature.`;
   cards=()=>[card('(a) Find the stationary point.',`y = ${c} − (${H(u)})<sup>3</sup>`,'Use the chain rule.',[
@@ -2496,7 +2536,7 @@ function vNature(lvl){const kind=lvl===0?'cubic':pk(['quartic','cubic','quartic'
    card('(b) Determine its nature.',`${D1} = −${3*a}(${H(u)})<sup>2</sup>`,'A squared bracket is never negative.',[
     choiceStep({p:`Signs of dy/dx just to the left and just to the right of x = ${qH(x0)}:`,opts:SG,ok:'mm',why:{_:`(${H(u)})<sup>2</sup> ≥ 0 and it is multiplied by −${3*a}, so dy/dx ≤ 0 on both sides.`},line:()=>'− then −'}),
     choiceStep({p:`So (${qH(x0)}, ${c}) is a…`,opts:NT,ok:'inf',why:{_:'dy/dx does not change sign. The curve keeps going down, levels off for an instant, then keeps going down.'},line:()=>`(${qH(x0)}, ${c}) is a <b>point of inflexion</b>.`})],0)];
-  sum=()=>sumC([`(${qH(x0)}, ${c}) is a point of inflexion`])}
+  sum=()=>sumC([`(${qH(x0)}, ${c}) is a point of inflexion`],()=>stPic(g,[[x0,c,"point of inflexion"]],{gh:`${c} − (${H(u)})<sup>3</sup>`,w:1.7/Math.cbrt(a*a)}))}
  return{type:'multi',qd,src:'Common exam type',cards,sum}}
 
 // ---- properties of definite integrals
@@ -2520,7 +2560,7 @@ function vUpper(lvl){let p,q,a,V,o;for(;;){p=pk([1,2,3]);q=ri(-3,4);a=ri(2,5);V=
    exprStep({p:'Integrate. Leave out + c.',lab:'∫ = ',e:Fx,anti:true,msg:'Power rule for integration on each term.'}),
    valStep({p:`Substitute the limits: [F(x)] from 1 to ${A}. Fill in the coefficients.`,tpl:B=>`${B[0]}${A}<sup>2</sup> + ${B[1]}${A} − ${B[2]} = ${V}`,es:[N(p),N(q),N(p+q)],msg:`F(${A}) − F(1) = (${p===1?'':p}${A}<sup>2</sup> + …) − (${p} + ${mH(q)}).`}),
    choiceStep({p:`The equation gives ${A} = ${a} or ${A} = ${qH(o)}. Which is the answer?`,opts:vshuf([['r',`${A} = ${a}`],['o',`${A} = ${qH(o)}`],['b','Both values']]),ok:'r',why:{_:`The question says ${A} > 1, so reject ${qH(o)}.`},line:()=>`<b>${A} = ${a}</b> (reject ${qH(o)} since ${A} > 1)`})])],
-  sum:()=>sumC([`${A} = ${a}`])}}
+  sum:()=>sumC([`${A} = ${a}`],()=>HubPic.graph({x:[-1,a+1],y:[Math.min(0,ev(f,-1)),ev(f,a+1)],curves:[{f:fnOf(f),label:`y = ${H(f)}`,color:'blue'}],shade:[{f:fnOf(f),a:1,b:a,color:'green'}],lines:[{x:1},{x:a,color:'red'}],pts:[{x:a,y:ev(f,a),label:`a = ${a}`,color:'red'}],title:'See it on the graph',note:`The shaded area from x = 1 to x = ${a} is ${V} units<sup>2</sup>.`,aria:'Shaded area under the graph'}))}}
 
 // ---- net integral versus total area
 function vNetTotal(lvl){const a=pk([2,3,4]),b=a+pk([1,2]),g=polyE([0,-a,1]);
@@ -2534,7 +2574,7 @@ function vNetTotal(lvl){const a=pk([2,3,4]),b=a+pk([1,2]),g=polyE([0,-a,1]);
     valStep({p:`Evaluate ${DI(0,a)} (${H(g)}) dx.`,lab:'= ',es:[N(I1)],msg:'It should be negative: this part is below the axis.'}),
     valStep({p:`Evaluate ${DI(a,b)} (${H(g)}) dx.`,lab:'= ',es:[N(I2)],msg:`[${fr('x<sup>3</sup>',3)} − ${fr(`${a}x<sup>2</sup>`,2)}] from ${a} to ${b}.`}),
     valStep({p:'Total area = |first part| + second part.',lab:'Area = ',es:[N(tot)],msg:`${qH(qneg(I1))} + ${qH(I2)}.`})],0)],
-  sum:()=>sumC([`${DI(0,b)} y dx = ${qH(net)}`,`Total area = ${qH(tot)} units²`])}}
+  sum:()=>sumC([`${DI(0,b)} y dx = ${qH(net)}`,`Total area = ${qH(tot)} units²`],()=>HubPic.graph({x:[-1,b+1],y:[-a*a/4*1.5,ev(g,b)*1.35],curves:[{f:fnOf(g),label:`y = ${H(g)}`,color:'blue'}],shade:[{f:fnOf(g),a:0,b:a,color:'orange'},{f:fnOf(g),a,b,color:'green'}],lines:[{x:b}],pts:[{x:a,y:0,label:'A',color:'red'}],title:'See it on the graph',note:`The orange part is below the x-axis, so its integral is negative: ${qH(I1)}. The green part is ${qH(I2)}. For the total area, count both parts as positive.`,aria:'Shaded area under the graph'}))}}
 
 // ---- kinematics: the nth second, distance versus displacement
 function vNth(lvl){VAR='t';const p=pk([1,2]),q=p+pk([2,3]),n=p+1,t1=Q(2*p+1,2),A2=Q(2,1),B1=-(2*q+2*p+1),C0=q*(2*p+1);
@@ -2552,7 +2592,7 @@ function vNth(lvl){VAR='t';const p=pk([1,2]),q=p+pk([2,3]),n=p+1,t1=Q(2*p+1,2),A
     choiceStep({p:`Does the particle change direction during the ${ord} second?`,opts:[['y',`Yes, at t = ${qH(t1)}`],['n','No']],ok:'y',why:{_:`v = 0 at t = ${qH(t1)}, and v changes sign there.`},line:()=>`Yes: it turns at t = ${qH(t1)}.`}),
     valStep({p:`Find s(${qH(t1)}).`,lab:`s(${qH(t1)}) = `,es:[N(s1)],msg:'Substitute into your s.'}),
     valStep({p:`Distance = |s(${qH(t1)}) − s(${p})| + |s(${n}) − s(${qH(t1)})|.`,lab:'Distance = ',es:[N(dist)],msg:'Add the two distances. Each one is positive.'})],1)],
-  sum:()=>sumC([`Displacement in the ${ord} second = ${qH(disp)} m`,`Distance in the ${ord} second = ${qH(dist)} m`])}}
+  sum:()=>sumC([`Displacement in the ${ord} second = ${qH(disp)} m`,`Distance in the ${ord} second = ${qH(dist)} m`],()=>kinPic({v,T:q+1}))}}
 
 // ---- practice tab for these families
 function tabThink(l){const P=l===0?[()=>vTF(pk([11,12,13,14,15,16])),()=>vWhichRule(0,'alg'),()=>vMatchD(0),()=>vSpotD(0,'alg')]:l===1?[()=>vTF(pk([11,12,13,14,15,16])),()=>vSpotD(1),()=>vMatchI(1),()=>vGradAB(1),()=>vWhichRule(1),()=>vMatchD(1)]:[()=>vSpotI(2),()=>vHigher(2),()=>vWhichRule(2,'tle'),()=>vGradAB(2),()=>vMatchI(2),()=>vSpotD(2,'tle')];return pk(P)()}
@@ -2581,7 +2621,7 @@ function npXM9(){const g=Dv(Pow(X,2),polyE([1,3])),dg=toFrac(tidy(D(g))),gh=fr('
    exprStep({p:'Write the equation of the normal, with y as the subject.',lab:'y = ',e:nor,msg:`y + ${fr(1,2)} = −4(x + 1).`}),
    valStep({p:'Q is where the normal meets the y-axis (x = 0).',lab:'',tpl:B=>`Q(0, ${B[0]})`,es:[N(Q(-9,2))],msg:'Read off the y-intercept of the normal.'}),
    valStep({p:'Find the area of triangle POQ. Take OQ as the base.',lab:'Area = ',tpl:B=>`${B[0]} units<sup>2</sup>`,es:[N(Q(9,4))],msg:`The base OQ = ${fr(9,2)}. The height is the distance from P to the y-axis, which is 1. Area = ${fr(1,2)} × base × height.`})],0)];
- const sum=()=>sumC([`P(−1, −${fr(1,2)})`,`Area of triangle POQ = ${fr(9,4)} units<sup>2</sup>`]);
+ const sum=()=>sumC([`P(−1, −${fr(1,2)})`,`Area of triangle POQ = ${fr(9,4)} units<sup>2</sup>`],()=>cPic({g,gh,p:[[-1,-.5,"P(−1, −{1|2})"],[0,-4.5,"Q"],[0,0,""]],lines:[{x:-1/3}],t:[[linE(Q(1,4),Q(-1,4)),"tangent at P","orange"],[nor,"normal at P","purple"]],polys:[{p:[[-1,-.5],[0,0],[0,-4.5]],fill:"green",color:"green"}],x:[-3,2.5],y:[-6,2],note:"The base OQ is on the y-axis, so the height of the triangle is the distance of P from the y-axis."}));
  return{type:'multi',qd,src:'Xinmin 2023 Prelim P1 Q9',cards,sum}}
 
 function npAI6(){const g=Mul([npE(2),Pow(polyE([1,-3]),Q(1,2))]),gh=`e<sup>2x</sup>${SQ('1 − 3x')}`,dg=tidy(D(g)),h=fr(1,2);
@@ -2597,7 +2637,7 @@ function npAI6(){const g=Mul([npE(2),Pow(polyE([1,-3]),Q(1,2))]),gh=`e<sup>2x</s
   card('(c) Find the exact area of triangle PAB.','AB lies on the x-axis, and OP is the height.',`Area = ${h} × base × height`,[
    valStep({p:'Find the length AB.',lab:'AB = ',es:[N(Q(5,2))],msg:`From x = −2 to x = ${h}.`}),
    valStep({p:'Find the area of triangle PAB.',lab:'Area = ',tpl:B=>`${B[0]} units<sup>2</sup>`,es:[N(Q(5,4))],msg:`${h} × ${fr(5,2)} × 1.`})],1)];
- const sum=()=>sumC([`A(−2, 0), B(${h}, 0)`,`Area of triangle PAB = ${fr(5,4)} units<sup>2</sup>`]);
+ const sum=()=>sumC([`A(−2, 0), B(${h}, 0)`,`Area of triangle PAB = ${fr(5,4)} units<sup>2</sup>`],()=>cPic({g,gh,hi:1/3,p:[[0,1,"P(0, 1)"],[-2,0,"A"],[.5,0,"B"]],t:[[linE(Q(1,2),Q(1)),"tangent at P","orange"],[linE(Q(-2),Q(1)),"normal at P","purple"]],polys:[{p:[[0,1],[-2,0],[.5,0]],fill:"green",color:"green"}],x:[-2.8,1.4],y:[-.7,1.9],note:"AB lies on the x-axis, so the height of the triangle is OP = 1."}));
  return{type:'multi',qd,src:'AISS 2023 Prelim P1 Q6',cards,sum}}
 
 function npPHS8(){const gh='ln(xe<sup>−3x</sup>)',y1=Add([F('ln',X),Mul([N(-3),X])]),dg=Add([Pow(X,-1),N(-3)]),nor=linE(Q(1,2),Q(-7,2)),h=fr(1,2);
@@ -2611,7 +2651,7 @@ function npPHS8(){const gh='ln(xe<sup>−3x</sup>)',y1=Add([F('ln',X),Mul([N(-3)
    exprStep({p:'Write the equation of the normal at P, with y as the subject.',lab:'y = ',e:nor,msg:`y + 3 = ${h}(x − 1).`}),
    valStep({p:'Q is where the normal meets the x-axis (y = 0).',lab:'',tpl:B=>`Q(${B[0]}, 0)`,es:[N(7)],msg:`0 = ${h}x − ${fr(7,2)}.`}),
    valStep({p:'Find the area of triangle OQP. Take OQ as the base.',lab:'Area = ',tpl:B=>`${B[0]} units<sup>2</sup>`,es:[N(Q(21,2))],msg:`The height is the distance of P below the x-axis, which is 3. Area = ${h} × 7 × 3.`})],0)];
- const sum=()=>sumC(['P(1, −3)',`Area of triangle OQP = ${fr(21,2)} units<sup>2</sup>`]);
+ const sum=()=>sumC(['P(1, −3)',`Area of triangle OQP = ${fr(21,2)} units<sup>2</sup>`],()=>cPic({g:y1,gh,lo:.001,p:[[1,-3,"P(1, −3)"],[7,0,"Q"],[0,0,""]],t:[[nor,"normal at P","purple"]],polys:[{p:[[0,0],[7,0],[1,-3]],fill:"green",color:"green"}],x:[-.8,8],y:[-6,1],note:"OQ lies on the x-axis, so the height of the triangle is the distance of P from the x-axis."}));
  return{type:'multi',qd,src:'Presbyterian 2023 Prelim P1 Q8',cards,sum}}
 
 // ---------- increasing and decreasing
@@ -2625,7 +2665,7 @@ function npBS5(){const dgh='e<sup>2x</sup> + e<sup>−2x</sup>',Y=Add([Mul([N(Q(
   card('(b) Find the equation of the function.',`${D1} = ${dgh}, &nbsp;y-intercept 3`,`∫ e<sup>kx</sup> dx = ${fr(1,'k')}e<sup>kx</sup> + c`,[
    exprStep({p:'Integrate. Leave out + c: it is added for you.',lab:'y = ',tpl:B=>`${B[0]} + c`,e:Y,anti:true,msg:`∫ e<sup>2x</sup> dx = ${fr(1,2)}e<sup>2x</sup> and ∫ e<sup>−2x</sup> dx = −${fr(1,2)}e<sup>−2x</sup>.`}),
    valStep({p:'The y-intercept is 3, so y = 3 when x = 0. Find c.',lab:'c = ',es:[N(3)],msg:`At x = 0: ${fr(1,2)} − ${fr(1,2)} + c = 3.`})],0)];
- const sum=()=>sumC([`${D1} > 0 for all x, so the function is increasing`,`y = ${H(Add([Y,N(3)]))}`]);
+ const sum=()=>sumC([`${D1} > 0 for all x, so the function is increasing`,`y = ${H(Add([Y,N(3)]))}`],()=>incPic(Add([Y,N(3)]),[0],{x:[-1.7,1.7],y:[-9,14],lines:[],note:"The curve goes up all the way from left to right, because its gradient is always positive."}));
  return{type:'multi',qd,src:'BSSS 2023 Prelim P2 Q5(b), (c)',cards,sum}}
 
 function npC8(){const gh=fr('x<sup>2</sup> − x + 1','5x − 5'),num=polyE([0,-10,5]),sh=fr('x<sup>2</sup> − 2x','5(x − 1)<sup>2</sup>');
@@ -2641,7 +2681,7 @@ function npC8(){const gh=fr('x<sup>2</sup> − x + 1','5x − 5'),num=polyE([0,-
     {neg:'A square is never negative, and 5 is positive.',zero:'(x − 1)<sup>2</sup> = 0 only at x = 1.'},'5(x − 1)<sup>2</sup> > 0 since x ≠ 1.','A square is never negative, and it is not zero because x ≠ 1.'),
    npCh('So what can you conclude?',[['inc',`${D1} > 0, so the curve is increasing for x > 2`],['dec',`${D1} < 0, so the curve is decreasing for x > 2`],['st','There is a stationary point for x > 2']],'inc',
     {dec:'Positive ÷ positive is positive.',st:`${D1} = 0 needs the numerator to be 0, which only happens at x = 0 or x = 2.`},`Positive ÷ positive: ${D1} > 0 for x > 2, so the curve is <b>increasing</b>.`,'Positive divided by positive is positive.')],0)];
- const sum=()=>sumC([`${D1} = ${sh}`,`For x > 2, ${D1} > 0, so the curve is increasing`]);
+ const sum=()=>sumC([`${D1} = ${sh}`,`For x > 2, ${D1} > 0, so the curve is increasing`],()=>incPic(x=>(x*x-x+1)/(5*x-5),[2],{gh,x:[-2.5,5.5],y:[-1.6,2],lines:[{x:2},{x:1}],note:"To the right of x = 2 the curve goes up (green), so y is increasing there. The curve does not exist at x = 1."}));
  return{type:'multi',qd,src:'CCHMS 2023 Prelim P1 Q8',cards,sum}}
 
 function npPHS12(){const gh=`3 + (${fr('x',2)} − 1)<sup>4</sup>`,dg=S(Mul([N(2),Pow(polyE([-1,Q(1,2)]),3)])),dgh=`2(${fr('x',2)} − 1)<sup>3</sup>`;
@@ -2658,7 +2698,7 @@ function npPHS12(){const gh=`3 + (${fr('x',2)} − 1)<sup>4</sup>`,dg=S(Mul([N(2
   card('(c) What does this imply about the stationary point?','y decreases just before x = 2 and increases just after it.',`Note: ${D2} = 0 at x = 2, so the second derivative test cannot decide here.`,[
    npCh('What kind of stationary point is (2, 3)?',[['min','Minimum point'],['max','Maximum point'],['inf','Point of inflexion']],'min',
     {max:'A maximum needs y to increase and then decrease.',inf:`At a point of inflexion ${D1} has the same sign on both sides.`},'(2, 3) is a <b>minimum point</b>.',`The gradient changes from − to +.`)],2)];
- const sum=()=>sumC(['(p, q) = (2, 3)','y is decreasing for x < 2 and increasing for x > 2','(2, 3) is a minimum point']);
+ const sum=()=>sumC(['(p, q) = (2, 3)','y is decreasing for x < 2 and increasing for x > 2','(2, 3) is a minimum point'],()=>incPic(x=>3+(x/2-1)**4,[2],{gh,x:[-2,6],y:[-1,14],p:[[2,3,"(2, 3) \"minimum\""]],note:"The curve goes down before (2, 3) and up after it, so (2, 3) is a minimum point."}));
  return{type:'multi',qd,src:'Presbyterian 2023 Prelim P1 Q12',cards,sum}}
 
 // ---------- stationary points, maxima and minima
@@ -2686,7 +2726,7 @@ function npQW7(){const g=polyE([0,-16,-6,0,Q(1,4)]),dg=polyE([-16,-12,0,1]),d2=p
     {pp:'x − 4 is negative near x = −2.',pm:'(x + 2)<sup>2</sup> is positive on both sides, so the sign does not change.',mp:'(x + 2)<sup>2</sup> is positive on both sides, so the sign does not change.'},`Near x = −2, ${D1} is − then −.`,'(x + 2)<sup>2</sup> is positive on both sides and x − 4 is negative, so the product is negative on both sides.'),
    npCh('So what kind of stationary point is (−2, 12)?',[['inf','Point of inflexion'],['max','Maximum point'],['min','Minimum point']],'inf',
     {max:'A maximum needs + then −.',min:'A minimum needs − then +.'},'(−2, 12) is a <b>point of inflexion</b>.','The gradient does not change sign.')],1)];
- const sum=()=>sumC(['(−2, 12) is a point of inflexion','(4, −96) is a minimum point']);
+ const sum=()=>sumC(['(−2, 12) is a point of inflexion','(4, −96) is a minimum point'],()=>stPic(g,[[-2,12,"point of inflexion"],[4,-96,"minimum"]],{w:2.4}));
  return{type:'multi',qd,src:'Queensway 2021 Prelim P1 Q7',cards,sum}}
 
 function npXM5(){const g=Add([npE(Q(1,2)),Mul([N(5),npE(Q(-1,2))])]),dg=toFrac(tidy(D(g))),d2=toFrac(tidy(D(dg))),gh=H(g),s5=SQ('5'),hx=`e<sup>${qT(Q(1,2))}x</sup>`;
@@ -2700,7 +2740,7 @@ function npXM5(){const g=Add([npE(Q(1,2)),Mul([N(5),npE(Q(-1,2))])]),dg=toFrac(t
    exprStep({p:'Differentiate again.',lab:`${D2} = `,e:d2,msg:`Differentiate each term of ${D1} the same way.`}),
    apxStep({p:`Work out ${D2} at x = ln 5, where ${hx} = ${s5}. Exact, or correct to 3 s.f.`,lab:`${D2} = `,vs:[Math.sqrt(5)/2],ans:['sqrt(5)/2'],msg:`${fr(1,4)}${s5} + ${fr(5,4)} × ${fr(1,s5)}.`}),
    natStep('x = ln 5',Mul([N(Q(1,2)),Pow(N(5),Q(1,2))]))],0)];
- const sum=()=>sumC([`Stationary point (ln 5, 2${s5})`,'It is a minimum point']);
+ const sum=()=>sumC([`Stationary point (ln 5, 2${s5})`,'It is a minimum point'],()=>stPic(g,[[Math.log(5),2*Math.sqrt(5),"minimum",""]],{x:[-2.5,5.5],y:[-1,14]}));
  return{type:'multi',qd,src:'Xinmin 2023 Prelim P1 Q5',cards,sum}}
 
 const npPrismSVG=`<svg class="dg" viewBox="0 0 260 225" role="img" aria-label="A prism with right-angled triangular ends ABC and DEF. AC and DF are 3x cm, BC and EF are 4x cm, and the parallel edges AD, BE and CF are y cm."><g fill="none">
@@ -2722,7 +2762,7 @@ function npPrism(){const Sx=Add([Mul([N(12),Pow(X,2)]),Mul([N(2400),Pow(X,-1)])]
    exprStep({p:'Differentiate again.',lab:`${d2S} = `,e:d2,msg:'Differentiate 24x − 2400x<sup>−2</sup>.'}),
    apxStep({p:'Work out its value at the stationary point. Use x<sup>3</sup> = 100.',lab:`${d2S} = `,vs:[72],ans:['72'],msg:`24 + ${fr(4800,'x<sup>3</sup>')} = 24 + ${fr(4800,100)}.`}),
    natStep('x = 4.64',N(72),'S','x')],2)];
- const sum=()=>sumC([`y = ${fr(200,'x<sup>2</sup>')}`,'x = 4.64 (3 s.f.)',`${d2S} = 72 > 0, so this x gives the smallest surface area`]);
+ const sum=()=>sumC([`y = ${fr(200,'x<sup>2</sup>')}`,'x = 4.64 (3 s.f.)',`${d2S} = 72 > 0, so this x gives the smallest surface area`],()=>optPic(x=>12*x*x+2400/x,Math.cbrt(100),12*Math.cbrt(100)**2+2400/Math.cbrt(100),'minimum','S','cm<sup>2</sup>',{gh:`12x<sup>2</sup> + ${fr(2400,'x')}`,xh:'x = 4.64 (3 s.f.)',vh:HubPic.num(12*Math.cbrt(100)**2+2400/Math.cbrt(100),0)}));
  return{type:'multi',qd,src:'CCHMS 2023 Prelim P2 Q10',cards,sum}}
 
 // ---------- kinematics (variable t)
@@ -2738,7 +2778,7 @@ function npSJ10(){VAR='t';const v=Add([Mul([N(Q(3,10)),npE(2)]),N(-4)]),vh='0.3e
    exprStep({p:'Integrate v. It passes O at t = 0, so s = 0 when t = 0: work out the constant too.',lab:'s = ',e:s,msg:'s = 0.15e<sup>2t</sup> − 4t + c, and 0 = 0.15 + c.'}),
    apxStep({p:'Find s when t = 1.2951 and when t = 4 (3 s.f.).',lab:'',tpl:B=>`s(1.30) = ${B[0]} m, &nbsp; s(4) = ${B[1]} m`,vs:[sT,s4],ans:['-3.33','431'],msg:'Substitute each time into s. Keep the unrounded t = 1.2951.'}),
    apxStep({p:'Find the total distance travelled (3 s.f.).',lab:'Distance = ',tpl:B=>`${B[0]} m`,vs:[s4-2*sT],ans:['438'],msg:'Distance = |s(1.30) − 0| + |s(4) − s(1.30)|.'})],1)];
- const sum=()=>sumC(['a = 1790 m/s<sup>2</sup> (3 s.f.)','At rest when t = 1.30 (3 s.f.)','Distance in the first 4 s = 438 m (3 s.f.)']);
+ const sum=()=>sumC(['a = 1790 m/s<sup>2</sup> (3 s.f.)','At rest when t = 1.30 (3 s.f.)','Distance in the first 4 s = 438 m (3 s.f.)'],()=>kinPic({v,T:2.2,vh,more:' After t = 2.2 the graph (not drawn) keeps rising steeply, to v ≈ 890 at t = 4.'}));
  return{type:'multi',vt:'t',qd,src:'SJI 2024 Prelim P1 Q10',cards,sum}}
 
 function npC12(){VAR='t';const v=polyE([5,-6,1]),s=polyE([0,5,-3,Q(1,3)]);
@@ -2909,7 +2949,7 @@ function npPHS2(){const f2h='12e<sup>2x</sup> + e<sup>−x</sup>',G=Add([Mul([N(
   card('(b) Find the equation of the curve.',`${D1} = 6e<sup>2x</sup> − e<sup>−x</sup> − 1`,'Integrate again, then use the point P(0, 5).',[
    exprStep({p:'Integrate again. Leave out the constant: it is added for you.',lab:'y = ',tpl:B=>`${B[0]} + d`,e:Y,anti:true,msg:'∫ 6e<sup>2x</sup> dx = 3e<sup>2x</sup>, ∫ −e<sup>−x</sup> dx = e<sup>−x</sup>, ∫ −1 dx = −x.'}),
    valStep({p:'The curve passes through P(0, 5). Find d.',lab:'d = ',es:[N(1)],msg:'3 + 1 − 0 + d = 5.'})],0)];
- const sum=()=>sumC([`y = ${H(Add([Y,N(1)]))}`]);
+ const sum=()=>sumC([`y = ${H(Add([Y,N(1)]))}`],()=>tanPic(Add([Y,N(1)]),0,0,5,{tan:linE(4,5),w:1.1,note:'The curve passes through P, and its tangent there is parallel to y = 4x + 3.'}));
  return{type:'multi',qd,src:'Presbyterian 2023 Prelim P1 Q2',cards,sum}}
 
 function npC9(){const f2h=`24x<sup>2</sup> + ${fr(16,'x')}`,G=Add([Mul([N(8),Pow(X,3)]),Mul([N(16),F('ln',X)])]),xl=Add([Mul([X,F('ln',X)]),Neg(X)]),Y=Add([Mul([N(2),Pow(X,4)]),Mul([N(16),X,F('ln',X)])]);
@@ -2922,7 +2962,7 @@ function npC9(){const f2h=`24x<sup>2</sup> + ${fr(16,'x')}`,G=Add([Mul([N(8),Pow
    exprStep({p:'Use part (a) to integrate ln x. Leave out + c.',lab:'∫ ln x dx = ',tpl:B=>`${B[0]} + c`,e:xl,anti:true,msg:'Integrate both sides of (a): x ln x = ∫ 1 dx + ∫ ln x dx.'}),
    exprStep({p:`Now integrate ${D1} = 8x<sup>3</sup> + 16 ln x + 16. Simplify. Leave out the constant.`,lab:'y = ',tpl:B=>`${B[0]} + d`,e:Y,anti:true,msg:'2x<sup>4</sup> + 16(x ln x − x) + 16x.'}),
    valStep({p:'The curve passes through P(1, −16). Find d.',lab:'d = ',es:[N(-18)],msg:'2 + 16(1)(0) + d = −16.'})],0)];
- const sum=()=>sumC([`${DX}(x ln x) = 1 + ln x`,'y = 2x<sup>4</sup> + 16x ln x − 18']);
+ const sum=()=>sumC([`${DX}(x ln x) = 1 + ln x`,'y = 2x<sup>4</sup> + 16x ln x − 18'],()=>tanPic(Add([Y,N(-18)]),0,1,-16,{tan:linE(24,-40),lo:1e-6,x:[-.3,2.1],y:[-34,30],note:'The curve passes through P, and the line y = 24x − 40 is the tangent there.'}));
  return{type:'multi',qd,src:'CCHMS 2023 Prelim P2 Q9',cards,sum}}
 
 // ---------- differentiation + integration ("hence") questions
@@ -4918,7 +4958,7 @@ function render(fk){let h='';
    if(x.msgT)h+=`<div class="msg${x.ok?' okm':''}">${x.msgT}</div>`}
   else if(/Product|Quotient/.test(b.rule))h+='<div class="note">This is a simplified form; other equivalent forms are also correct.</div>';
   h+='</div>'});
- if(mode==='e'&&T.length&&T.every(x=>x.i>=x.b.steps.length)){h+=`<div class="card ans"><div class="hd">Your answers</div>${EXQ.type==='multi'?EXQ.sum():EXQ.type==='curve'?`<div class="ln">y = ${H(EXQ.final)}</div>`:`<div class="ln">(a) ${dOf(H(EXQ.g))} = ${H(EXQ.dg)}</div><div class="ln">(b) ∫ ${H(EXQ.T)} dx = ${H(EXQ.F)} + c</div>`}</div>`}
+ if(mode==='e'&&T.length&&T.every(x=>x.i>=x.b.steps.length)){h+=`<div class="card ans"><div class="hd">Your answers</div>${EXQ.type==='multi'?EXQ.sum()+(EXQ.anim&&window.HubPic?HubPic.show(()=>kinPic(EXQ.anim)):''):EXQ.type==='curve'?`<div class="ln">y = ${H(EXQ.final)}</div>`+(window.HubPic?HubPic.show(()=>curvePic(EXQ)):''):`<div class="ln">(a) ${dOf(H(EXQ.g))} = ${H(EXQ.dg)}</div><div class="ln">(b) ∫ ${H(EXQ.T)} dx = ${H(EXQ.F)} + c</div>`}</div>`}
  else if(T.length&&T.every(x=>!x.b.msg&&x.i>=x.b.steps.length)){const tot=toFrac(S(Add(T.map(x=>x.b.res))));const P=pretty($('fx').value),lhs=P?P.p.join(' '):escA($('fx').value);
   const out=mode==='d'?H(tot):(tot.t==='n'&&tot.q.n===0?'C':H(tot)+' + C');
   h+=`<div class="card ans"><div class="hd">Your answer</div><div class="ln">${mode==='d'?`${DX}(${lhs})`:`∫ (${lhs}) dx`} = ${out}</div></div>`}
