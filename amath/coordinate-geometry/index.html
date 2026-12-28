@@ -1063,7 +1063,7 @@ class Runner {
     if (w) { const li = el('li', this.help[this.i].shown ? 'shown' : '', `<span class="st">${s.title}</span><span class="m">${w}</span>`); li.dataset.k = this.i; ol.appendChild(li); }
     this.addEls(s.fig);
     if (s.figDel) { this.els = this.els.filter(e => !s.figDel.includes(e.id)); this.draw(); }
-    this.revs[this.i] = { title: s.title, part: s.part, prompt: s.prompt ? mathify(s.prompt) : '', work: w, after: s.after ? mathify(s.after) : '', els: this.els.map(e => Object.assign({}, e, { isNew: false })) };
+    this.revs[this.i] = { title: s.title, part: s.part, prompt: s.prompt ? mathify(s.prompt) : '', work: s.look ? s.look() : w, after: s.after ? mathify(s.after) : '', els: this.els.map(e => Object.assign({}, e, { isNew: false })) };
     this.fb.className = 'fb ok'; this.fb.innerHTML = mathify(s.after || 'Correct.');
     this.busy = true;
     setTimeout(() => { this.busy = false; this.i++; this.enter(); }, viaShow ? 200 : 450);
@@ -1148,6 +1148,16 @@ function stGradVal(A, B, o = {}) {
   }, o.val || {});
 }
 const stGrad = (A, B, o = {}) => [stGradDrag(A, B, o), stGradVal(A, B, o)];
+const distRoot = v => rt(`(${fmt(v[0])} − ${br(v[1])})<sup>2</sup> + (${fmt(v[2])} − ${br(v[3])})<sup>2</sup>`);
+// common slips when a length is keyed in: signs, minus between the squares, adding without squaring
+function distSlip(A, B) {
+  const dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy), near = (v, t) => Math.abs(t - L) > .05 && Math.abs(v - t) <= .006 * Math.max(1, t);
+  return r => { const v = r.inps.length ? parseNum(r.inps[0].value) : NaN; if (!isFinite(v)) return '';
+    if (near(v, Math.abs(dx) + Math.abs(dy))) return 'Not quite. Square each bracket first, then add, then square-root.';
+    if ([Math.hypot(B.x + A.x, dy), Math.hypot(dx, B.y + A.y), Math.hypot(B.x + A.x, B.y + A.y)].some(t => near(v, t))) return 'Not quite. Careful with the signs: subtracting a negative number means adding. Put brackets around negative numbers.';
+    if (near(v, Math.sqrt(Math.abs(dx * dx - dy * dy)))) return 'Not quite. Add the two squares: there is a plus sign between the brackets.';
+    return ''; };
+}
 function stDistDrag(A, B, o = {}) {
   const nm = o.name || `<i>${A.n}${B.n}</i>`;
   const ax = [A.n + 'x', B.n + 'x'], ay = [A.n + 'y', B.n + 'y'];
@@ -1157,21 +1167,26 @@ function stDistDrag(A, B, o = {}) {
     tpl: `${nm} = ${rt('( [[s0]] − [[s1]] )<sup>2</sup> + ( [[s2]] − [[s3]] )<sup>2</sup>')}`,
     tiles: coordTiles([A, B]), alts,
     hint: 'Distance = √[(difference in x)² + (difference in y)²]. x’s go in one bracket, y’s in the other.',
-    work: `${nm} = ${rt(`(${fmt(B.x)} − ${br(A.x)})<sup>2</sup> + (${fmt(B.y)} − ${br(A.y)})<sup>2</sup>`)}`
+    onDone: (ctx, r) => { if (o.ord) o.ord.v = r.assign.map(id => /x$/.test(id) ? (id === ax[0] ? A.x : B.x) : (id === ay[0] ? A.y : B.y)); },
+    work: () => `${nm} = ${distRoot((o.ord && o.ord.v) || [B.x, A.x, B.y, A.y])}`
   };
 }
 function stDistVal(A, B, o = {}) {
   const nm = o.name || `<i>${A.n}${B.n}</i>`; const dx = B.x - A.x, dy = B.y - A.y;
   const N = d2Of(A, B);
+  const ord = o.ord || {}, V = () => ord.v || [B.x, A.x, B.y, A.y]; // same order as the student dragged
+  const end = `= ${fmt(rootAns(N))}${isInt(Math.sqrt(N)) ? '' : ' ≈ ' + (+Math.sqrt(N).toPrecision(3))} units`;
+  const line = () => `${nm} = ${distRoot(V())}<br>${end}`;
   return Object.assign({
-    type: 'box', title: 'Work out the length', prompt: 'Square each difference, add, then square-root. Leave it as a surd (e.g. 2√5) or give 3 s.f.',
-    tpl: `${nm} = ${rt('[[i0]] + [[i1]]')} = [[i2]]`, ans: [dx * dx, dy * dy, rootAns(N)], groups: [[0, 1]], wide: true,
-    hint: `(${fmt(B.x)} − ${br(A.x)})² = ${br(dx)}² = ${fmt(dx * dx)}, and (${fmt(B.y)} − ${br(A.y)})² = ${br(dy)}² = ${fmt(dy * dy)}.`,
-    work: `${nm} = ${rt(`${fmt(dx * dx)} + ${fmt(dy * dy)}`)} = ${fmt(rootAns(N))}${isInt(Math.sqrt(N)) ? '' : ' ≈ ' + (+Math.sqrt(N).toPrecision(3))} units`,
+    // no unknown inside the root: straight to the value, no simplifying under the root
+    type: 'box', title: 'Work out the length', prompt: (o.keyed ? '' : `Use the distance formula with <span class="m">${ptH(A)}</span> and <span class="m">${ptH(B)}</span>. `) + 'Key it into your calculator. Leave it as a surd <span style="white-space:nowrap">(e.g. 3√7)</span> or give 3 s.f.',
+    get tpl() { return o.keyed ? `<div class="row">${nm} = ${distRoot(V())}</div><div class="row">${nm} = [[i0]]</div>` : `${nm} = [[i0]]`; }, ans: [rootAns(N)], wide: true,
+    get hint() { const [p, q, u, w] = V(); return `${o.keyed ? '' : 'Distance = √[(difference in x)² + (difference in y)²]. '}Put brackets around negative numbers. (${fmt(p)} − ${br(q)})² = ${br(p - q)}² = ${fmt((p - q) ** 2)}, and (${fmt(u)} − ${br(w)})² = ${br(u - w)}² = ${fmt((u - w) ** 2)}.`; },
+    badFn: distSlip(A, B), work: () => o.keyed ? end : line(), look: line,
     figOn: o.legs === false ? [] : [fSeg(A, P('', B.x, A.y), 'm', { dash: true, id: 'legx', lab: 'Δx = ' + fmtP(dx), lx: 0, ly: 16, anc: 'middle' }), fSeg(P('', B.x, A.y), B, 'm', { dash: true, id: 'legy', lab: 'Δy = ' + fmtP(dy), lx: 6, ly: 0 })]
   }, o.val || {});
 }
-const stDist = (A, B, o = {}) => [stDistDrag(A, B, o), stDistVal(A, B, o)];
+const stDist = (A, B, o = {}) => { o = Object.assign({ ord: {} }, o); return [stDistDrag(A, B, o), stDistVal(A, B, Object.assign({ keyed: true }, o))]; };
 // m1 × m2 = −1
 function stPerp(m1, o = {}) {
   const m2 = rd(-1 / m1);
@@ -1525,7 +1540,7 @@ LINES.dist = {
       const L = [['AB', A, B], ['BC', B, C], ['CA', C, A]];
       return { tag: 'Distance · Medium', label: 'Isosceles triangle', text: `The vertices of triangle <i>ABC</i> are <span class="m">${ptH(A)}</span>, <span class="m">${ptH(B)}</span> and <span class="m">${ptH(C)}</span>. Show that the triangle is isosceles.`,
         fig0: [...ptsFig([A, B, C]), fPoly([A, B, C], 'm')],
-        stages: [...L.map(([nm, X, Y]) => ({ type: 'box', title: 'Length ' + nm, prompt: `Use the distance formula for <i>${nm}</i>.`, tpl: `<i>${nm}</i> = ${rt(`(${fmt(Y.x)} − ${br(X.x)})<sup>2</sup> + (${fmt(Y.y)} − ${br(X.y)})<sup>2</sup>`)} = [[i0]]`, ans: [rootAns(d2Of(X, Y))],
+        stages: [...L.map(([nm, X, Y]) => ({ type: 'box', title: 'Length ' + nm, prompt: `Use the distance formula for <i>${nm}</i>.`, tpl: `<i>${nm}</i> = ${rt(`(${fmt(Y.x)} − ${br(X.x)})<sup>2</sup> + (${fmt(Y.y)} − ${br(X.y)})<sup>2</sup>`)} = [[i0]]`, ans: [rootAns(d2Of(X, Y))], badFn: distSlip(X, Y),
           hint: `= ${rt(`${fmt((Y.x - X.x) ** 2)} + ${fmt((Y.y - X.y) ** 2)}`)}`, fig: [fSeg(X, Y, 'g', { lab: fmtP(rootAns(d2Of(X, Y))) })] })),
           { type: 'choice', title: 'Conclude', prompt: 'Which two sides are equal?', opts: ['<i>AB</i> = <i>AC</i>', '<i>AB</i> = <i>BC</i>', '<i>BC</i> = <i>CA</i>'], correct: 0, why: 'Two equal sides, so triangle ABC is isosceles.', work: `<i>AB</i> = <i>AC</i> = ${fmt(rootAns(d2Of(A, B)))}, so △<i>ABC</i> is isosceles.` }] }; },
     () => { const t = pick(TRIP); const B = rp('B', -5, 5); const a = B.x + pick([1, -1]) * t[0], s = pick([1, -1]); const k1 = B.y + t[1], k2 = B.y - t[1]; const d = t[2];
@@ -2077,7 +2092,7 @@ NEW.isoP = () => {
       { type: 'box', title: 'Set up DF²', prompt: 'Drag the coordinates of <i>D</i> and <i>F</i> into the distance formula (squared, so no square root).', tpl: `<i>DF</i><sup>2</sup> = ( [[s0]] − [[s1]] )<sup>2</sup> + ( [[s2]] − [[s3]] )<sup>2</sup>`,
         tiles: coordTiles([D, F]), alts: perms([['Fx', 'Dx'], ['Fy', 'Dy']]).concat(perms([['Fy', 'Dy'], ['Fx', 'Dx']])), hint: 'The two x-coordinates go in one bracket and the two y-coordinates in the other.',
         work: `<i>DF</i><sup>2</sup> = (${fmt(F.x)} − ${br(D.x)})<sup>2</sup> + (${fmt(F.y)} − ${br(D.y)})<sup>2</sup>`, figOn: [fSeg(D, F, 'g', { hl: true, dash: true, id: 'df' })] },
-      { type: 'box', title: 'Work out DF²', prompt: 'Square each bracket, then add.', tpl: `<i>DF</i><sup>2</sup> = [[i0]] + [[i1]] = [[i2]]`, ans: [(F.x - D.x) ** 2, (F.y - D.y) ** 2, r2], groups: [[0, 1]],
+      { type: 'box', title: 'Work out DF²', prompt: 'Key it into your calculator.', tpl: `<div class="row"><i>DF</i><sup>2</sup> = (${fmt(F.x)} − ${br(D.x)})<sup>2</sup> + (${fmt(F.y)} − ${br(D.y)})<sup>2</sup></div><div class="row"><i>DF</i><sup>2</sup> = [[i0]]</div>`, ans: [r2],
         hint: `(${fmt(F.x)} − ${br(D.x)})² = ${br(F.x - D.x)}² = ${fmt((F.x - D.x) ** 2)}, and (${fmt(F.y)} − ${br(D.y)})² = ${br(F.y - D.y)}² = ${fmt((F.y - D.y) ** 2)}.`, work: `<i>DF</i><sup>2</sup> = ${r2}`, fig: [fSeg(D, F, 'g', { lab: 'DF² = ' + r2, id: 'df' })] },
       { type: 'box', title: 'Set up DE²', prompt: 'Now do the same for <i>DE</i>. <i>E</i>’s <i>x</i>-coordinate is <i>p</i>.', tpl: `<i>DE</i><sup>2</sup> = ( [[s0]] − [[s1]] )<sup>2</sup> + ( [[s2]] − [[s3]] )<sup>2</sup>`,
         tiles: [txtTile('Ex', '<i>p</i>', 'x<sub>E</sub>', 'c2'), numTile('Ey', ey, 'y<sub>E</sub>', 'c2', 'y:' + ey), ...coordTiles([D])], alts: perms([['Ex', 'Dx'], ['Ey', 'Dy']]).concat(perms([['Ey', 'Dy'], ['Ex', 'Dx']])),
