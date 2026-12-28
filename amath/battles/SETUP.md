@@ -25,7 +25,7 @@ The game is served by GitHub Pages from the default branch, like the other apps.
 1. On the projector open https://wenjunthenwj.github.io/amath-apps/amath/battles/ and click **Create a room**. A 6-character code appears.
 2. Students open the same site on their Chromebooks, type the code and their name and click **Join**. They are in the room straight away and design their character afterwards (**👕 My character** opens it again). The designer closes when you start the game. Up to 40 students.
 3. Students can explore straight away. Click **Start game** to switch battles on (it works with 1 student or more).
-4. **Lock joining** stops late or unknown joins (anyone already in can rejoin). **End game** (click twice) shows everyone the final leaderboard.
+4. **Lock joining** stops late or unknown joins (anyone already in can rejoin). **End game** (click twice) shows everyone the final leaderboard. Ended or not, the room closes by itself **24 hours** after it was created: nobody can join it any more, and its data is deleted then if someone still has the game open (within about 30 seconds), or else the next time you or any student who was in it opens the game. The number is `ROOM_HOURS` in `index.html` and `86400000` (milliseconds) in the rules; change both.
 5. The projector shows the live map (students drawn large), the leaderboard and every live battle.
 
 If the host tab is closed, the game keeps running. Use the same browser to come back.
@@ -82,14 +82,14 @@ amrooms/<CODE>/
 ```
 
 ## What the rules protect
-- Only signed-in users can read a room. Only the teacher who made a room can change its settings or delete it.
+- Only signed-in users can read a room. Only the teacher who made a room can change its settings or delete it. Once a room is 24 hours old, any signed-in player can delete it, and nobody can join it.
 - Students can only write their own name, character, position and online flag. Joining is blocked when locked.
 - A score can only go up by 1 at a time, and only by its owner.
 - Only a battle's own players can change it. A question's winner can be written once only, and only as yourself (or "none").
 - Students cannot write someone else's progress, answer or score, or walk outside the map.
 
 ## Free plan usage
-The free Spark plan gives 1 GB stored and 10 GB downloaded per month, with 100 simultaneous connections. A 40-student lesson uses roughly **0.5–1 GB per hour** of download. Delete old rooms now and then (Realtime Database → Data → `rooms` and `amrooms` → delete) to keep storage small.
+The free Spark plan gives 1 GB stored and 10 GB downloaded per month, with 100 simultaneous connections. A 40-student lesson uses roughly **0.5–1 GB per hour** of download. Old rooms are deleted by themselves (see above), which keeps storage small.
 
 ## Tested
 Tested with the Firebase emulator and simulated students: joining, starting, challenges, the same question for everyone, live progress, scoring, mixed battles, quick-fire, decline, give up, a 3-player battle and results. Most sections were solved automatically or by hand to the end. Please try one real battle on two Chromebooks before the first lesson.
