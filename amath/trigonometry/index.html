@@ -151,6 +151,10 @@ h1, h2, h3, h4 { font-family: var(--display); text-wrap: balance; margin: 0; }
 .tb-group h4 { font-family: var(--body); font-size: .7rem; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
 .idbtn { display: block; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--paper); border-radius: 10px; padding: 7px 10px; margin-bottom: 6px; cursor: pointer; overflow-x: auto; }
 .idbtn .m { font-size: .98em; white-space: nowrap; }
+.idvers { border: 1px solid var(--line); border-radius: 10px; padding: 7px 8px 8px; margin-bottom: 6px; }
+.idvers p { margin: 0 0 6px; padding-left: 4px; } .idvers .muted { font-size: .85rem; }
+.idvers-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+.tb-panel .idvers .idbtn { margin: 0; }
 .idbtn small { display: block; font-size: .72rem; color: var(--muted); }
 .idbtn:hover, .algbtn:hover { border-color: var(--accent); background: var(--accent-soft); }
 .alg { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -676,7 +680,7 @@ button.tdot.tgo:focus-visible { outline: 2px solid var(--accent); outline-offset
 @media (max-width: 1180px) { .prove, .part .prove { grid-template-columns: minmax(0, 1fr) minmax(340px, .9fr); } }
 @media (max-width: 760px) { .prove, .part .prove, .sr { grid-template-columns: minmax(0, 1fr); } }
 .tb-panel .idbtn .m { font-size: 1.12em; } .tb-panel .idbtn { padding: 8px 12px; }
-@media (max-width: 520px) { .tb-panel .idbtn .m { font-size: .9em; } .tb-panel .idbtn { padding: 6px 6px; } .tb-panel .id-grid { gap: 5px; } }
+@media (max-width: 520px) { .idvers[data-vers="cos2A"] .idvers-g { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 4px; } .tb-panel .idvers[data-vers="cos2A"] .idbtn { padding: 8px 4px; text-align: center; } .tb-panel .idbtn .m { font-size: .9em; } .tb-panel .idbtn { padding: 6px 6px; } .tb-panel .id-grid { gap: 5px; } }
 
 .app.list-collapsed .plist:not(.open) { display: none !important; }
 .qstats { font-size: .78rem; color: var(--muted); }
@@ -1882,6 +1886,13 @@ const RULES = [
     ['cos^2($A)-sin^2($A)', 'cos(2$A)'], ['2cos^2($A)-1', 'cos(2$A)'], ['1-2sin^2($A)', 'cos(2$A)'],
     ['1-cos(2$A)', '2sin^2($A)'], ['1+cos(2$A)', '2cos^2($A)'], ['2sin^2($A)', '1-cos(2$A)'], ['2cos^2($A)', '1+cos(2$A)']],
     'Select cos of a double angle (cos 2A), or one of its expansions such as 1 − 2sin²A.'),
+  // one rule for each version of cos 2A, so that the student chooses the version (scripts use 'cos2A' with a pick)
+  R('cos2A_d', 'Double angle formulae', 'cos 2A = cos²A − sin²A', [['cos(2$A)', 'cos^2($A)-sin^2($A)'], ['cos^2($A)-sin^2($A)', 'cos(2$A)'], ['1+cos(2$A)', '1+cos^2($A)-sin^2($A)'], ['1-cos(2$A)', '1-cos^2($A)+sin^2($A)']],
+    'Select cos of a double angle (cos 2A), or the expression cos²A − sin²A.'),
+  R('cos2A_c', 'Double angle formulae', 'cos 2A = 2cos²A − 1', [['cos(2$A)', '2cos^2($A)-1'], ['2cos^2($A)-1', 'cos(2$A)'], ['1+cos(2$A)', '2cos^2($A)'], ['1-cos(2$A)', '2-2cos^2($A)'], ['2cos^2($A)', '1+cos(2$A)']],
+    'Select cos of a double angle (cos 2A), or the expression 2cos²A − 1.'),
+  R('cos2A_s', 'Double angle formulae', 'cos 2A = 1 − 2sin²A', [['cos(2$A)', '1-2sin^2($A)'], ['1-2sin^2($A)', 'cos(2$A)'], ['1-cos(2$A)', '2sin^2($A)'], ['1+cos(2$A)', '2-2sin^2($A)'], ['2sin^2($A)', '1-cos(2$A)']],
+    'Select cos of a double angle (cos 2A), or the expression 1 − 2sin²A.'),
   R('tan2A', 'Double angle formulae', 'tan 2A = 2 tan A ⁄ (1 − tan²A)', [['tan(2$A)', '2tan($A)/(1-tan^2($A))'], ['2tan($A)/(1-tan^2($A))', 'tan(2$A)']],
     'Select tan of a double angle, e.g. tan 2A.'),
   R('sinHalf', 'Half angle formulae', 'sin A = 2 sin(A/2) cos(A/2)', [['sin($A)', '2sin($A/2)cos($A/2)'], ['2sin($A/2)cos($A/2)', 'sin($A)'], ['sin($A/2)cos($A/2)', 'sin($A)/2']],
@@ -1890,6 +1901,12 @@ const RULES = [
     ['cos^2($A/2)-sin^2($A/2)', 'cos($A)'], ['2cos^2($A/2)-1', 'cos($A)'], ['1-2sin^2($A/2)', 'cos($A)'],
     ['1-cos($A)', '2sin^2($A/2)'], ['1+cos($A)', '2cos^2($A/2)'], ['2sin^2($A/2)', '1-cos($A)'], ['2cos^2($A/2)', '1+cos($A)']],
     'Select a cos term (or 1 ± cos A) to write in half angles, or an expression in cos²(A/2) and sin²(A/2).'),
+  R('cosHalf_d', 'Half angle formulae', 'cos A = cos²(A/2) − sin²(A/2)', [['cos($A)', 'cos^2($A/2)-sin^2($A/2)'], ['cos^2($A/2)-sin^2($A/2)', 'cos($A)'], ['1+cos($A)', '1+cos^2($A/2)-sin^2($A/2)'], ['1-cos($A)', '1-cos^2($A/2)+sin^2($A/2)']],
+    'Select a cos term, or the expression cos²(A/2) − sin²(A/2).'),
+  R('cosHalf_c', 'Half angle formulae', 'cos A = 2cos²(A/2) − 1', [['cos($A)', '2cos^2($A/2)-1'], ['2cos^2($A/2)-1', 'cos($A)'], ['1+cos($A)', '2cos^2($A/2)'], ['1-cos($A)', '2-2cos^2($A/2)'], ['2cos^2($A/2)', '1+cos($A)']],
+    'Select a cos term, or the expression 2cos²(A/2) − 1.'),
+  R('cosHalf_s', 'Half angle formulae', 'cos A = 1 − 2sin²(A/2)', [['cos($A)', '1-2sin^2($A/2)'], ['1-2sin^2($A/2)', 'cos($A)'], ['1-cos($A)', '2sin^2($A/2)'], ['1+cos($A)', '2-2sin^2($A/2)'], ['2sin^2($A/2)', '1-cos($A)']],
+    'Select a cos term, or the expression 1 − 2sin²(A/2).'),
   R('tanHalf', 'Half angle formulae', 'tan A = 2 tan(A/2) ⁄ (1 − tan²(A/2))', [['tan($A)', '2tan($A/2)/(1-tan^2($A/2))'], ['2tan($A/2)/(1-tan^2($A/2))', 'tan($A)']],
     'Select a tan term to write in half angles.'),
 ];
@@ -2796,7 +2813,7 @@ const SOLVE = [
     build: () => {
       const st = [eqStage('cos(2x) + sin(x) = 0', { kind: 'prod', fs: ['sin'] }, [{ s: 'L', sel: 'cos(2x)', rule: 'cos2A', pick: '1 - 2sin^2(x)' }].concat(EQ_FACT),
         `Use the right version of $cos(2x)$ to write $cos(2x) + sin(x) = 0$ in $sin(x)$ only, then factorise.`,
-        `The other term is sin x, so pick cos 2x = 1 − 2sin²x. Then factorise the quadratic in sin x.`, 'Use cos 2x = 1 − 2sin²x, then factorise.')];
+        `The equation mixes the angles 2x and x. Look at the other term, then choose the version of $cos(2x)$ that leaves only one ratio. Then factorise the quadratic.`, 'Use cos 2x = 1 − 2sin²x, then factorise.')];
       const sub = subSolve([{ label: 'sin(x) = -1/2', sp: { f: 'sin', rhs: -0.5, kDisp: '-1/2', ...R360 } }, { label: 'sin(x) = 1', sp: { f: 'sin', rhs: 1, ...R360 } }], 'x', 'deg');
       return { stages: st.concat(sub.stages), answer: { xs: sub.xs, text: finalText(sub.xs, 'x', 'deg') } };
     } },
@@ -3705,7 +3722,8 @@ function genSolve(level, seed) {
       if (eq.includes('/sin^2')) steps.unshift({ s: 'L', sel: '*', rule: 'cosec' });
       steps = steps.concat([{ s: 'L', sel: '*', rule: 'expand', opt: true }], EQ_FACT);
       const st = [eqStage(eq, { kind: 'prod', fs: [f] }, steps, `$${eq}$ mixes two different ratios. Use an identity to write it in $${t}$ only, then factorise.`,
-        `Replace using $${cfg.id}$ so that only $${t}$ is left. Then expand the brackets, and factorise the quadratic.`, `Use $${cfg.id}$, then factorise.`)];
+        even ? `The equation mixes the angles $2${v}$ and $${v}$. Look at the other term, then choose the version of $cos(2${v})$ that leaves only one ratio. Then factorise the quadratic.`
+          : `Replace using $${cfg.id}$ so that only $${t}$ is left. Then expand the brackets, and factorise the quadratic.`, `Use $${cfg.id}$, then factorise.`)];
       const q = quadStages(f, r1, r2, t, poly(A, B, C, t));
       return finish(st.concat(q.st), q.parts);
     });
@@ -7341,12 +7359,26 @@ const PALETTE = [
   { g: 'Definitions', items: [['tan', '$tan(θ) = sin(θ)/cos(θ)$'], ['cot', '$cot(θ) = cos(θ)/sin(θ) = 1/tan(θ)$'], ['sec', '$sec(θ) = 1/cos(θ)$'], ['cosec', '$cosec(θ) = 1/sin(θ)$']] },
   { g: 'Basic identities', items: [['pyth1', '$sin^2(θ) + cos^2(θ) = 1$'], ['pyth2', '$sec^2(θ) = 1 + tan^2(θ)$'], ['pyth3', '$cosec^2(θ) = 1 + cot^2(θ)$']] },
   { g: 'Addition formulae', items: [['sinAB', '$sin(A + B) = sin(A)cos(B) + cos(A)sin(B)$', 'and sin(A − B)'], ['cosAB', '$cos(A + B) = cos(A)cos(B) - sin(A)sin(B)$', 'and cos(A − B)'], ['tanAB', '$tan(A + B) = (tan(A) + tan(B))/(1 - tan(A)tan(B))$', 'and tan(A − B)']] },
-  { g: 'Double angle formulae', items: [['sin2A', '$sin(2A) = 2sin(A)cos(A)$'], ['cos2A', '$cos(2A) = cos^2(A) - sin^2(A)$', '= 2cos²A − 1 = 1 − 2sin²A'], ['tan2A', '$tan(2A) = (2tan(A))/(1 - tan^2(A))$']] },
-  { g: 'Half angle formulae', items: [['sinHalf', '$sin(A) = 2sin(A/2)cos(A/2)$'], ['cosHalf', '$cos(A) = cos^2(A/2) - sin^2(A/2)$', '= 2cos²(A⁄2) − 1 = 1 − 2sin²(A⁄2)'], ['tanHalf', '$tan(A) = (2tan(A/2))/(1 - tan^2(A/2))$']] },
+  { g: 'Double angle formulae', items: [['sin2A', '$sin(2A) = 2sin(A)cos(A)$'], ['cos2A', '$cos(2A)$ formula', '$cos(2A)$', [['cos2A_d', '$cos^2(A) - sin^2(A)$'], ['cos2A_c', '$2cos^2(A) - 1$'], ['cos2A_s', '$1 - 2sin^2(A)$']]], ['tan2A', '$tan(2A) = (2tan(A))/(1 - tan^2(A))$']] },
+  { g: 'Half angle formulae', items: [['sinHalf', '$sin(A) = 2sin(A/2)cos(A/2)$'], ['cosHalf', '$cos(A)$ half angle formula', '$cos(A)$', [['cosHalf_d', '$cos^2(A/2) - sin^2(A/2)$'], ['cosHalf_c', '$2cos^2(A/2) - 1$'], ['cosHalf_s', '$1 - 2sin^2(A/2)$']]], ['tanHalf', '$tan(A) = (2tan(A/2))/(1 - tan^2(A/2))$']] },
 ];
 const ALGEBRA = [['combine', 'Combine into one fraction'], ['split', 'Split a fraction'], ['expand', 'Expand brackets'], ['factorise', 'Factorise'],
   ['cancel', 'Cancel common factors'], ['multiply', 'Multiply top & bottom by…'], ['angle', 'Rewrite angle (3A = 2A + A)'], ['exact', 'Special-angle value'], ['manual', 'Rewrite it myself…']];
-const NAME = {}; PALETTE.forEach(g => g.items.forEach(([id, h]) => { NAME[id] = h; })); ALGEBRA.forEach(([id, h]) => { NAME[id] = h; });
+const NAME = {}, VERSIONS = {}; // VERSIONS: the rules that come in several versions, e.g. cos2A -> its three version ids
+PALETTE.forEach(g => g.items.forEach(([id, h, lhs, vers]) => { NAME[id] = h; if (vers) { VERSIONS[id] = vers.map(v => v[0]); vers.forEach(([vid, rhs]) => { NAME[vid] = `$${lhs.slice(1, -1)} = ${rhs.slice(1, -1)}$`; }); } })); ALGEBRA.forEach(([id, h]) => { NAME[id] = h; });
+
+// toolbox button for an identity; one with several versions shows them side by side as equal choices
+function idBtnHTML([id, h, sub, vers]) {
+  if (!vers) return `<button class="idbtn" data-rule="${id}">${mathHTML(h)}${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
+  return `<div class="idvers" data-vers="${id}" role="group"><p>${mathHTML(sub)} <span class="rel">=</span> <span class="muted">which version?</span></p><div class="idvers-g">${vers.map(([vid, rhs]) => `<button class="idbtn" data-rule="${vid}">${mathHTML(rhs)}</button>`).join('')}</div></div>`;
+}
+// which version of a rule turns the selected part into `after`? (the rule itself if it has only one version)
+function versionUsed(id, tree, sel, after) {
+  const k = TE.key(after);
+  return (VERSIONS[id] || []).find(v => { const r = TE.applyAt(tree, sel, v); return r.tree && TE.key(r.tree) === k; }) || id;
+}
+// true if every version fits the selected part, so the student has a real choice to make
+const versionChoice = (id, tree, sel) => !!VERSIONS[id] && VERSIONS[id].every(v => TE.applyAt(tree, sel, v).tree);
 
 // lenient typing: "1 + sin θ", "sin²x", "theta", "sec x - tan x"
 function lenient(t) {
@@ -7614,7 +7646,7 @@ function ProveWidget(el, prob, opts) {
   const reset = () => { st = { L: [{ n: L0 }], R: [{ n: R0 }] }; sel = null; pending = null; hintLevel = 0; finished = false; };
   reset();
   const cur = s => st[s][st[s].length - 1].n;
-  const idBtn = ([id, h, sub]) => `<button class="idbtn" data-rule="${id}">${mathHTML(h)}${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
+  const idBtn = idBtnHTML;
   const algBtn = ([id, h]) => `<button class="algbtn" data-rule="${id}">${h}</button>`;
   const TB = [
     { k: 'basic', name: 'Basic', html: `<h4>Definitions</h4><div class="id-grid">${PALETTE[0].items.map(idBtn).join('')}</div><h4>Pythagorean identities</h4>${PALETTE[1].items.map(idBtn).join('')}` },
@@ -7810,12 +7842,11 @@ function ProveWidget(el, prob, opts) {
     if (id === 'manual') return manualRewrite(btn);
     const tree = cur(sel.side);
     const r = TE.applyAt(tree, sel, id, opt || {});
-    if (r.error) { misfires++; say(`<b>${esc(plainName(id))}</b> doesn’t fit here. ${esc(r.error)}`, 'bad'); shake(btn); return; }
+    if (r.error) { misfires++; say(`<b>${NAME[id] ? mathHTML(NAME[id]) : esc(id)}</b> doesn’t fit here. ${esc(r.error)}`, 'bad'); shake(btn); return; }
     if (r.needArg) return askArg(id, r.needArg, btn);
     if (r.choices) return askChoice(id, r);
     commit(id, r.tree, opt);
   }
-  function plainName(id) { const t = NAME[id] || id; return t.replace(/\$/g, '').replace(/\^2/g, '²').replace(/\(θ\)/g, ' θ').replace(/\(A\)/g, ' A').replace(/\(B\)/g, ' B'); }
   function commit(id, tree, opt) {
     const s = sel.side;
     st[s].push({ n: tree, why: reasonOf(id, opt) });
@@ -7958,7 +7989,7 @@ function ProveWidget(el, prob, opts) {
       const tree = stp.s === 'L' ? L : R; const sl = TE.findSel(tree, stp.sel); if (!sl) break;
       const r = TE.applyAt(tree, sl, stp.rule, { pick: stp.pick, arg: stp.arg ? TE.norm(TE.parse(stp.arg)) : undefined, extra: stp.extra });
       if (!r.tree) break;
-      const o = { n: r.tree, why: reasonOf(stp.rule, stp.arg ? { arg: TE.norm(TE.parse(stp.arg)) } : null), step: stp, before: tree, sel: sl, part: r.part, side: stp.s };
+      const o = { n: r.tree, why: reasonOf(versionUsed(stp.rule, tree, sl, r.tree), stp.arg ? { arg: TE.norm(TE.parse(stp.arg)) } : null), step: stp, before: tree, sel: sl, part: r.part, side: stp.s };
       if (stp.s === 'L') { L = r.tree; sL.push(o); } else { R = r.tree; sR.push(o); }
     }
     return { L: sL, R: sR };
@@ -8066,20 +8097,26 @@ function ProveWidget(el, prob, opts) {
     }
     const nxt = rp[side][i + 1];
     hintLevel++;
-    if (TP) { TP.hint++; TEST.ping(); }
     sel = Object.assign({ side }, nxt.sel); paintSel();
-    if (hintLevel === 1) say(`Look at the highlighted part of the ${side === 'L' ? 'left' : 'right'}-hand side. Which identity or algebra step could you use on it? (Tap Hint again for the answer.)`, 'hint');
+    const tree = cur(side), pickVer = versionChoice(nxt.step.rule, tree, nxt.sel); // cos 2A: ask which version before giving it
+    const rule = versionUsed(nxt.step.rule, tree, nxt.sel, nxt.n);
+    if (TP && !(pickVer && hintLevel === 3)) { TP.hint++; TEST.ping(); } // the extra 'which version' hint costs no marks
+    if (hintLevel === 1) say(`Look at the highlighted part of the ${side === 'L' ? 'left' : 'right'}-hand side. Which identity or algebra step could you use on it? (Tap Hint again for ${pickVer ? 'more help' : 'the answer'}.)`, 'hint');
     else {
-      const btn = $(`.tb-panel [data-rule="${nxt.step.rule}"]`, el);
-      if (btn) { showTb(btn.closest('.tb-panel').dataset.panel); btn.classList.remove('pulse'); void btn.offsetWidth; btn.classList.add('pulse'); btn.scrollIntoView({ block: 'nearest' }); }
-      say(`Use <b>${mathHTML(NAME[nxt.step.rule])}</b>${nxt.step.pick ? ` and pick ${exprHTML(TE.norm(TE.parse(nxt.step.pick)))}` : ''}${nxt.step.arg ? ` with ${exprHTML(TE.norm(TE.parse(nxt.step.arg)))}` : ''}.`, 'hint');
+      const ask = pickVer && hintLevel === 2;
+      const btn = $(ask ? `.tb-panel [data-vers="${nxt.step.rule}"]` : `.tb-panel [data-rule="${rule}"]`, el);
+      if (btn) { showTb(btn.closest('.tb-panel').dataset.panel); btn.classList.remove('pulse'); void btn.offsetWidth; btn.classList.add('pulse'); }
+      const show = () => btn && btn.scrollIntoView({ block: 'nearest' }); // after the message, which makes the panel shorter
+      if (ask) { say(`Use a <b>${mathHTML(NAME[nxt.step.rule])}</b>. It has three versions. Look at the terms around it and at the other side: which version lets something cancel, factorise or match? (Tap Hint again for the answer.)`, 'hint'); show(); return; }
+      const pick = rule === nxt.step.rule && nxt.step.pick;
+      say(`Use <b>${mathHTML(NAME[rule])}</b>${pick ? ` and pick ${exprHTML(TE.norm(TE.parse(pick)))}` : ''}${nxt.step.arg ? ` with ${exprHTML(TE.norm(TE.parse(nxt.step.arg)))}` : ''}.`, 'hint'); show();
     }
   }
   el.__auto = () => { // test hook: apply the next model step
     const rp = replay();
     for (const sd of ['L', 'R']) {
       const k = TE.key(cur(sd)); let idx = -1; rp[sd].forEach((o, i) => { if (TE.key(o.n) === k) idx = i; });
-      if (idx >= 0 && idx < rp[sd].length - 1) { const nx = rp[sd][idx + 1]; sel = Object.assign({ side: sd }, nx.sel); const o = { pick: nx.step.pick, arg: nx.step.arg ? TE.norm(TE.parse(nx.step.arg)) : undefined }; const r = TE.applyAt(cur(sd), nx.sel, nx.step.rule, o); commit(nx.step.rule, r.tree, o); return true; }
+      if (idx >= 0 && idx < rp[sd].length - 1) { const nx = rp[sd][idx + 1]; sel = Object.assign({ side: sd }, nx.sel); const o = { pick: nx.step.pick, arg: nx.step.arg ? TE.norm(TE.parse(nx.step.arg)) : undefined }; const r = TE.applyAt(cur(sd), nx.sel, nx.step.rule, o); commit(versionUsed(nx.step.rule, cur(sd), nx.sel, r.tree), r.tree, o); return true; }
     }
     return false;
   };
@@ -8189,7 +8226,7 @@ function eqApply(st, step) {
     if (r.error) return { error: r.error };
     if (r.needArg) return { error: 'That step needs more than this board offers here.' };
     if (r.choices) return { choices: r.previews, step };
-    return Object.assign({}, st, { [side]: TE.norm(r.tree), why: NAME[step.rule] || step.rule });
+    return Object.assign({}, st, { [side]: TE.norm(r.tree), why: NAME[versionUsed(step.rule, tree, sel, r.tree)] || step.rule });
   }
   const X = step.arg ? (typeof step.arg === 'string' ? eqP(step.arg) : step.arg) : null, xs = X ? exprHTML(X) : '';
   switch (step.op) {
@@ -8260,6 +8297,7 @@ function eqStepText(step, st) {
   const tree = st[step.s], sel = step.path ? { path: step.path } : TE.findSel(tree, step.sel);
   const what = sel ? exprHTML(TE.norm(TE.selNode(tree, sel))) : 'the term';
   const nm = NAME[step.rule] ? mathHTML(NAME[step.rule]) : esc(step.rule);
+  if (sel && versionChoice(step.rule, tree, sel)) return `On the ${step.s === 'L' ? 'left' : 'right'}, use a <b>${nm}</b> on ${what}. It has three versions: which one leaves only one ratio in the equation?`;
   return `On the ${step.s === 'L' ? 'left' : 'right'}, use <b>${nm}</b> on ${what}${sel && sel.idx ? ' (tick Select several terms and tap each one)' : ''}.`;
 }
 // would dividing by X throw away solutions? Look for angles in one turn where X = 0 and the equation still holds there.
@@ -8312,7 +8350,7 @@ function EqBoard(el, s, cb) {
   const model = eqModel(s);
   let hist = [{ L: eqP(s.L), R: eqP(s.R) }], sel = null, multi = false, done = false, hintAt = -1;
   const cur = () => hist[hist.length - 1];
-  const idBtn = ([id, h, sub]) => `<button class="idbtn" data-rule="${id}">${mathHTML(h)}${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
+  const idBtn = idBtnHTML;
   const algBtn = ([id, h]) => `<button class="algbtn" data-rule="${id}">${h}</button>`;
   const opBtn = k => `<button class="algbtn" data-eq="${k}">${EQ_OPS[k]}${k === 'add' || k === 'sub' || k === 'mul' || k === 'div' ? '…' : ''}</button>`;
   const ALG = ALGEBRA.filter(a => !['multiply', 'manual', 'angle'].includes(a[0]));
@@ -8402,7 +8440,7 @@ function EqBoard(el, s, cb) {
     if (hintAt !== hist.length) {
       hintAt = hist.length; say('<b>Hint:</b> ' + eqStepText(step, cur()) + ' (Tap Hint again and I’ll do this step.)', 'hint');
       if (!step.op) { const tr = cur()[step.s], sl = step.path ? { path: step.path } : TE.findSel(tr, step.sel); if (sl) { sel = sl.idx ? { side: step.s, path: sl.parent, idx: sl.idx } : { side: step.s, path: sl.path }; paint(); } }
-      const tb = step.op ? 'both' : $(`.tb-panel [data-rule="${step.rule}"]`, el) ? $(`.tb-panel [data-rule="${step.rule}"]`, el).closest('.tb-panel').dataset.panel : null; if (tb) showTb(tb);
+      const tq = `.tb-panel [data-rule="${step.rule}"], .tb-panel [data-vers="${step.rule}"]`, tb = step.op ? 'both' : $(tq, el) ? $(tq, el).closest('.tb-panel').dataset.panel : null; if (tb) showTb(tb);
       return;
     }
     push(model.states[i + 1]);
@@ -8429,7 +8467,7 @@ function EqBoard(el, s, cb) {
     const rb = e.target.closest('[data-rule]'); if (rb) return useRule(rb.dataset.rule, rb);
     const b = e.target.closest('[data-eq]'); if (!b) return;
     const a = b.dataset.eq;
-    if (a === 'undo') { if (hist.length > 1) hist.pop(); sel = null; xBox.hidden = true; chooser.hidden = true; say(''); draw(); return; }
+    if (a === 'undo') { if (hist.length > 1) hist.pop(); hintAt = -1; sel = null; xBox.hidden = true; chooser.hidden = true; say(''); draw(); return; }
     if (a === 'hint') return hint();
     xBox.hidden = true;
     if (a === 'xmul' || a === 'flip' || a === 'left') return run({ op: a });
