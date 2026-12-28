@@ -70,6 +70,9 @@ input.code{text-transform:uppercase;letter-spacing:.3em;font-weight:700;font-siz
 .hud{position:absolute;left:10px;top:10px;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
 .hud .pill{pointer-events:auto;background:rgba(255,250,240,.95);border:3px solid var(--h-ink);border-radius:10px;padding:6px 10px;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.35)}
 .hud .pill .k{font-size:10px;color:var(--h-muted);text-transform:uppercase;display:block;line-height:1}
+.hud #hPoints{background:#ffd64a}
+#hScore{font-size:20px;line-height:1.1}
+.res li.me{border-color:var(--acc);background:var(--acc-soft)}
 #mini{position:absolute;right:10px;top:10px;border:3px solid var(--h-ink);border-radius:8px;background:#000;image-rendering:pixelated;box-shadow:0 3px 0 rgba(0,0,0,.35)}
 #zone{position:absolute;left:50%;top:72px;transform:translateX(-50%);background:var(--h-paper);border:4px solid var(--h-ink);border-radius:6px;padding:10px 18px;font-family:"Press Start 2P",monospace;font-size:13px;box-shadow:0 4px 0 rgba(0,0,0,.35);opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
 #zone.on{opacity:1}
@@ -78,13 +81,6 @@ input.code{text-transform:uppercase;letter-spacing:.3em;font-weight:700;font-siz
 #status{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;max-width:520px}
 #toast{position:absolute;left:50%;top:130px;transform:translateX(-50%);background:var(--h-ink);color:#fff;border-radius:10px;padding:8px 14px;font-weight:800;opacity:0;transition:opacity .3s;pointer-events:none}
 #toast.on{opacity:1}
-#lb{position:absolute;right:10px;bottom:10px;width:220px;max-height:46vh;overflow:auto;background:rgba(255,250,240,.95);border:3px solid var(--h-ink);border-radius:10px;padding:8px 10px;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.35)}
-#lb h4{margin:0 0 4px;font-family:"Press Start 2P",monospace;font-size:10px;color:var(--h-slate)}
-#lb ol{margin:0;padding-left:20px}
-#lb li{font-weight:800}
-#lb li.me{color:var(--h-accent)}
-#lb .sc{float:right}
-#lbToggle{position:absolute;right:10px;bottom:10px}
 #pad{position:absolute;left:14px;bottom:14px;display:none;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);gap:4px;opacity:.85}
 #pad button{border:3px solid var(--h-ink);border-radius:10px;background:var(--h-paper);font-weight:900;touch-action:none}
 @media (pointer:coarse){#pad{display:grid}}
@@ -98,14 +94,12 @@ input.code{text-transform:uppercase;letter-spacing:.3em;font-weight:700;font-siz
 .tbtn{display:flex;gap:10px;align-items:center;text-align:left;font-size:15px;line-height:1.25;overflow-wrap:anywhere;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:10px 12px;font-weight:600}
 .tbtn .ic{min-width:44px;height:36px;border-radius:9px;background:var(--acc-soft);color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;padding:0 4px}
 .tbtn:hover,.tbtn:focus-visible,.tbtn.on{border-color:var(--acc);background:var(--acc-soft)}
-.tbtn.mix{background:var(--mix);border-color:var(--mix-line)}
-.tbtn.mix.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc-soft)}
 .tbtn small{display:block;font-weight:500;font-size:12px;color:var(--ink-soft);margin-top:2px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
 .chip{border:1.5px solid var(--line);border-radius:999px;background:var(--bg);padding:7px 14px;font-weight:600;font-size:15px}
-.chip.on{border-color:var(--acc);background:var(--acc-soft)}
-.chip.mixc{background:var(--mix);border-color:var(--mix-line)}
-.chip.mixc.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc-soft)}
+.chip.on{border-color:var(--acc);background:var(--acc);color:var(--acc-ink)}
+.chips.big .chip{border-radius:14px;padding:12px 20px;font-size:18px}
+.tbtn.on{box-shadow:0 0 0 2px var(--acc)}
 .step{font-weight:600;font-size:14px;margin-top:4px}
 .sumline{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:600;margin:6px 0 14px}
 .timerbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:12px 0}
@@ -199,7 +193,7 @@ input.code{text-transform:uppercase;letter-spacing:.3em;font-weight:700;font-siz
   <div class="hud">
     <div class="pill"><span class="k">Game</span><span id="hCode" class="px" style="font-size:12px"></span></div>
     <div class="pill"><span class="k">You</span><span id="hName"></span></div>
-    <div class="pill"><span class="k">Points</span><span id="hScore">0</span></div>
+    <div class="pill" id="hPoints"><span class="k">Points</span><span id="hScore">0</span></div>
     <div class="pill" id="hState"></div>
     <button class="hudbtn" id="bChar" type="button">👕 My character</button>
   </div>
@@ -208,7 +202,6 @@ input.code{text-transform:uppercase;letter-spacing:.3em;font-weight:700;font-siz
   <div id="toast"></div>
   <div id="prompt" class="hidden"></div>
   <div id="status" class="card hidden"></div>
-  <div id="lb"><h4>LEADERBOARD</h4><ol id="lbList"></ol></div>
   <div id="pad"><span></span><button data-k="up">▲</button><span></span><button data-k="left">◀</button><button data-k="act">E</button><button data-k="right">▶</button><span></span><button data-k="down">▼</button><span></span></div>
 </div>
 
@@ -248,11 +241,12 @@ input.code{text-transform:uppercase;letter-spacing:.3em;font-weight:700;font-siz
 
 <div id="mChallenge" class="modal hidden"><div class="card">
   <h2 id="chTitle">Challenge</h2>
-  <div class="step">1 · Mixed battle, or one topic</div>
+  <div class="step">1. Pick a level</div>
+  <div class="chips big" id="chYears"><button class="chip" type="button" data-y="3">Sec 3</button><button class="chip" type="button" data-y="4">Sec 4</button><button class="chip" type="button" data-y="all">All A Math</button></div>
   <div id="chTopics"></div>
   <div id="chMore" class="hidden">
-    <div id="chSecWrap"><div class="step" style="margin-top:12px">2 · Section</div><div class="chips" id="chSecs"></div></div>
-    <div id="chLvWrap"><div class="step" style="margin-top:12px">Level</div><div class="chips" id="chLvls"></div></div>
+    <div id="chSecWrap"><div class="step" style="margin-top:12px">3. Pick a section</div><div class="chips" id="chSecs"></div></div>
+    <div id="chLvWrap"><div class="step" style="margin-top:12px" id="chLvStep"></div><div class="chips" id="chLvls"></div></div>
     <div class="sumline" id="chSum"></div>
   </div>
   <div class="row"><button class="btn go" id="chSend" disabled>Send challenge ⚔</button><button class="btn" id="chCancel">Cancel</button></div>
@@ -264,6 +258,13 @@ input.code{text-transform:uppercase;letter-spacing:.3em;font-weight:700;font-siz
   <div class="sumline" id="invSum"></div>
   <div class="timerbar"><i id="invBar"></i></div>
   <div class="row"><button class="btn go" id="invYes">Accept</button><button class="btn" id="invNo">Decline</button></div>
+</div></div>
+
+<div id="mBoard" class="modal hidden"><div class="card" style="width:min(520px,100%)">
+  <h2>🏆 Leaderboard</h2>
+  <p class="note" id="lbMine" style="font-size:15px"></p>
+  <ul class="res" id="lbList" style="max-height:56vh;overflow:auto"></ul>
+  <button class="btn go wide" id="lbClose" type="button">Back to the town</button>
 </div></div>
 
 <div id="mWait" class="modal hidden"><div class="card" style="width:min(460px,100%)">
@@ -312,14 +313,15 @@ const ROOM_HOURS = 24;           // a room nobody ended closes and is deleted af
 const MAX_PLAYERS = 40;
 const REVEAL_MS = 3000;          // pause after each question to show who won it
 const READY_MS = 4000;           // countdown before question 1
+const AWAY_MS = 30000;           // a player who closes the page leaves the battle after this long
 const INVITE_MS = 20000;         // how long an invite stays open
 const CHALLENGE_RANGE = 34;      // pixels: how close you must stand to challenge someone
 const WALK_SPEED = 80;           // pixels per second
 const POS_EVERY = 180;           // ms between position updates while walking
 // battle length for app questions, by level (index 0 = first level chip, 1 = second, 2 = third)
-const APP_LEVELS = [{ n: 3, secs: 150 }, { n: 3, secs: 180 }, { n: 2, secs: 300 }];
+const APP_LEVELS = [{ n: 3, secs: 240 }, { n: 3, secs: 240 }, { n: 2, secs: 240 }];
 // mixed battles ("All Sec 3"): every question comes from a different topic, so they have more questions
-const MIX_LEVELS = [{ n: 5, secs: 150 }, { n: 4, secs: 180 }, { n: 3, secs: 300 }];
+const MIX_LEVELS = [{ n: 5, secs: 240 }, { n: 4, secs: 240 }, { n: 3, secs: 240 }];
 const QUICK = { n: 5, secs: 45, tries: 3 };   // quick-fire typed questions
 // anti-spam: after a wrong answer the player is locked out for FIRST seconds, then ADD more for each
 // further wrong answer in the same question, up to MAX. Set FIRST to 0 to switch it off.
@@ -862,18 +864,43 @@ function drawSmall(kind, col) {
 }
 
 /* ---------- placing everything ---------- */
+const BOARD = { x: 48 * TS, y: 33 * TS + 8 };   // the leaderboard in Clocktower Plaza: the middle of its foot
+/* Things you can walk around closely (tree trunks, lamps, benches) have a hitbox the size of the part that touches the
+   ground, in map pixels. bumps[tile] lists the ones that reach into that tile */
+const bumps = new Map(), footCache = new Map();
+function footOf(cv, depth = 7) {   // the painted part of a picture's lowest rows
+  const w = cv.width, h = cv.height, d = cv.getContext("2d").getImageData(0, 0, w, h).data, row = y => { let a = w, b = -1; for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) { a = Math.min(a, x); b = x; } return [a, b + 1]; };
+  let bottom = h - 1; while (bottom > 0 && row(bottom)[1] === 0) bottom--;
+  let x0 = w, x1 = 0; for (let y = Math.max(0, bottom - depth + 1); y <= bottom; y++) { const [a, b] = row(y); x0 = Math.min(x0, a); x1 = Math.max(x1, b); }
+  return { x0, x1, y0: Math.max(0, bottom - depth + 1), y1: bottom + 1 };
+}
+function bumpFor(im, x, y) {
+  let f = footCache.get(im); if (!f) footCache.set(im, f = footOf(im));
+  const b = { x0: x + f.x0, x1: x + f.x1, y0: y + f.y0, y1: y + f.y1 };
+  for (let ty = Math.floor(b.y0 / TS); ty <= Math.floor(b.y1 / TS); ty++) for (let tx = Math.floor(b.x0 / TS); tx <= Math.floor(b.x1 / TS); tx++) { const k = ty * MW + tx; if (!bumps.has(k)) bumps.set(k, []); bumps.get(k).push(b); }
+}
+function drawBoard() {
+  const [c, g] = mk(50, 45), r = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  r(5, 8, 4, 37, "#6b4527"); r(41, 8, 4, 37, "#6b4527"); r(5, 8, 1, 37, "#86593a"); r(41, 8, 1, 37, "#86593a");
+  r(0, 5, 50, 31, "#9a6640"); r(0, 5, 50, 2, "#c08a5a"); r(3, 9, 44, 24, "#3a475a"); r(3, 9, 44, 1, "#263660");
+  r(19, 0, 12, 3, "#ffd64a"); r(20, 3, 10, 5, "#ffd64a"); r(17, 1, 2, 4, "#c9962a"); r(31, 1, 2, 4, "#c9962a"); r(21, 1, 2, 5, "#fff3cf"); r(23, 8, 4, 3, "#c9962a");
+  [["#ffd64a", 26], ["#d8dce8", 20], ["#d98a4a", 15]].forEach(([col, w], i) => { const y = 14 + i * 6; r(7, y, 4, 4, col); r(14, y + 1, w, 2, "#fff"); });
+  return outline(c);
+}
 function placeObjects(T) {
-  const objs = [], solid = new Uint8Array(MW * MH);
+  const objs = [], solid = new Uint8Array(MW * MH), taken = new Uint8Array(MW * MH);   // solid: whole tiles you can't enter. taken: tiles with something on them, so no tree is planted there
   for (let i = 0; i < MW * MH; i++) if (SOLID_T.has(T.tiles[i])) solid[i] = 1;
   const block = (tx, ty, w, h) => { for (let y = ty; y < ty + h; y++) for (let x = tx; x < tx + w; x++) if (x >= 0 && y >= 0 && x < MW && y < MH) solid[y * MW + x] = 1; };
-  const free = (tx, ty, w = 1, h = 1) => { for (let y = ty; y < ty + h; y++) for (let x = tx; x < tx + w; x++) { if (x < 0 || y < 0 || x >= MW || y >= MH) return false; if (solid[y * MW + x]) return false; const k = T.tiles[y * MW + x]; if (k !== T_.GRASS && k !== T_.TOP && k !== T_.TALL) return false; } return true; };
+  const take = (tx, ty, w, h) => { for (let y = ty; y < ty + h; y++) for (let x = tx; x < tx + w; x++) if (x >= 0 && y >= 0 && x < MW && y < MH) taken[y * MW + x] = 1; };
+  const prop = (im, x, bottom, col, extra) => { const o = add(im, x, bottom, null, extra); take(...col); bumpFor(im, o.x, o.y); return o; };   // an object you can walk right up to
+  const free = (tx, ty, w = 1, h = 1) => { for (let y = ty; y < ty + h; y++) for (let x = tx; x < tx + w; x++) { if (x < 0 || y < 0 || x >= MW || y >= MH) return false; if (solid[y * MW + x] || taken[y * MW + x]) return false; const k = T.tiles[y * MW + x]; if (k !== T_.GRASS && k !== T_.TOP && k !== T_.TALL) return false; } return true; };
   const cache = {};
   const img = (key, fn) => cache[key] || (cache[key] = fn());
   // add(image, pixel x of the image's left edge, pixel y of its bottom, collision tiles)
   const add = (im, x, bottom, col, extra) => { const o = Object.assign({ img: im, x: Math.round(x), y: Math.round(bottom - im.height), base: bottom }, extra || {}); objs.push(o); if (col) block(col[0], col[1], col[2], col[3]); return o; };
-  const pine = (tx, ty, v) => add(img("pine" + (v || 0), () => drawPine(v)), tx * TS - 1, ty * TS + 16, [tx, ty, 2, 1]);
-  const oak = (tx, ty) => add(img("oak", drawOak), tx * TS - 1, ty * TS + 16, [tx, ty, 2, 1]);
-  const small = (k, tx, ty, ox = 0, oy = 0, col = true, c2) => { const im = img(k + (c2 || ""), () => drawSmall(k, c2)); return add(im, tx * TS + ox, ty * TS + 16 + oy, col ? [tx, ty, Math.max(1, Math.round(im.width / TS)), 1] : null); };
+  const pine = (tx, ty, v) => prop(img("pine" + (v || 0), () => drawPine(v)), tx * TS - 1, ty * TS + 16, [tx, ty, 2, 1], { tree: true });
+  const oak = (tx, ty) => prop(img("oak", drawOak), tx * TS - 1, ty * TS + 16, [tx, ty, 2, 1], { tree: true });
+  const small = (k, tx, ty, ox = 0, oy = 0, col = true, c2) => { const im = img(k + (c2 || ""), () => drawSmall(k, c2)); return col ? prop(im, tx * TS + ox, ty * TS + 16 + oy, [tx, ty, Math.max(1, Math.round(im.width / TS)), 1]) : add(im, tx * TS + ox, ty * TS + 16 + oy, null); };
   const bld = (o, tx, ty) => { const im = drawBuilding(o); add(im, tx * TS - 1, (ty + o.h) * TS + 1, [tx, ty + 1, o.w, o.h - 1], { chimney: o.chimney != null ? { x: tx * TS + o.chimney + 3, y: ty * TS } : null }); };
   const roofs = { slate: ["#56677f", "#7a8ca6", "#3a475a"], teal: ["#2f7a72", "#4fa79a", "#1f554f"], terra: ["#b8563a", "#d97a5a", "#86391f"], plum: ["#7a4a6e", "#9e6a90", "#55304c"], moss: ["#5d7a3a", "#7e9e56", "#3e5524"], navy: ["#3a4f86", "#5a72ae", "#263660"] };
   const walls = { sand: ["#e3d6b8", "#f2e8d0", "#c4b592"], grey: ["#cfccc4", "#e4e2dc", "#aaa69c"], rose: ["#e2c7b8", "#f1ddd2", "#c3a493"], cream: ["#efe4c6", "#fbf4e0", "#d0c39f"] };
@@ -898,17 +925,18 @@ function placeObjects(T) {
   house(34, 54, 5, 5, "plum", "sand", 30); house(40, 54, 5, 5, "terra", "grey", 30); house(51, 54, 5, 5, "slate", "cream", 30); house(57, 54, 5, 5, "moss", "rose", 30);
   house(34, 42, 6, 5, "navy", "cream", 40, { sign: "INN" }); house(53, 42, 6, 5, "terra", "sand", 40, { sign: "SHOP" });
   /* --- clocktower, statues, benches, lamps, well (plaza) --- */
-  const ct = add(img("clock", drawClockTower), 47 * TS, 30 * TS + 2, [47, 29, 2, 1]); ct.clock = { x: 47 * TS + 16, y: 30 * TS + 2 - 84 + 34 };
+  const ct = prop(img("clock", drawClockTower), 47 * TS, 30 * TS + 2, [47, 29, 2, 1]); ct.clock = { x: 47 * TS + 16, y: 30 * TS + 2 - 84 + 34 };
   small("statue", 37, 29, -3, 0); small("statue", 58, 29, -3, 0);
   [[36, 27], [58, 27], [36, 32], [58, 32], [41, 24], [54, 24], [41, 35], [54, 35], [45, 37], [50, 37], [29, 39], [33, 39], [62, 39], [67, 39], [45, 50], [50, 50], [45, 60], [50, 60], [63, 20], [33, 20]].forEach(([x, y]) => small("lamp", x, y, 4, 0));
   [[42, 28], [52, 28], [42, 31], [52, 31]].forEach(([x, y]) => small("bench", x, y, 3, -2));
   small("well", 56, 35, 2, 0);
+  prop(drawBoard(), BOARD.x - 26, BOARD.y, [46, 32, 4, 2]);   // the leaderboard: walk up and press E
   /* --- market lane stalls --- */
   [[36, 47, "#e2653b"], [39, 47, "#3f7fd6"], [42, 47, "#3f9e5a"], [51, 47, "#e8b83a"], [54, 47, "#8e5bd0"], [57, 47, "#e05a8a"]].forEach(([x, y, c]) => { const im = img("stall" + c, () => drawSmall("stall", c)); add(im, x * TS - 8, y * TS + 16, [x - 1, y, 3, 1]); });
   [[36, 50], [43, 50], [52, 50], [59, 50]].forEach(([x, y], i) => small(i % 2 ? "crate" : "barrel", x, y, 1, 0));
   /* --- quarry --- */
   add(img("mine", () => drawSmall("mine")), 9 * TS - 1, 4 * TS + 1, [9, 2, 4, 2]);
-  [[5, 6, 24, 20], [20, 5, 30, 24], [25, 10, 20, 16], [6, 13, 16, 14], [17, 9, 16, 14], [22, 14, 22, 18], [26, 4, 16, 12]].forEach(([x, y, w, h]) => add(drawBoulder(w, h), x * TS, y * TS + 16, [x, y, Math.max(1, Math.round(w / TS)), 1]));
+  [[5, 6, 24, 20], [20, 5, 30, 24], [25, 10, 20, 16], [6, 13, 16, 14], [17, 9, 16, 14], [22, 14, 22, 18], [26, 4, 16, 12]].forEach(([x, y, w, h]) => prop(drawBoulder(w, h), x * TS, y * TS + 16, [x, y, Math.max(1, Math.round(w / TS)), 1]));
   small("cart", 10, 8, 4, 0); small("cart", 17, 12, -3, 0, true); small("crate", 14, 5); small("crate", 15, 5); small("barrel", 13, 7); small("barrel", 27, 15);
   for (let x = 3; x <= 28; x += 3) if (x < 13 || x > 17) small("post", x, 16, 5, 0);
   /* --- arena dressing --- */
@@ -949,6 +977,12 @@ function makeWorld() {
   return world;
 }
 const isSolidPx = (x, y) => { const tx = Math.floor(x / TS), ty = Math.floor(y / TS); if (tx < 0 || ty < 0 || tx >= MW || ty >= MH) return true; return world.solid[ty * MW + tx] === 1; };
+const blockedAt = (x, y) => {   // x, y: the player's feet
+  const l = x - 5, r = x + 5, t = y - 3, b = y + 1;
+  if (isSolidPx(l, t) || isSolidPx(r, t) || isSolidPx(l, b) || isSolidPx(r, b)) return true;
+  for (let ty = Math.floor(t / TS); ty <= Math.floor(b / TS); ty++) for (let tx = Math.floor(l / TS); tx <= Math.floor(r / TS); tx++) for (const o of bumps.get(ty * MW + tx) || []) if (r > o.x0 && l < o.x1 && b > o.y0 && t < o.y1) return true;
+  return false;
+};
 function zoneAt(x, y) { const tx = x / TS, ty = y / TS; for (const z of ZONES) if (tx >= z[1] && tx < z[3] && ty >= z[2] && ty < z[4]) return z[0]; return "Slatebrook City"; }
 function ringAt(x, y) { return RINGS.find(r => Math.hypot(x - r.cx, y - r.cy) < r.r) || null; }
 
@@ -1098,8 +1132,15 @@ $("inCode").addEventListener("input", e => { e.target.value = e.target.value.toU
 $("bChar").onclick = openChar; $("charDone").onclick = closeChar;
 $("joinForm").onsubmit = ev => { ev.preventDefault(); if (!$("bJoin").disabled) joinGame().catch(e => { console.error(e); $("joinErr").textContent = "Could not join: " + friendly(e); $("bJoin").disabled = false; }); };
 $("bHost").onclick = () => hostGame().catch(e => { console.error(e); $("hostErr").textContent = "Could not create a game: " + friendly(e); $("bHost").disabled = false; });
-onValue(ref(db, ".info/connected"), s => { const on = s.val() === true; $("conn").className = "conn " + (on ? "on" : "off"); $("connText").textContent = on ? "Connected" : "Offline"; });
+onValue(ref(db, ".info/connected"), s => { const on = s.val() === true; $("conn").className = "conn " + (on ? "on" : "off"); $("connText").textContent = on ? "Connected" : "Offline"; if (on && S.role === "player" && S.players[S.uid]) goOnline().catch(() => {}); });
 
+/* on joining, and again whenever the connection comes back */
+async function goOnline() {
+  const p = `amrooms/${S.code}/`;
+  onDisconnect(ref(db, p + `players/${S.uid}/online`)).set(false);
+  onDisconnect(ref(db, p + `pos/${S.uid}`)).remove();
+  await update(ref(db, p + `players/${S.uid}`), { online: true }); sendPos(true);
+}
 async function hostGame() {
   $("bHost").disabled = true; $("hostErr").textContent = "";
   await signIn();
@@ -1132,11 +1173,10 @@ async function joinGame() {
   const pr = ref(db, `amrooms/${code}/players/${S.uid}`);
   if (mine) await update(pr, { name, avatar: av, online: true });
   else await set(pr, { name, avatar: av, joinedAt: Date.now(), online: true, score: 0 });
-  onDisconnect(ref(db, `amrooms/${code}/players/${S.uid}/online`)).set(false);
-  onDisconnect(ref(db, `amrooms/${code}/pos/${S.uid}`)).remove();
+  goOnline().catch(() => {});
   const ang = Math.random() * Math.PI * 2, rr = 20 + Math.random() * 40;
   S.me.x = SPAWN.x + Math.cos(ang) * rr; S.me.y = SPAWN.y + 40 + Math.sin(ang) * 24;
-  if (isSolidPx(S.me.x, S.me.y)) { S.me.x = SPAWN.x; S.me.y = SPAWN.y + 40; }
+  if (blockedAt(S.me.x, S.me.y)) { S.me.x = SPAWN.x; S.me.y = SPAWN.y + 40; }
   await sendPos(true);
   enterGame(!mine && meta.status === "lobby");
 }
@@ -1168,7 +1208,7 @@ function onMeta() {
   if (S.role !== "player") return;
   $("hState").innerHTML = m.status === "lobby" ? "⏳ Waiting to start" : m.status === "playing" ? "⚔️ Battles on" : "🏁 Game over";
   if (m.status === "playing" && S.lobbyToast === 1) closeChar();   // the game starts: no more dressing up for now
-  if (m.status === "ended") { S.ended = true; closeChar(); if (BT.bid) closeBattle(); if (S.modal === "challenge") closeChallenge(); showFinal(); } else if (!S.modal) show("status", false);
+  if (m.status === "ended") { S.ended = true; closeChar(); closeBoard(); if (BT.bid) closeBattle(); if (S.modal === "challenge") closeChallenge(); showFinal(); } else if (!S.modal) show("status", false);
   if (m.status === "lobby" && !S.lobbyToast) { S.lobbyToast = 1; toast("Explore Slatebrook! Battles open when your teacher starts the game.", 5000); }
   if (m.status === "playing" && S.lobbyToast !== 2) { S.lobbyToast = 2; toast("The game has started. Find a classmate and press E!", 4000); }
 }
@@ -1180,11 +1220,12 @@ function onPlayers() {
   renderLb();
   if (me && me.battle) openBattleFor(me.battle);
 }
-function renderLb() {
+function renderLb() {   // the leaderboard students open at the board in the plaza
+  if (S.modal !== "board") return;
   const arr = Object.entries(S.players).sort((a, b) => (b[1].score || 0) - (a[1].score || 0) || (a[1].joinedAt || 0) - (b[1].joinedAt || 0));
-  const mineI = arr.findIndex(e => e[0] === S.uid);
-  const top = arr.slice(0, 8).map(([u, p], i) => `<li class="${u === S.uid ? "me" : ""}">${esc(p.name)}<span class="sc">${p.score || 0}</span></li>`).join("");
-  $("lbList").innerHTML = top + (mineI >= 8 ? `<li value="${mineI + 1}" class="me">${esc(arr[mineI][1].name)}<span class="sc">${arr[mineI][1].score || 0}</span></li>` : "");
+  const pts = (S.players[S.uid] || {}).score || 0, place = 1 + arr.filter(e => (e[1].score || 0) > pts).length;
+  $("lbMine").textContent = `You have ${pts} point${pts === 1 ? "" : "s"} and you are number ${place} of ${arr.length}. You get 1 point for every question you win.`;
+  $("lbList").innerHTML = arr.map(([u, p], i) => `<li class="${u === S.uid ? "me" : ""}"><span>${i + 1}. ${esc(p.name)}${u === S.uid ? " (you)" : ""}</span><span>★ ${p.score || 0}</span></li>`).join("");
 }
 function showFinal() {
   const arr = Object.entries(S.players).sort((a, b) => (b[1].score || 0) - (a[1].score || 0));
@@ -1209,7 +1250,7 @@ addEventListener("keydown", e => {
   const k = KEYMAP[e.key];
   if (k) { S.keys.add(k); S.lastKey = k; e.preventDefault(); }
   if ((e.key === "e" || e.key === "E" || e.key === " " || e.key === "Enter") && !S.modal && !inBattle()) { e.preventDefault(); act(); }
-  if (e.key === "Escape") { if (S.modal === "challenge") closeChallenge(); closeChar(); }
+  if (e.key === "Escape") { if (S.modal === "challenge") closeChallenge(); closeChar(); closeBoard(); }
 });
 addEventListener("keyup", e => { const k = KEYMAP[e.key]; if (k) S.keys.delete(k); });
 addEventListener("blur", () => S.keys.clear());
@@ -1222,6 +1263,7 @@ cv.addEventListener("click", e => {
   if (S.role !== "player" || S.modal || inBattle()) return;
   const wx = camX + e.clientX / scale, wy = camY + e.clientY / scale;
   for (const [u, v] of Object.entries(S.view)) { if (u === S.uid) continue; if (wx > v.x - 9 && wx < v.x + 9 && wy > v.y - 24 && wy < v.y + 2) { tryChallenge(u); return; } }
+  if (Math.abs(wx - BOARD.x) < 26 && wy > BOARD.y - 60 && wy < BOARD.y) { if (Math.hypot(S.me.x - BOARD.x, S.me.y - BOARD.y) > 80) toast("Walk closer to the leaderboard to read it."); else openBoard(); }
 });
 function canMove() { return S.role === "player" && !S.modal && !inBattle() && !S.ended; }
 function stepMe(dt) {
@@ -1233,9 +1275,16 @@ function stepMe(dt) {
   if (moving) {
     const lk = S.lastKey; m.d = (lk === "left" && dx < 0) ? 1 : (lk === "right" && dx > 0) ? 2 : (lk === "up" && dy < 0) ? 3 : (lk === "down" && dy > 0) ? 0 : dy > 0 ? 0 : dy < 0 ? 3 : dx < 0 ? 1 : 2;
     const len = Math.hypot(dx, dy), sp = WALK_SPEED * dt / len;
-    const free = (x, y) => !isSolidPx(x - 5, y - 3) && !isSolidPx(x + 5, y - 3) && !isSolidPx(x - 5, y + 1) && !isSolidPx(x + 5, y + 1);
-    if (free(m.x + dx * sp, m.y)) m.x += dx * sp;
-    if (free(m.x, m.y + dy * sp)) m.y += dy * sp;
+    const x0 = m.x, y0 = m.y;
+    if (!blockedAt(m.x + dx * sp, m.y)) m.x += dx * sp;
+    if (!blockedAt(m.x, m.y + dy * sp)) m.y += dy * sp;
+    if (m.x === x0 && m.y === y0 && !(dx && dy)) {   // slide round a trunk instead of getting stuck
+      for (const k of [1, -1]) {
+        const gx = dx ? 0 : k, gy = dx ? k : 0; let clear = false;
+        for (let i = 1; i <= 9 && !clear && !blockedAt(m.x + gx * i, m.y + gy * i); i++) clear = !blockedAt(m.x + gx * i + dx * 2, m.y + gy * i + dy * 2);
+        if (clear) { m.x += gx * sp; m.y += gy * sp; break; }
+      }
+    }
     m.anim += dt;
   }
   if (!!moving !== m.m) { m.m = !!moving; sendPos(true); } else if (moving) sendPos();
@@ -1256,6 +1305,19 @@ function nearby() {
   for (const [u, v] of Object.entries(S.view)) { if (u === S.uid || !S.players[u] || !S.players[u].online) continue; const d = Math.hypot(v.x - me.x, v.y - me.y); if (d < CHALLENGE_RANGE && d < bd) { bd = d; best = u; } }
   return best;
 }
+const boardDist = () => Math.hypot(Math.max(0, Math.abs(S.me.x - BOARD.x) - 20), S.me.y - BOARD.y);
+function atBoard() {   // whichever is closer, the leaderboard or a classmate, is what E is for
+  const d = boardDist(); if (d > 30) return false;
+  const u = nearby(), v = u && S.view[u]; return !v || busy(u) || d <= Math.hypot(v.x - S.me.x, v.y - S.me.y);
+}
+function openBoard() { if (S.role !== "player" || S.modal || inBattle() || S.ended) return; S.modal = "board"; S.keys.clear(); renderLb(); show("mBoard", true); $("lbClose").focus(); }
+function closeBoard() { if (S.modal !== "board") return; S.modal = null; show("mBoard", false); }
+$("lbClose").onclick = closeBoard;
+/* after a battle everyone comes back to the plaza, in front of the leaderboard */
+function backToSquare() {
+  for (let i = 0; i < 60; i++) { const x = BOARD.x + (Math.random() - .5) * 110, y = BOARD.y + 10 + Math.random() * 18; if (!blockedAt(x, y)) { Object.assign(S.me, { x: Math.round(x), y: Math.round(y), d: 3, m: false }); break; } }
+  S.keys.clear(); sendPos(true);
+}
 function ringMates() {
   const r = ringAt(S.me.x, S.me.y); if (!r) return null;
   const list = Object.entries(S.view).filter(([u, v]) => u !== S.uid && S.players[u] && S.players[u].online && !busy(u) && Math.hypot(v.x - r.cx, v.y - r.cy) < r.r).map(e => e[0]).slice(0, 3);
@@ -1269,10 +1331,12 @@ function updatePrompt() {
   let html = "";
   if (rm && rm.list.length) html = playing ? `<kbd>E</kbd> Start a Ring ${rm.ring.i + 1} battle with ${rm.list.map(pName).map(esc).join(", ")}` : "Ring battles open when your teacher starts the game";
   else if (rm) html = `Ring ${rm.ring.i + 1}: wait here for 1 to 3 classmates, then press <kbd>E</kbd>`;
+  else if (atBoard()) html = "<kbd>E</kbd> See the leaderboard";
   else { const u = nearby(); if (u) html = busy(u) ? `${esc(pName(u))} is in a battle` : playing ? `<kbd>E</kbd> Challenge ${esc(pName(u))}` : "Battles open when your teacher starts the game"; }
   el.innerHTML = html; el.classList.toggle("hidden", !html);
 }
 function act() {
+  if (atBoard()) { openBoard(); return; }
   if (!S.meta || S.meta.status !== "playing") { toast("Battles open when your teacher starts the game."); return; }
   const rm = ringMates();
   if (rm && rm.list.length) { openChallenge(rm.list, `Ring ${rm.ring.i + 1} battle`); return; }
@@ -1316,7 +1380,10 @@ function render(t) {
   for (const o of world.objs) {
     while (pi < people.length && people[pi].base < o.base) drawPerson(people[pi++]);
     if (o.base < T0 || o.y > B) continue;
-    if (o.img) { if (o.x + o.img.width < L || o.x > Rr) continue; ctx.drawImage(o.img, o.x, o.y); if (o.clock) drawClockHands(ctx, o); if (o.flag) drawFlag(ctx, o, t, o.x); }
+    if (o.img) { if (o.x + o.img.width < L || o.x > Rr) continue; 
+      // a tree in front of you turns see-through, so you can see yourself in the woods
+      const me = S.me; if (o.tree && o.base > me.y && o.x < me.x + 7 && o.x + o.img.width > me.x - 7 && o.y < me.y - 4 && o.y + o.img.height > me.y - 14) ctx.globalAlpha = .4;
+      ctx.drawImage(o.img, o.x, o.y); ctx.globalAlpha = 1; if (o.clock) drawClockHands(ctx, o); if (o.flag) drawFlag(ctx, o, t, o.x); }
     else if (o.wheel) drawWheel(ctx, o, t);
   }
   while (pi < people.length) drawPerson(people[pi++]);
@@ -1325,7 +1392,8 @@ function render(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   for (const p of people) { const pl = S.players[p.u]; const sx = (p.v.x - camX) * scale, sy = (p.v.y - 24 - camY) * scale; if (sx < -80 || sx > W + 80 || sy < -40 || sy > H + 80) continue;
     drawName(sx, sy, pl.name + (pl.online === false ? " (away)" : ""), p.u === S.uid ? "#ffd64a" : "#fff", busy(p.u) ? "⚔️ In a battle" : null); }
-  const nb = !S.modal && !inBattle() && nearby();
+  { const bx = (BOARD.x - camX) * scale, by = (BOARD.y - 48 - camY) * scale; if (bx > -120 && bx < W + 120 && by > -40 && by < H + 40) drawName(bx, by, "🏆 Leaderboard", "#ffd64a"); }
+  const nb = !S.modal && !inBattle() && !atBoard() && nearby();
   if (nb) { const v = S.view[nb]; const sx = (v.x - camX) * scale, sy = (v.y - 44 - camY) * scale - (busy(nb) ? 18 : 0) + Math.sin(t * 6) * 3; ctx.fillStyle = "#ffd64a"; ctx.strokeStyle = OUT; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx - 7, sy - 8); ctx.lineTo(sx + 7, sy - 8); ctx.lineTo(sx, sy); ctx.closePath(); ctx.fill(); ctx.stroke(); }
 }
 function drawMini(t) {
@@ -1355,14 +1423,23 @@ function enterGame(isNew) {
 /* =====================================================================
    10. CHALLENGES AND INVITES
    ===================================================================== */
-const CH = { targets: [], topic: null, sec: null, lvl: null };
+const CH = { targets: [], year: null, topic: null, sec: null, lvl: null };
 function openChallenge(targets, title) {
-  S.modal = "challenge"; CH.targets = targets; CH.topic = null; CH.sec = null; CH.lvl = null;
+  S.modal = "challenge"; CH.targets = targets; CH.year = null; CH.topic = null; CH.sec = null; CH.lvl = null;
   $("chTitle").textContent = "⚔ " + title;
-  const card = T => `<button class="tbtn${T.mix ? " mix" : ""}" data-t="${T.id}"><span class="ic">${T.icon}</span><span>${esc(T.name)}<small>${T.mix ? "Random topics" : "Ch " + esc(T.ch)}</small></span></button>`;
-  $("chTopics").innerHTML = `<div class="tgrid">${MIXES.map(card).join("")}</div>` + [3, 4].map(n => `<div class="step" style="margin-top:12px">Sec ${n} topics</div><div class="tgrid">${TOPICS.filter(T => T.sec === n).map(card).join("")}</div>`).join("");
+  document.querySelectorAll("#chYears .chip").forEach(b => { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); }); $("chTopics").innerHTML = "";   // nothing is highlighted until they pick
   show("chMore", false); $("chSend").disabled = true; show("mChallenge", true);
 }
+function pickYear(y) {
+  CH.year = y; CH.topic = null; CH.sec = null; CH.lvl = null;
+  document.querySelectorAll("#chYears .chip").forEach(b => { const on = b.dataset.y === y; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+  $("chTopics").innerHTML = ""; show("chMore", false); $("chSend").disabled = true;
+  if (y === "all") { pickTopic("mixall"); return; }
+  const list = TOPICS.filter(T => T.sec === +y);
+  const card = T => `<button class="tbtn" data-t="${T.id}"><span class="ic">${T.icon}</span><span>${esc(T.name)}<small>${T.mix ? `A random mix of all ${list.length} topics` : "Ch " + esc(T.ch)}</small></span></button>`;
+  $("chTopics").innerHTML = `<div class="step">2. Pick a Sec ${y} topic</div><div class="tgrid">${[topicById("mix" + y), ...list].map(card).join("")}</div>`;
+}
+function pickTopic(id) { const T = topicById(id); CH.topic = id; CH.sec = T.mix ? "all" : T.sections.length > 1 ? MIXED : T.sections[0][0]; CH.lvl = null; renderChallenge(); }
 function closeChallenge() { S.modal = null; show("mChallenge", false); }
 function renderChallenge() {
   const T = topicById(CH.topic);
@@ -1370,18 +1447,19 @@ function renderChallenge() {
   if (!T) return;
   const firstTime = $("chMore").classList.contains("hidden");
   show("chMore", true); show("chSecWrap", !T.mix);
-  $("chSecs").innerHTML = (T.sections.length > 1 ? `<button class="chip mixc ${CH.sec === MIXED ? "on" : ""}" data-s="${MIXED}">🎲 Mixed: all sections</button>` : "") + T.sections.map(([id, nm]) => `<button class="chip ${CH.sec === id ? "on" : ""}" data-s="${id}">${esc(nm)}</button>`).join("") + (T.make ? `<button class="chip qf ${CH.sec === "quick" ? "on" : ""}" data-s="quick">⚡ Quick-fire</button>` : "");
+  $("chSecs").innerHTML = (T.sections.length > 1 ? `<button class="chip ${CH.sec === MIXED ? "on" : ""}" data-s="${MIXED}">🎲 Mixed: all sections</button>` : "") + T.sections.map(([id, nm]) => `<button class="chip ${CH.sec === id ? "on" : ""}" data-s="${id}">${esc(nm)}</button>`).join("") + (T.make ? `<button class="chip qf ${CH.sec === "quick" ? "on" : ""}" data-s="quick">⚡ Quick-fire</button>` : "");
   const lvs = CH.sec && CH.sec !== "quick" ? levelsOf(T, CH.sec) : [];
   if (!lvs.some(l => l[0] === CH.lvl)) CH.lvl = null;
-  show("chLvWrap", lvs.length > 0);
+  show("chLvWrap", lvs.length > 0); $("chLvStep").textContent = `${CH.topic === "mixall" ? 2 : T.mix ? 3 : 4}. Pick how hard`;
   $("chLvls").innerHTML = lvs.map(([id, nm]) => `<button class="chip ${CH.lvl === id ? "on" : ""}" data-l="${id}">${esc(nm)}</button>`).join("");
   const ready = CH.sec && (!lvs.length || CH.lvl), lvl = CH.lvl || "medium";
   $("chSend").disabled = !ready;
   if (ready) { const sh = battleShape(T, CH.sec, lvl); $("chSum").textContent = describe({ topic: T.id, sec: CH.sec, lvl, n: sh.n, secs: sh.secs }) + " · vs " + CH.targets.map(pName).join(", "); }
-  else $("chSum").textContent = CH.sec ? "Pick a level." : T.make ? "Pick 🎲 Mixed, one section, or ⚡ Quick-fire for short typed questions." : "Pick 🎲 Mixed or one section.";
+  else $("chSum").textContent = CH.sec ? "Pick how hard the questions are." : T.make ? "Pick 🎲 Mixed, one section, or ⚡ Quick-fire for short typed questions." : "Pick 🎲 Mixed or one section.";
   if (firstTime) $("chMore").scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
-$("chTopics").addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (!b) return; CH.topic = b.dataset.t; { const T = topicById(CH.topic); CH.sec = T.mix ? "all" : T.sections.length > 1 ? MIXED : T.sections[0][0]; } CH.lvl = null; renderChallenge(); });
+$("chTopics").addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (!b) return; pickTopic(b.dataset.t); });
+$("chYears").addEventListener("click", e => { const b = e.target.closest("[data-y]"); if (b) pickYear(b.dataset.y); });
 $("chSecs").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (!b) return; CH.sec = b.dataset.s; renderChallenge(); });
 $("chLvls").addEventListener("click", e => { const b = e.target.closest("[data-l]"); if (!b) return; CH.lvl = b.dataset.l; renderChallenge(); });
 $("chCancel").onclick = closeChallenge;
@@ -1414,7 +1492,16 @@ async function answerInvite(yes) {
   if (yes) { await set(R_(`battles/${bid}/acc/${S.uid}`), true); await update(R_(`players/${S.uid}`), { battle: bid }); }
   else await set(R_(`battles/${bid}/dec/${S.uid}`), true);
 }
-function partsOf(b) { return Object.keys(b.acc || {}).filter(u => !(b.gone && b.gone[u])); }
+/* a player whose page has been closed or offline for AWAY_MS has left the battle */
+const awaySince = {};
+function hasLeft(u) {
+  const p = S.players[u]; if (!p) return true;
+  if (p.online !== false || u === S.uid) { delete awaySince[u]; return false; }
+  if (!awaySince[u]) awaySince[u] = Date.now();
+  return Date.now() - awaySince[u] > AWAY_MS;
+}
+const isOut = (b, u) => !!(b.gone && b.gone[u]) || hasLeft(u);
+function partsOf(b) { return Object.keys(b.acc || {}).filter(u => !isOut(b, u)); }
 function onBattle(bid) {
   const b = S.battles[bid]; if (!b || S.role !== "player") return;
   const me = S.uid, mine = b.host === me || (b.inv && b.inv[me]);
@@ -1424,7 +1511,7 @@ function onBattle(bid) {
     if (serverNow() - b.createdAt > INVITE_MS) return;
     if (busy(me) && S.players[me].battle !== bid) { set(R_(`battles/${bid}/dec/${me}`), true); return; }
     if (S.modal === "challenge") closeChallenge();
-    closeChar();
+    closeChar(); closeBoard();
     if (S.modal && S.modal !== "invite") { set(R_(`battles/${bid}/dec/${me}`), true); return; }
     if (S.inviteFor !== bid) {
       S.inviteFor = bid; S.modal = "invite";
@@ -1459,10 +1546,11 @@ const BT = { bid: null, key: "", frame: null, frameQ: -1, qf: null, lastProg: nu
 const inBattle = () => !!BT.bid;
 function openBattleFor(bid) {
   const b = S.battles[bid]; if (!b || b.status === "pending" || b.status === "cancelled") return;
-  if (BT.bid === bid) return;
+  if (BT.bid === bid || (b.gone && b.gone[S.uid])) return;   // someone who gave up stays out
   if (b.status === "done" && BT.doneSeen === bid) return;
   BT.bid = bid; BT.key = ""; BT.frameQ = -1; BT.results = false; BT.claimed = {};
   if (S.modal === "challenge") closeChallenge();
+  closeBoard();
   show("battle", true); $("bBody").innerHTML = "";
 }
 function closeBattle() {
@@ -1590,14 +1678,20 @@ function renderBattle() {
   }
   // done: results
   const res = parts.map(u => [u, wins(b, u)]).sort((a, c) => c[1] - a[1]);
-  const top = res[0] ? res[0][1] : 0, champs = res.filter(r => r[1] === top && top > 0).map(r => r[0]);
-  const title = !top ? "NO WINNER" : champs.length > 1 ? "IT'S A DRAW" : champs[0] === S.uid ? "YOU WIN!" : `${esc(pName(champs[0]))} WINS`;
-  body.innerHTML = `<div id="bCover"><div class="card"><div class="big">${title}</div><ul class="res">${res.map(([u, n]) => `<li><span>${esc(pName(u))}${u === S.uid ? " (you)" : ""}${b.gone && b.gone[u] ? " · gave up" : ""}</span><span>★ ${n}</span></li>`).join("")}</ul><p class="note">Each question you won is 1 point on the leaderboard.</p><button class="btn go" id="bBack">Back to town</button></div></div>`;
-  $("bBack").onclick = closeBattle;
+  // whoever gave up or left cannot win. The last player still in wins, even with no points
+  const inPlay = res.filter(r => !isOut(b, r[0])), last = inPlay.length === 1 && res.length > 1, top = inPlay[0] ? inPlay[0][1] : 0;
+  const champs = inPlay.filter(r => r[1] === top && (top > 0 || last)).map(r => r[0]);
+  const why = last ? res.filter(r => isOut(b, r[0])).map(r => esc(pName(r[0])) + (b.gone && b.gone[r[0]] ? " gave up" : " left")).join(" and ") + ". " : "";
+  const title = !champs.length ? "NO WINNER" : champs.length > 1 ? "IT'S A DRAW" : champs[0] === S.uid ? "YOU WIN!" : `${esc(pName(champs[0]))} WINS`;
+  body.innerHTML = `<div id="bCover"><div class="card"><div class="big">${title}</div><ul class="res">${res.map(([u, n]) => `<li><span>${esc(pName(u))}${u === S.uid ? " (you)" : ""}${b.gone && b.gone[u] ? " · gave up" : isOut(b, u) ? " · left" : ""}</span><span>★ ${n}</span></li>`).join("")}</ul><p class="note">${why}Each question you won is 1 point on the leaderboard.</p><button class="btn go" id="bBack">Back to the town square</button></div></div>`;
+  $("bBack").onclick = () => { closeBattle(); backToSquare(); };
 }
 $("bGiveUp").onclick = async () => {
   if (!BT.bid || !confirmGiveUp()) return;
-  const bid = BT.bid; await set(R_(`battles/${bid}/gone/${S.uid}`), true); closeBattle();
+  const bid = BT.bid, rest = partsOf(S.battles[bid] || {}).filter(u => u !== S.uid);
+  await set(R_(`battles/${bid}/gone/${S.uid}`), true); closeBattle(); backToSquare();
+  if (rest.length < 2) runTransaction(R_(`battles/${bid}/status`), s => s === "active" ? "done" : undefined).catch(() => {});
+  toast(rest.length === 1 ? `You gave up. ${pName(rest[0])} wins!` : rest.length ? "You gave up. The others are still playing." : "You gave up.");
 };
 function confirmGiveUp() { const b = $("bGiveUp"); if (b.dataset.sure) { delete b.dataset.sure; b.textContent = "Give up"; return true; } b.dataset.sure = 1; b.textContent = "Tap again to give up"; setTimeout(() => { delete b.dataset.sure; b.textContent = "Give up"; }, 3000); return false; }
 

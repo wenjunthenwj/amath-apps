@@ -32,22 +32,24 @@ If the host tab is closed, the game keeps running. Use the same browser to come 
 
 ## How students play
 - **Walk:** arrow keys or WASD. Touch screens get an on-screen pad.
-- **Challenge:** walk up to a classmate and press **E** (or click them). Pick a mixed battle (**All Sec 3**, **All Sec 4** or **All A Math**) and a level, or a topic → **🎲 Mixed: all sections** or one section (or ⚡ Quick-fire) → a level, then **Send**. In a mixed battle every question comes from a different topic, picked at random, the same for everyone. They have 20 seconds to Accept or Decline. Players already battling show "⚔️ In a battle".
+- **Challenge:** walk up to a classmate and press **E** (or click them). Pick **Sec 3**, **Sec 4** or **All A Math** (a mix of everything). For a Sec level, pick **All Sec 3** or **All Sec 4** for a mix of its topics, or one topic → **🎲 Mixed: all sections** or one section (or ⚡ Quick-fire) → a level, then **Send**. In a mixed battle every question comes from a different topic, picked at random, the same for everyone. They have 20 seconds to Accept or Decline. Players already battling show "⚔️ In a battle".
 - **Battle:** both players see the identical question in the real app (same numbers, same steps). The progress bars show how many steps each player has done. The first to finish every step wins that question and gets **1 point**. If time runs out, nobody scores. Hints still work. "Show me / Show answer / Solve / New question / Test yourself" are switched off during battles.
 - **Out of tries:** some apps (Circle Theorems) lock a question after too many wrong tries. That player is out for that question only.
 - **Battle Arena (south-west):** 2–4 players stand in the same ring and one presses **E** to start a group battle.
-- **Give up** ends your part of a battle (tap twice).
+- **Points and leaderboard:** students see their own points at the top left. The full leaderboard is a board in the middle of Clocktower Plaza: walk up to it and press **E** (or click it). After a battle everyone comes back to that spot.
+- **Closed page:** a player who closes the page or is offline for 30 seconds has left the battle, and the last player still in wins.
+- **Give up** (tap twice): the other player wins. In a group battle the others play on. Points still come only from questions won.
 
 ## Battle length
 
 | Choice | Questions | Time per question | Longest possible |
 |---|---|---|---|
-| 1st level (Easy, Proper) | 3 | 2 min 30 s | about 8 min |
-| 2nd level (Medium, Factorise first) | 3 | 3 min | about 9.5 min |
-| 3rd level (Hard, Improper) | 2 | 5 min | about 10.5 min |
-| Mixed, Easy | 5 | 2 min 30 s | about 13 min |
-| Mixed, Medium | 4 | 3 min | about 12.5 min |
-| Mixed, Hard | 3 | 5 min | about 15.5 min |
+| 1st level (Easy, Proper) | 3 | 4 min | about 12½ min |
+| 2nd level (Medium, Factorise first) | 3 | 4 min | about 12½ min |
+| 3rd level (Hard, Improper) | 2 | 4 min | about 8½ min |
+| Mixed, Easy | 5 | 4 min | about 20½ min |
+| Mixed, Medium | 4 | 4 min | about 16½ min |
+| Mixed, Hard | 3 | 4 min | about 12½ min |
 | ⚡ Quick-fire (typed answers, 3 tries each) | 5 | 45 s | about 4.5 min |
 
 Change these in `index.html` under **GAME SETTINGS** (`APP_LEVELS`, `MIX_LEVELS`, `QUICK`). Long questions get more time through `time` in `topics.js` (Linear Law, Product and Quotient rule, Diff + Int combo, Coordinate Geometry diagrams, Logarithms word problems), so a battle with those can last longer than the table says.
