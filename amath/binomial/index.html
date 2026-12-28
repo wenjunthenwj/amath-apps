@@ -2358,6 +2358,7 @@ const MB = (() => {
       for (let g = 0; g < 8; g++) {
         const sq = this.cur.s, own = sq.parent;
         if (!own || !sq.lin || !sq.items.length || this.cur.i < sq.items.length) return;
+        if (ch === '/' && own.t === 'pow' && sq.lin !== 'done' && /^(1|−[0-9]+)$/.test(sq.items.map(it => it.t === 'c' ? it.s : '#').join(''))) return;   // x^-1/2 and x^1/2: the fraction is the power (x^(-1)/2 or → leaves it first)
         const open = sq.items.reduce((d, it) => d + (it.t === 'c' ? (it.s === '(' ? 1 : it.s === ')' ? -1 : 0) : 0), 0);
         if (sq.lin !== 'done' && (open > 0 || !/[+−=,)×/]/.test(ch))) return;
         const ps = seqOfNode(own, this.root); this.cur = { s: ps, i: ps.items.indexOf(own) + 1 };
@@ -2388,6 +2389,11 @@ const MB = (() => {
         } else if (S_.parent) {
           const n = S_.parent, ps = seqOfNode(n, this.root), at = ps.items.indexOf(n), idx = n.slots.findIndex(s => n[s] === S_);
           if (n.slots.every(s => !n[s].items.length)) { ps.items.splice(at, 1); this.cur = { s: ps, i: at }; }
+          else if (n.t === 'frac' && n.slots.some(s => !n[s].items.length)) {   // top or bottom still empty: ⌫ takes the fraction away and keeps what was typed
+            const keep = n.slots.flatMap(s => n[s].items); keep.forEach(it => { for (const k2 of it.slots || []) it[k2].parent = it; });
+            if (n.par && n.n.items.length) { keep.unshift({ t: 'c', s: '(' }); keep.push({ t: 'c', s: ')' }); }
+            ps.items.splice(at, 1, ...keep); this.cur = { s: ps, i: idx > 0 ? at + keep.length : at };
+          }
           else if (idx > 0) this.enter(n[n.slots[idx - 1]], true);
           else {
             const flat = n.slots.flatMap(s => n[s].items); flat.forEach(it => { for (const k2 of it.slots || []) it[k2].parent = it; });
@@ -2407,7 +2413,7 @@ const MB = (() => {
           break;
         }
         let take = S_.items.splice(j, i - j);
-        if (groups === 1 && take.length > 2 && take[0].t === 'c' && take[0].s === '(' && take[take.length - 1].s === ')') take = take.slice(1, -1);
+        if (groups === 1 && take.length > 2 && take[0].t === 'c' && take[0].s === '(' && take[take.length - 1].s === ')') { take = take.slice(1, -1); n.par = true; }
         take.forEach(it => { for (const k2 of it.slots || []) it[k2].parent = it; });
         n.n.items = take; S_.items.splice(j, 0, n); this.cur = { s: S_, i: j + 1 };
         this.enter(take.length ? n.d : n.n); return this.changed();
