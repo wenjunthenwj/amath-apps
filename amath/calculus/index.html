@@ -4802,7 +4802,7 @@ function checkFinal(){const sv=G.q.solve,raw=ansText('fval');G.stries++;let good
  else{const v=evalExpr(raw);if(isNaN(v))msg="That couldn't be read. Try a number like 0.0955, or an exact form like 3/(10pi).";else if(close(v,sv.value))good=true;
   else if(close(-v,sv.value))msg=sv.value<0?'Right size, but this quantity is decreasing, so the rate is negative.':'Right size, but this quantity is increasing, so the rate is positive.';
   else msg='Not quite. Multiply the values in your chain again, using the derivative value from step 3.'}
- if(good){award(G.stries===1);G.solved=true;G.step=4;if(TEST){renderSteps();return tDone()}if(!G.revealed){ST.done++;ST.streak++}else ST.streak=0;saveST();return renderSteps()}
+ if(good){award(G.stries===1);G.solved=true;if(!G.revealed&&window.HubConfetti)HubConfetti.solved();G.step=4;if(TEST){renderSteps();return tDone()}if(!G.revealed){ST.done++;ST.streak++}else ST.streak=0;saveST();return renderSteps()}
  if(TEST&&!/couldn't be read/.test(msg))tWrong('sol');G.sfb={kind:'bad',msg};renderSteps();keepIn('fval',raw)}
 /* ================= TEST YOURSELF ================= */
 let TEST=null; // {i, rows:[], used:[], slots:[], help:{steps:{}}, who, cls}
@@ -4995,7 +4995,7 @@ function check(k){const x=T[k],st=x.b.steps[x.i],E=[],rvd=x.ok;x.ok=0;
  if(!TEST){ST.steps++;if(!x.err&&!rvd)ST.first++}
  x.i++;x.err=0;x.msgT='';x.vals=[];x.m=[];x.lastSimp=!!st.simp;
  const nx=x.b.steps[x.i];if(nx&&nx.simp&&!nx.anti&&E.length===1&&st.tpl(['Z'])==='Z'){let a='';try{a=H(toFrac(S(E[0])))}catch(z){}if(a&&(a===H(nx.exp[0])||H(E[0])===H(nx.exp[0]))){x.i++;x.lastSimp=true}}
- adv(x);if(!qDone&&T.every(z=>!z.b.msg&&z.i>=z.b.steps.length)){qDone=true;if(TEST)tDone();else ST.done++}saveST();render(mode==='e'&&k+1<T.length&&x.i>=x.b.steps.length?k+1:k)}
+ adv(x);if(!qDone&&T.every(z=>!z.b.msg&&z.i>=z.b.steps.length)){qDone=true;window.HubConfetti&&HubConfetti.solved();if(TEST)tDone();else ST.done++}saveST();render(mode==='e'&&k+1<T.length&&x.i>=x.b.steps.length?k+1:k)}
 function howOf(st){const P=st.pick||st.choice;let t=st.how||'';
  if(!t&&P){const w=Object.keys(P.why||{}).find(q=>q!==P.ok&&q!=='_');t=P.why[w]||P.why._||''}
  if(!t&&st.why)t=st.why;if(!t&&st.msgFn){try{t=st.msgFn([])}catch(z){}}
@@ -5012,7 +5012,7 @@ function targetBox(k){const c=W.querySelector(`.card[data-k="${k}"]`);if(!c)retu
 function pickId(k,id){const x=T[k],st=x.b.steps[x.i];if(!st||!(st.pick||st.choice))return;x.ok=0;const P=st.pick||st.choice;
  if(id!==P.ok){x.err++;if(TEST)tWrong(k);x.pickBad=id;x.msgT='Not quite. '+(P.why[id]||P.why._||'');return render(k)}
  const kc=st.choice&&document.querySelector(`.card[data-k="${k}"] .stq`),keep=kc&&window.HubLookBack?HubLookBack.save(kc):'';/* the options stay one tap away */
- if(!TEST){ST.steps++;if(!x.err&&!x.pickShow)ST.first++}x.lines.push({keep,lab:'',h:st.pick?`<span class="idused">Using ${IDL[id]}</span>`:st.choice.line(id),tip:x.pickShow?x.tip:''});x.tip='';x.i++;x.err=0;x.msgT='';x.pickBad=null;x.pickShow=false;adv(x);if(!qDone&&T.every(z=>!z.b.msg&&z.i>=z.b.steps.length)){qDone=true;if(TEST)tDone();else ST.done++}saveST();render(mode==='e'&&k+1<T.length&&x.i>=x.b.steps.length?k+1:k)}
+ if(!TEST){ST.steps++;if(!x.err&&!x.pickShow)ST.first++}x.lines.push({keep,lab:'',h:st.pick?`<span class="idused">Using ${IDL[id]}</span>`:st.choice.line(id),tip:x.pickShow?x.tip:''});x.tip='';x.i++;x.err=0;x.msgT='';x.pickBad=null;x.pickShow=false;adv(x);if(!qDone&&T.every(z=>!z.b.msg&&z.i>=z.b.steps.length)){qDone=true;window.HubConfetti&&HubConfetti.solved();if(TEST)tDone();else ST.done++}saveST();render(mode==='e'&&k+1<T.length&&x.i>=x.b.steps.length?k+1:k)}
 W.addEventListener('click',e=>{if(e.target.closest('.sol')){solveAll();return}{const cs=e.target.closest('.csol');if(cs){solveCard(cardOf(cs));return}}const ip=e.target.closest('.idpick');if(ip){pickId(cardOf(ip),ip.dataset.id);return}
  const rv=e.target.closest('.rev');if(rv){const k=cardOf(rv),st=T[k].b.steps[T[k].i];if(st&&(st.pick||st.choice)){T[k].pickShow=true;{const h=howOf(st);T[k].tip=stepTip(st);T[k].msgT=(h?`<b>How:</b> ${h}<br>`:'')+(st.pick?'The highlighted identity is the one to use. Click it to continue.':'The highlighted answer is the right one. Click it to continue.')}T[k].ok=1;render(k);return}}
  const t=e.target.closest('.chk,.rev,.key');if(!t)return;const k=cardOf(t);

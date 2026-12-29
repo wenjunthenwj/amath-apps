@@ -12,6 +12,7 @@ Interactive revision apps for Singapore O-Level Additional Mathematics (Sec 3 an
 | `progress.js` | Small tracker every app loads; saves visits, time, checks and Test yourself scores in the browser |
 | `lookback.js` | Loaded by `progress.js`: a finished step keeps its question, options and pictures one click away. Same file in emath-apps; change one, copy it to the other |
 | `answer-picture.js` | Loaded by `progress.js`: `HubPic` draws the picture that a finished question shows on visual topics (graphs, number lines, dot diagrams). Same file in emath-apps; change one, copy it to the other |
+| `confetti.js` | Loaded by `progress.js`: a silent half-second confetti burst when a student solves a question. Same file in emath-apps; change one, copy it to the other |
 | `battle-bridge.js` | Loaded by `progress.js` only inside a Math Battles battle (`?mb=1`): same question for everyone, no menus, reports progress. Same file in emath-apps and amath-apps |
 | `kit/` | Shared house style, Explore, progress bar and cheat sheet code, built into every app |
 | `amath/quadratic/` | Ch 1 Quadratic Functions Lab |
