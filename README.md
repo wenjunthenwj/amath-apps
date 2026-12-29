@@ -13,6 +13,7 @@ Interactive revision apps for Singapore O-Level Additional Mathematics (Sec 3 an
 | `lookback.js` | Loaded by `progress.js`: a finished step keeps its question, options and pictures one click away. Same file in emath-apps; change one, copy it to the other |
 | `answer-picture.js` | Loaded by `progress.js`: `HubPic` draws the picture that a finished question shows on visual topics (graphs, number lines, dot diagrams). Same file in emath-apps; change one, copy it to the other |
 | `confetti.js` | Loaded by `progress.js`: a silent half-second confetti burst when a student solves a question. Same file in emath-apps; change one, copy it to the other |
+| `live.js` | Loaded by `progress.js` and the hub: sends signed-in students' practice to the teacher dashboard and shows assigned units. Same file in emath-apps, which also holds the dashboard (`teacher/`, see its SETUP.md) |
 | `battle-bridge.js` | Loaded by `progress.js` only inside a Math Battles battle (`?mb=1`): same question for everyone, no menus, reports progress. Same file in emath-apps and amath-apps |
 | `kit/` | Shared house style, Explore, progress bar and cheat sheet code, built into every app |
 | `amath/quadratic/` | Ch 1 Quadratic Functions Lab |
@@ -46,7 +47,7 @@ Make a folder such as `emath/<topic>/index.html`, add the same script tag, and a
 
 ## Progress
 
-Progress is stored per device in `localStorage` (key `mathhub.v1`). Only Test yourself stars are sent (see below). Use **Back up progress** and **Restore from backup** on the hub to move between devices.
+Progress is stored per device in `localStorage` (key `mathhub.v1`). For signed-in students, Test yourself stars go to the Star Tracker (see below) and practice goes to the teacher dashboard (`live.js`). Use **Back up progress** and **Restore from backup** on the hub to move between devices.
 
 ## Stars and the Star Tracker
 
